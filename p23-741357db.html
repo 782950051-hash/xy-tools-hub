@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自定义备考无纸化手帐 PDF 生成器</title>
+<style>
+:root {
+  --primary: #2B4C7E;
+  --primary-light: #E8EFF7;
+  --accent: #3A6347;
+  --bg: #F3F5F8;
+  --paper: #FAF8F5;
+  --border: #DDD6C8;
+  --text: #222634;
+  --muted: #6C7486;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+.app-shell {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  min-height: 100vh;
+}
+.sidebar {
+  background: #FFFFFF;
+  border-right: 1px solid #E2E6EE;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  max-height: 100vh;
+  position: sticky;
+  top: 0;
+}
+.brand {
+  border-bottom: 1px solid #ECEFF4;
+  padding-bottom: 12px;
+}
+.brand h1 { font-size: 18px; color: var(--primary); margin-bottom: 4px; }
+.brand p { font-size: 12px; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12.5px; font-weight: 600; color: #363D4E; }
+.field input, .field select, .field textarea {
+  padding: 8px 10px;
+  border: 1px solid #D4DAE4;
+  border-radius: 7px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.theme-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatch {
+  width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: transform .15s;
+}
+.swatch.active { border-color: #111; transform: scale(1.12); }
+.check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12.5px; }
+.check-grid label { display: flex; align-items: center; gap: 5px; font-weight: 400; cursor: pointer; }
+.btn {
+  border: none; border-radius: 8px; padding: 10px 14px; font-size: 13.5px;
+  font-weight: 600; cursor: pointer; transition: opacity .15s, transform .1s;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--primary); color: #FFF; }
+.btn-secondary { background: #EEF2F7; color: var(--primary); }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.tip-box {
+  background: #F6F9FC; border: 1px solid #DCE6F2; border-radius: 8px;
+  padding: 10px 12px; font-size: 12px; color: #475569; line-height: 1.6;
+}
+.preview-wrap {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  overflow-y: auto;
+}
+.preview-toolbar {
+  width: 100%; max-width: 1020px;
+  display: flex; justify-content: space-between; align-items: center;
+  background: #FFF; padding: 12px 18px; border-radius: 10px;
+  border: 1px solid #E2E6EE;
+}
+.preview-stats { font-size: 13px; color: var(--muted); }
+.preview-stats strong { color: var(--primary); }
+/* Printable Planner Page */
+.sheet-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  align-items: center;
+}
+.page {
+  width: 297mm;
+  height: 210mm;
+  background: var(--paper);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.1);
+  border-radius: 4px;
+  display: flex;
+  overflow: hidden;
+  transform-origin: top center;
+  page-break-after: always;
+  break-after: page;
+}
+.page:last-child { page-break-after: auto; break-after: auto; }
+.page-main {
+  flex: 1;
+  padding: 12mm 14mm 10mm 16mm;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.page-tabs {
+  width: 18mm;
+  background: #EDE9E0;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 4mm 0;
+  gap: 1.2mm;
+}
+.ptab {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  text-decoration: none; font-size: 8.5pt; font-weight: 600;
+  color: #5C6070; background: #F5F2EB;
+  border-radius: 0 5px 5px 0; margin-right: 2mm;
+  border: 1px solid var(--border); border-left: none;
+}
+.ptab.active { background: var(--primary); color: #FFF; border-color: var(--primary); margin-right: 0.5mm; }
+.ptop {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-bottom: 1.5px solid var(--primary); padding-bottom: 3mm; margin-bottom: 4mm;
+}
+.ptop-title { font-size: 16pt; font-weight: 700; color: var(--primary); }
+.ptop-sub { font-size: 9pt; color: #7A8296; margin-left: 3mm; }
+.ptop-nav { display: flex; gap: 3mm; }
+.ptop-nav a {
+  text-decoration: none; font-size: 8.5pt; color: var(--primary);
+  background: var(--primary-light); padding: 1.2mm 3mm; border-radius: 4px; font-weight: 600;
+}
+.pcard {
+  background: #FFF; border: 1px solid #E3DDD1; border-radius: 6px; padding: 3.5mm 4mm;
+}
+.pcard-h { font-size: 10pt; font-weight: 700; color: var(--primary); margin-bottom: 2.5mm; }
+.ptable { width: 100%; border-collapse: collapse; }
+.ptable th, .ptable td {
+  border: 1px solid var(--border); padding: 1.5mm 2mm; font-size: 8.5pt; vertical-align: top;
+}
+.ptable th { background: var(--primary-light); color: var(--primary); font-weight: 600; text-align: center; }
+.dot-grid {
+  background-image: radial-gradient(#CFC8BA 0.6px, transparent 0.6px);
+  background-size: 5mm 5mm;
+}
+.line-bg {
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 6.8mm, #E7E2D8 6.8mm, #E7E2D8 7mm);
+}
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: #1E293B; color: #FFF; padding: 11px 18px;
+  border-radius: 8px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  opacity: 0; pointer-events: none; transform: translateY(10px); transition: all .25s; z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media screen and (max-width: 1440px) {
+  .page { zoom: 0.72; }
+}
+@media screen and (max-width: 1150px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { max-height: none; position: static; }
+  .page { zoom: 0.58; }
+}
+@media print {
+  @page { size: 297mm 210mm; margin: 0; }
+  body { background: #FFF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sidebar, .preview-toolbar, .toast { display: none !important; }
+  .app-shell { display: block; }
+  .preview-wrap { padding: 0; gap: 0; }
+  .sheet-container { gap: 0; }
+  .page {
+    zoom: 1 !important;
+    box-shadow: none;
+    border-radius: 0;
+    margin: 0;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>自定义备考手帐生成器</h1>
+      <p>离线生成带目录跳转的横版 iPad PDF 手帐</p>
+    </div>
+
+    <div class="field">
+      <label>考试类型与手帐主标题</label>
+      <input id="inpTitle" type="text" value="2027 考研上岸备考手帐">
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>手帐年份</label>
+        <select id="inpYear">
+          <option value="2026" selected>2026 年</option>
+          <option value="2027">2027 年</option>
+          <option value="2028">2028 年</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>目标考试日期</label>
+        <input id="inpExamDate" type="date" value="2026-12-20">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>目标院校 / 岗位</label>
+      <input id="inpTarget" type="text" value="清华大学 · 计算机技术 / 国家税务总局">
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>考生姓名</label>
+        <input id="inpName" type="text" value="备考星人">
+      </div>
+      <div class="field">
+        <label>每日目标时长</label>
+        <input id="inpHours" type="text" value="10 小时">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>备考科目（每行一科）</label>
+      <textarea id="inpSubjects" rows="4">英语一 / 核心词与阅读
+政治 / 肖秀荣刷题与背诵
+数学一 / 真题与错题复盘
+专业课 / 考点框架与默写</textarea>
+    </div>
+
+    <div class="field">
+      <label>手帐主题配色</label>
+      <div class="theme-swatches" id="swatches"></div>
+    </div>
+
+    <div class="field">
+      <label>包含模块</label>
+      <div class="check-grid">
+        <label><input type="checkbox" id="chkAnnual" checked> 年度总览</label>
+        <label><input type="checkbox" id="chkMonths" checked> 12个月度页</label>
+        <label><input type="checkbox" id="chkWeekly" checked> 周时间块页</label>
+        <label><input type="checkbox" id="chkEbbinghaus" checked> 艾宾浩斯表</label>
+        <label><input type="checkbox" id="chkMistake" checked> 错题复盘页</label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btnGenerate">刷新预览</button>
+      <button class="btn btn-primary" id="btnPrint">导出 / 打印 PDF</button>
+    </div>
+
+    <div class="tip-box">
+      <strong>导出带页内跳转 PDF 方法：</strong><br>
+      点击「导出 / 打印 PDF」，目标打印机选「另存为 PDF」，方向选「横向」，边距选「无」，勾选「背景图形」，保存后导入 GoodNotes / Notability 即可点击侧边栏跳转。
+    </div>
+  </aside>
+
+  <main class="preview-wrap">
+    <div class="preview-toolbar">
+      <div class="preview-stats" id="previewStats">正在生成手帐页面...</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" id="btnReset" style="padding:7px 12px; font-size:12.5px;">恢复默认示例</button>
+        <button class="btn btn-primary" id="btnPrintTop" style="padding:7px 14px; font-size:12.5px;">一键导出 PDF</button>
+      </div>
+    </div>
+    <div class="sheet-container" id="sheets"></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const THEMES = [
+  { name: "莫兰迪蓝", primary: "#2B4C7E", light: "#E8EFF7", grad: "linear-gradient(135deg, #23395B 0%, #3B5B8A 60%, #5279A8 100%)" },
+  { name: "抹茶森林", primary: "#2D5A43", light: "#EBF3EE", grad: "linear-gradient(135deg, #234634 0%, #36694E 60%, #4E8668 100%)" },
+  { name: "焦糖琥珀", primary: "#8A5328", light: "#F7EFE6", grad: "linear-gradient(135deg, #6A3D1B 0%, #8F582C 60%, #B37745 100%)" },
+  { name: "烟灰玫瑰", primary: "#8C4256", light: "#F7ECEF", grad: "linear-gradient(135deg, #6B2E3F 0%, #8E465A 60%, #B06478 100%)" },
+  { name: "极简墨灰", primary: "#2F3542", light: "#EDF0F4", grad: "linear-gradient(135deg, #1E222B 0%, #373E4E 60%, #525B70 100%)" }
+];
+let currentTheme = THEMES[0];
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function initSwatches() {
+  const box = document.getElementById("swatches");
+  box.innerHTML = "";
+  THEMES.forEach((t, idx) => {
+    const d = document.createElement("div");
+    d.className = "swatch" + (idx === 0 ? " active" : "");
+    d.style.background = t.primary;
+    d.title = t.name;
+    d.onclick = () => {
+      currentTheme = t;
+      document.documentElement.style.setProperty("--primary", t.primary);
+      document.documentElement.style.setProperty("--primary-light", t.light);
+      document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+      d.classList.add("active");
+      renderPlanner();
+      showToast("已切换主题：" + t.name);
+    };
+    box.appendChild(d);
+  });
+}
+
+function getMonthMatrix(year, month) {
+  const first = new Date(year, month - 1, 1);
+  const startOffset = (first.getDay() + 6) % 7; // Monday=0
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const weeks = [];
+  let row = new Array(startOffset).fill(0);
+  for (let d = 1; d <= daysInMonth; d++) {
+    row.push(d);
+    if (row.length === 7) { weeks.push(row); row = []; }
+  }
+  if (row.length) {
+    while (row.length < 7) row.push(0);
+    weeks.push(row);
+  }
+  while (weeks.length < 5) weeks.push([0,0,0,0,0,0,0]);
+  return weeks;
+}
+
+function daysUntil(dateStr) {
+  if (!dateStr) return "--";
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const target = new Date(dateStr + "T00:00:00");
+  const diff = Math.ceil((target - now) / 86400000);
+  return diff >= 0 ? diff + " 天" : "已开考";
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function renderPlanner() {
+  const title = escapeHtml(document.getElementById("inpTitle").value.trim() || "备考无纸化手帐");
+  const year = parseInt(document.getElementById("inpYear").value, 10);
+  const examDate = document.getElementById("inpExamDate").value;
+  const target = escapeHtml(document.getElementById("inpTarget").value.trim() || "目标院校 / 岗位");
+  const name = escapeHtml(document.getElementById("inpName").value.trim() || "考生");
+  const hours = escapeHtml(document.getElementById("inpHours").value.trim() || "8 小时");
+  const subjects = document.getElementById("inpSubjects").value.split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 6);
+  const incAnnual = document.getElementById("chkAnnual").checked;
+  const incMonths = document.getElementById("chkMonths").checked;
+  const incWeekly = document.getElementById("chkWeekly").checked;
+  const incEb = document.getElementById("chkEbbinghaus").checked;
+  const incMistake = document.getElementById("chkMistake").checked;
+
+  const tabs = [{ id: "p-cover", label: "封面" }];
+  if (incAnnual) tabs.push({ id: "p-annual", label: "年历" });
+  if (incMonths) {
+    for (let m = 1; m <= 12; m++) tabs.push({ id: "p-m" + m, label: m + "月" });
+  }
+  if (incWeekly) tabs.push({ id: "p-weekly", label: "周计划" });
+  if (incEb) tabs.push({ id: "p-eb", label: "艾宾浩斯" });
+  if (incMistake) tabs.push({ id: "p-mistake", label: "错题本" });
+
+  const buildTabs = (activeId) => {
+    return '<div class="page-tabs">' + tabs.map(t =>
+      `<a class="ptab${t.id === activeId ? " active" : ""}" href="#${t.id}">${t.label}</a>`
+    ).join("") + '</div>';
+  };
+
+  const pages = [];
+  const countdown = daysUntil(examDate);
+
+  // Cover
+  pages.push(`
+  <section class="page" id="p-cover">
+    <div class="page-main" style="background:${currentTheme.grad}; color:#FFF; justify-content:space-between; padding:18mm 20mm;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="background:rgba(255,255,255,0.18); padding:2mm 5mm; border-radius:99px; font-size:10pt;">定制版无纸化手帐 · 横版 iPad 专用</span>
+        <span style="font-size:10.5pt; opacity:0.9;">距考试日期（${escapeHtml(examDate || "待定")}）还有 <strong>${countdown}</strong></span>
+      </div>
+      <div style="margin:auto 0;">
+        <div style="font-size:11pt; letter-spacing:3px; opacity:0.8; margin-bottom:4mm;">CUSTOM EXAM DIGITAL PLANNER · ${year}</div>
+        <h2 style="font-size:36pt; font-weight:800; line-height:1.25; margin-bottom:5mm;">${title}</h2>
+        <p style="font-size:12.5pt; opacity:0.92; line-height:1.7;">
+          目标：${target} ｜ 每日计划学习：${hours}
+        </p>
+        <div style="display:flex; gap:3.5mm; margin-top:9mm; flex-wrap:wrap;">
+          ${incAnnual ? '<a href="#p-annual" style="text-decoration:none; background:#FAF8F5; color:#222; padding:2.8mm 5.5mm; border-radius:6px; font-weight:700; font-size:10pt;">年度总览 →</a>' : ''}
+          ${incWeekly ? '<a href="#p-weekly" style="text-decoration:none; background:rgba(255,255,255,0.18); color:#FFF; border:1px solid rgba(255,255,255,0.4); padding:2.8mm 5.5mm; border-radius:6px; font-weight:600; font-size:10pt;">周时间块</a>' : ''}
+          ${incEb ? '<a href="#p-eb" style="text-decoration:none; background:rgba(255,255,255,0.18); color:#FFF; border:1px solid rgba(255,255,255,0.4); padding:2.8mm 5.5mm; border-radius:6px; font-weight:600; font-size:10pt;">艾宾浩斯表</a>' : ''}
+          ${incMistake ? '<a href="#p-mistake" style="text-decoration:none; background:rgba(255,255,255,0.18); color:#FFF; border:1px solid rgba(255,255,255,0.4); padding:2.8mm 5.5mm; border-radius:6px; font-weight:600; font-size:10pt;">错题复盘本</a>' : ''}
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6mm; background:rgba(255,255,255,0.13); padding:4.5mm 6mm; border-radius:8px;">
+        <div><div style="font-size:8pt; opacity:0.75;">考生姓名</div><div style="font-size:11pt; font-weight:700; margin-top:1mm;">${name}</div></div>
+        <div><div style="font-size:8pt; opacity:0.75;">备考科目数</div><div style="font-size:11pt; font-weight:700; margin-top:1mm;">${subjects.length} 门核心科目</div></div>
+        <div><div style="font-size:8pt; opacity:0.75;">考试日期</div><div style="font-size:11pt; font-weight:700; margin-top:1mm;">${escapeHtml(examDate || "自定义")}</div></div>
+      </div>
+    </div>
+    ${buildTabs("p-cover")}
+  </section>`);
+
+  // Annual
+  if (incAnnual) {
+    let cards = "";
+    for (let m = 1; m <= 12; m++) {
+      const wks = getMonthMatrix(year, m);
+      const rows = wks.slice(0, 6).map(wk =>
+        "<tr>" + wk.map(d => `<td style="border:none; padding:0.35mm; text-align:center; font-size:7pt; color:${d ? '#2B2D42' : 'transparent'};">${d || '.'}</td>`).join("") + "</tr>"
+      ).join("");
+      const href = incMonths ? `#p-m${m}` : "#p-cover";
+      cards += `<a href="${href}" style="text-decoration:none; color:inherit; background:#FFF; border:1px solid #E3DDD1; border-radius:5px; padding:2mm 2.5mm; display:block;">
+        <div style="display:flex; justify-content:space-between; border-bottom:1px solid #EEF2F7; padding-bottom:1mm; margin-bottom:1mm;">
+          <strong style="font-size:9pt; color:var(--primary);">${m}月</strong>
+          <span style="font-size:7pt; color:var(--muted);">跳转 →</span>
+        </div>
+        <table class="ptable"><tr><th style="border:none;background:none;font-size:6.5pt;padding:0.2mm;">一</th><th style="border:none;background:none;font-size:6.5pt;padding:0.2mm;">二</th><th style="border:none;background:none;font-size:6.5pt;padding:0.2mm;">三</th><th style="border:none;background:none;font-size:6.5pt;padding:0.2mm;">四</th><th style="border:none;background:none;font-size:6.5pt;padding:0.2mm;">五</th><th style="border:none;background:none;font-size:6.5pt;padding:0.2mm;">六</th><th style="border:none;background:none;font-size:6.5pt;padding:0.2mm;">日</th></tr>${rows}</table>
+      </a>`;
+    }
+    const subRows = subjects.map(s => `<tr><td style="height:7mm;">${escapeHtml(s)}</td><td></td><td></td></tr>`).join("");
+    pages.push(`
+    <section class="page" id="p-annual">
+      <div class="page-main">
+        <div class="ptop">
+          <div><span class="ptop-title">${year} 年度备考总览</span><span class="ptop-sub">目标：${target}</span></div>
+          <div class="ptop-nav"><a href="#p-cover">封面</a></div>
+        </div>
+        <div style="display:grid; grid-template-columns:3fr 1.05fr; gap:4mm; flex:1;">
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(3,1fr); gap:2.8mm;">${cards}</div>
+          <div style="display:flex; flex-direction:column; gap:3mm;">
+            <div class="pcard" style="flex:1.1;">
+              <div class="pcard-h">科目目标分数拆解</div>
+              <table class="ptable"><tr><th>科目</th><th>现状</th><th>目标</th></tr>${subRows}</table>
+            </div>
+            <div class="pcard" style="flex:0.9;">
+              <div class="pcard-h">年度阶段复盘备注</div>
+              <div class="dot-grid" style="height:56mm;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      ${buildTabs("p-annual")}
+    </section>`);
+  }
+
+  // Monthly
+  if (incMonths) {
+    for (let m = 1; m <= 12; m++) {
+      const wks = getMonthMatrix(year, m);
+      const rh = wks.length === 5 ? "26mm" : "21.5mm";
+      const rows = wks.map(wk => "<tr>" + wk.map((d, idx) =>
+        `<td style="height:${rh}; width:14.28%; background:${idx>=5 ? '#FBF7F2' : '#FFF'};">${d ? `<div style="font-weight:700; font-size:9pt; color:${idx>=5?'#B55D4C':'var(--primary)'};">${d}</div>` : ''}</td>`
+      ).join("") + "</tr>").join("");
+      pages.push(`
+      <section class="page" id="p-m${m}">
+        <div class="page-main">
+          <div class="ptop">
+            <div><span class="ptop-title">${year}年 ${m}月 月度计划</span><span class="ptop-sub">每日计划：${hours}</span></div>
+            <div class="ptop-nav">
+              ${incAnnual ? '<a href="#p-annual">年历</a>' : ''}
+              ${m > 1 ? `<a href="#p-m${m-1}">← 上月</a>` : ''}
+              ${m < 12 ? `<a href="#p-m${m+1}">下月 →</a>` : ''}
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:3.3fr 1fr; gap:4mm; flex:1;">
+            <div>
+              <table class="ptable">
+                <tr><th>周一</th><th>周二</th><th>周三</th><th>周四</th><th>周五</th><th style="color:#B55D4C;">周六</th><th style="color:#B55D4C;">周日</th></tr>
+                ${rows}
+              </table>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:3.5mm;">
+              <div class="pcard" style="flex:1;">
+                <div class="pcard-h">本月 TOP 5 重点</div>
+                <div class="line-bg" style="height:54mm;"></div>
+              </div>
+              <div class="pcard" style="flex:1;">
+                <div class="pcard-h">本月模考 / 复盘</div>
+                <div class="dot-grid" style="height:54mm;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        ${buildTabs("p-m" + m)}
+      </section>`);
+    }
+  }
+
+  // Weekly
+  if (incWeekly) {
+    const slots = ["07:00","08:00","09:00","10:00","11:00","14:00","15:00","16:00","17:00","19:00","20:00","21:00","22:00"];
+    const srows = slots.map(s => `<tr><td style="text-align:center; font-weight:600; color:var(--primary); background:#F5F7FA; width:16mm; height:10mm;">${s}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join("");
+    pages.push(`
+    <section class="page" id="p-weekly">
+      <div class="page-main">
+        <div class="ptop">
+          <div><span class="ptop-title">周时间块学习计划表</span><span class="ptop-sub">第 ____ 周 ｜ 每日目标：${hours}</span></div>
+          <div class="ptop-nav"><a href="#p-cover">封面</a></div>
+        </div>
+        <table class="ptable">
+          <tr><th>时间</th><th>周一</th><th>周二</th><th>周三</th><th>周四</th><th>周五</th><th style="color:#B55D4C;">周六</th><th style="color:#B55D4C;">周日</th></tr>
+          ${srows}
+          <tr><td style="text-align:center; font-weight:700; background:var(--primary-light);">总时长</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        </table>
+      </div>
+      ${buildTabs("p-weekly")}
+    </section>`);
+  }
+
+  // Ebbinghaus
+  if (incEb) {
+    let erows = "";
+    for (let i = 1; i <= 15; i++) {
+      erows += `<tr><td style="text-align:center; width:10mm; height:9.2mm; font-weight:600;">${String(i).padStart(2,'0')}</td><td style="width:72mm;"></td><td style="width:24mm;"></td><td style="text-align:center;color:#C4BDB0;">☐</td><td style="text-align:center;color:#C4BDB0;">☐</td><td style="text-align:center;color:#C4BDB0;">☐</td><td style="text-align:center;color:#C4BDB0;">☐</td><td style="text-align:center;color:#C4BDB0;">☐</td><td style="text-align:center;color:#C4BDB0;">☐</td><td></td></tr>`;
+    }
+    pages.push(`
+    <section class="page" id="p-eb">
+      <div class="page-main">
+        <div class="ptop">
+          <div><span class="ptop-title">艾宾浩斯抗遗忘复习打卡表</span><span class="ptop-sub">科学间隔：+1 / +2 / +4 / +7 / +15 / +30 天</span></div>
+          <div class="ptop-nav"><a href="#p-cover">封面</a></div>
+        </div>
+        <table class="ptable">
+          <tr><th>编号</th><th>复习内容 / 词表 / 章节</th><th>首学日期</th><th>+1天</th><th>+2天</th><th>+4天</th><th>+7天</th><th>+15天</th><th>+30天</th><th>掌握度</th></tr>
+          ${erows}
+        </table>
+      </div>
+      ${buildTabs("p-eb")}
+    </section>`);
+  }
+
+  // Mistake Log
+  if (incMistake) {
+    let mcards = "";
+    for (let i = 1; i <= 4; i++) {
+      mcards += `<div class="pcard" style="display:flex; flex-direction:column; gap:2mm;">
+        <div style="display:flex; justify-content:space-between; font-size:8.5pt; border-bottom:1px solid #EAE4D8; padding-bottom:1.5mm;">
+          <strong style="color:var(--primary);">错题 #${i} · 科目与题号：______________</strong>
+          <span style="color:#7A8296;">复刷：☐1 ☐2 ☐3</span>
+        </div>
+        <div class="dot-grid" style="height:29mm; border-bottom:1px dashed #DFD9CC;"></div>
+        <div class="line-bg" style="height:26mm;"></div>
+      </div>`;
+    }
+    pages.push(`
+    <section class="page" id="p-mistake">
+      <div class="page-main">
+        <div class="ptop">
+          <div><span class="ptop-title">高效错题复盘本</span><span class="ptop-sub">记录错因与同类题解题模板</span></div>
+          <div class="ptop-nav"><a href="#p-cover">封面</a></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4mm; flex:1;">${mcards}</div>
+      </div>
+      ${buildTabs("p-mistake")}
+    </section>`);
+  }
+
+  document.getElementById("sheets").innerHTML = pages.join("");
+  document.getElementById("previewStats").innerHTML = `已生成 <strong>${pages.length}</strong> 页横版 A4/iPad 手帐（含侧边栏目录跳转，点击右侧标签可预览跳转效果）`;
+}
+
+document.getElementById("btnGenerate").onclick = () => { renderPlanner(); showToast("手帐预览已更新"); };
+document.getElementById("btnPrint").onclick = () => { showToast("请在打印窗口选择「另存为 PDF」+ 横向 + 勾选背景图形"); setTimeout(() => window.print(), 250); };
+document.getElementById("btnPrintTop").onclick = () => document.getElementById("btnPrint").click();
+document.getElementById("btnReset").onclick = () => {
+  document.getElementById("inpTitle").value = "2027 考研上岸备考手帐";
+  document.getElementById("inpYear").value = "2026";
+  document.getElementById("inpExamDate").value = "2026-12-20";
+  document.getElementById("inpTarget").value = "清华大学 · 计算机技术 / 国家税务总局";
+  document.getElementById("inpName").value = "备考星人";
+  document.getElementById("inpHours").value = "10 小时";
+  document.getElementById("inpSubjects").value = "英语一 / 核心词与阅读\n政治 / 肖秀荣刷题与背诵\n数学一 / 真题与错题复盘\n专业课 / 考点框架与默写";
+  ["chkAnnual","chkMonths","chkWeekly","chkEbbinghaus","chkMistake"].forEach(id => document.getElementById(id).checked = true);
+  renderPlanner();
+  showToast("已恢复默认示例配置");
+};
+
+initSwatches();
+renderPlanner();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

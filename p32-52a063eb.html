@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语单词默写纸 A4 生成器</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --panel: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --accent: #0f766e;
+    --danger: #dc2626;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .app-header {
+    background: #0f172a;
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  .app-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .app-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.5px;
+  }
+  .app-title h1 { font-size: 17px; font-weight: 700; }
+  .app-title span { font-size: 12px; color: #94a3b8; display: block; }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    color: var(--text);
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-success { background: var(--accent); color: #fff; }
+  .btn-success:hover { background: #115e59; }
+  .btn-outline { border-color: var(--border); background: #fff; color: var(--text); }
+  .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-dark-outline { border-color: #334155; background: #1e293b; color: #e2e8f0; }
+  .btn-dark-outline:hover { background: #334155; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    gap: 20px;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 20px;
+    align-items: start;
+  }
+  .sidebar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 76px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+  }
+  .section-block {
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .section-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .section-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .preset-btn {
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover { border-color: #93c5fd; background: #eff6ff; }
+  .preset-btn.active { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+  .preset-btn strong { display: block; font-size: 13px; color: #0f172a; }
+  .preset-btn small { font-size: 11px; color: var(--muted); }
+
+  .form-row { margin-bottom: 10px; }
+  .form-row label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  .form-control {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+    font-family: inherit;
+  }
+  .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chip-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .chip {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    color: #334155;
+    transition: all 0.15s;
+  }
+  .chip:hover { background: #f8fafc; }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .toggle-list { display: flex; flex-direction: column; gap: 8px; }
+  .toggle-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #334155;
+    cursor: pointer;
+  }
+  .toggle-item input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+  .preview-pane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .preview-toolbar {
+    width: 210mm;
+    max-width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .preview-stats { font-size: 13px; color: var(--muted); }
+  .preview-stats strong { color: #0f172a; }
+  .view-tabs { display: flex; gap: 6px; }
+
+  /* A4 Sheet Styling */
+  .sheet-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+    width: 100%;
+  }
+  .a4-page {
+    width: 210mm;
+    min-height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    padding: 14mm 14mm 16mm 14mm;
+    color: #111827;
+    position: relative;
+    border-radius: 4px;
+  }
+  .sheet-header {
+    border-bottom: 2px solid #1e293b;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .sheet-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .sheet-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #0f172a;
+  }
+  .sheet-tag {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border: 1.5px solid #1e293b;
+    border-radius: 4px;
+    color: #1e293b;
+  }
+  .sheet-tag.answer-tag {
+    background: #1e293b;
+    color: #fff;
+  }
+  .sheet-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .meta-field { display: inline-flex; align-items: center; gap: 4px; }
+  .meta-line {
+    display: inline-block;
+    width: 72px;
+    border-bottom: 1px solid #475569;
+    height: 14px;
+  }
+  .meta-line.short { width: 48px; }
+
+  /* Layout 1: 4-line Calligraphy Grid */
+  .grid-4line {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14mm;
+    row-gap: 8px;
+  }
+  .grid-4line.single-col {
+    grid-template-columns: 1fr;
+    row-gap: 11px;
+  }
+  .item-4line {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding-bottom: 3px;
+    break-inside: avoid;
+  }
+  .item-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    min-width: 22px;
+    text-align: right;
+    padding-bottom: 6px;
+  }
+  .item-prompt {
+    width: 44%;
+    font-size: 13px;
+    color: #0f172a;
+    padding-bottom: 5px;
+    line-height: 1.3;
+    overflow: hidden;
+  }
+  .item-prompt .phonetic {
+    display: block;
+    font-size: 10.5px;
+    color: #64748b;
+    font-family: "Times New Roman", Georgia, serif;
+  }
+  .four-line-box {
+    flex: 1;
+    height: 28px;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .four-line-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .four-line-hint {
+    position: relative;
+    z-index: 2;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: #0f172a;
+    padding-left: 6px;
+    transform: translateY(-1px);
+  }
+  .four-line-answer {
+    position: relative;
+    z-index: 2;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1d4ed8;
+    padding-left: 6px;
+    transform: translateY(-1px);
+  }
+
+  /* Layout 2: Clean Table */
+  .dict-table-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10mm;
+  }
+  .dict-table-wrap.single-col {
+    grid-template-columns: 1fr;
+  }
+  table.dict-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  table.dict-table th {
+    background: #f1f5f9;
+    border: 1px solid #94a3b8;
+    padding: 6px 8px;
+    font-weight: 700;
+    text-align: left;
+    color: #0f172a;
+  }
+  table.dict-table td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 8px;
+    vertical-align: middle;
+    height: 30px;
+  }
+  table.dict-table td.col-idx {
+    width: 32px;
+    text-align: center;
+    color: #64748b;
+    font-weight: 600;
+    font-size: 11px;
+  }
+  table.dict-table td.col-prompt { width: 46%; }
+  table.dict-table td.col-write { width: 54%; }
+  .hint-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 1px;
+    color: #334155;
+    font-size: 13px;
+  }
+  .ans-text {
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+
+  .sheet-footer {
+    position: absolute;
+    bottom: 9mm;
+    left: 14mm;
+    right: 14mm;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 5px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.25s ease;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1180px) {
+    .workspace { grid-template-columns: 1fr; }
+    .sidebar { position: static; max-height: none; }
+    .a4-page { width: 100%; min-height: auto; }
+  }
+
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    body { background: #fff; }
+    .app-header, .sidebar, .preview-toolbar, .toast { display: none !important; }
+    .workspace { display: block; padding: 0; margin: 0; max-width: none; }
+    .preview-pane { display: block; }
+    .sheet-container { display: block; gap: 0; }
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      margin: 0;
+      box-shadow: none;
+      border-radius: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-page:last-child { page-break-after: auto; break-after: auto; }
+    .a4-page.hidden-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-title">
+    <div class="app-logo">Aa</div>
+    <div>
+      <h1>英语单词默写纸 A4 生成器</h1>
+      <span>内置小学/初中/高中/四六级词库 · 四线三格与表格双版式 · 独立答案页一键打印</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-dark-outline" onclick="shuffleWords()">随机乱序</button>
+    <button class="btn btn-success" onclick="printMode('both')">打印默写+答案</button>
+    <button class="btn btn-primary" onclick="printMode('quiz')">仅打印默写纸</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="sidebar">
+    <div class="section-block">
+      <div class="section-label">
+        <span>1. 选择内置词库</span>
+        <span class="badge" id="wordCountBadge">0 词</span>
+      </div>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div class="grid-2">
+        <div class="form-row">
+          <label>每张抽取词数</label>
+          <select class="form-control" id="limitCount" onchange="renderSheets()">
+            <option value="20">20 词（单页宽松）</option>
+            <option value="30" selected>30 词（标准单页）</option>
+            <option value="40">40 词（紧凑单页）</option>
+            <option value="999">全部词条（自动分页）</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>随机抽词</label>
+          <button class="btn btn-outline" style="width:100%;justify-content:center;" onclick="shuffleWords()">重新乱序抽词</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-label">
+        <span>2. 自定义词表粘贴</span>
+        <button class="btn btn-outline btn-sm" onclick="clearCustom()">清空</button>
+      </div>
+      <div class="form-row">
+        <label>每行一词，支持「英文 | 音标 | 中文」或「英文 中文」</label>
+        <textarea class="form-control" id="wordInput" placeholder="apple | /ˈæpl/ | n. 苹果&#10;environment | /ɪnˈvaɪrənmənt/ | n. 环境" oninput="onCustomInput()"></textarea>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-outline btn-sm" onclick="loadSampleCustom()">填入示例格式</button>
+        <button class="btn btn-outline btn-sm" onclick="exportWordList()">导出当前词表</button>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-label"><span>3. 默写模式</span></div>
+      <div class="chip-group" id="modeGroup">
+        <button class="chip active" data-mode="cn2en" onclick="setMode('cn2en')">看中文默英文</button>
+        <button class="chip" data-mode="en2cn" onclick="setMode('en2cn')">看英文默中文</button>
+        <button class="chip" data-mode="first" onclick="setMode('first')">首字母提示</button>
+        <button class="chip" data-mode="mixed" onclick="setMode('mixed')">英汉混合抽测</button>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-label"><span>4. 版式与选项</span></div>
+      <div class="chip-group" style="margin-bottom:12px;" id="layoutGroup">
+        <button class="chip active" data-layout="4line" onclick="setLayout('4line')">四线三格(双栏)</button>
+        <button class="chip" data-layout="table" onclick="setLayout('table')">简洁表格(双栏)</button>
+        <button class="chip" data-layout="4line-1" onclick="setLayout('4line-1')">四线三格(单栏)</button>
+        <button class="chip" data-layout="table-1" onclick="setLayout('table-1')">宽距表格(单栏)</button>
+      </div>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <span>显示音标提示（英译中/首字母模式）</span>
+          <input type="checkbox" id="optPhonetic" checked onchange="renderSheets()">
+        </label>
+        <label class="toggle-item">
+          <span>显示题号序号</span>
+          <input type="checkbox" id="optIndex" checked onchange="renderSheets()">
+        </label>
+        <label class="toggle-item">
+          <span>显示班级/姓名/日期/得分栏</span>
+          <input type="checkbox" id="optMeta" checked onchange="renderSheets()">
+        </label>
+        <label class="toggle-item">
+          <span>自动附带独立 A4 答案页</span>
+          <input type="checkbox" id="optAnswer" checked onchange="renderSheets()">
+        </label>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-label"><span>5. 页眉标题自定义</span></div>
+      <div class="form-row">
+        <label>试卷主标题</label>
+        <input class="form-control" id="sheetTitle" value="英语核心词汇默写检测卷" oninput="renderSheets()">
+      </div>
+      <div class="form-row">
+        <label>副标题 / 单元说明</label>
+        <input class="form-control" id="sheetSubtitle" value="Unit 1 课前过关" oninput="renderSheets()">
+      </div>
+    </div>
+  </aside>
+
+  <section class="preview-pane">
+    <div class="preview-toolbar">
+      <div class="preview-stats" id="previewStats">正在生成 A4 预览...</div>
+      <div class="view-tabs">
+        <button class="btn btn-outline btn-sm" id="tabAll" onclick="setViewFilter('all')">全部页面</button>
+        <button class="btn btn-outline btn-sm" id="tabQuiz" onclick="setViewFilter('quiz')">仅看默写纸</button>
+        <button class="btn btn-outline btn-sm" id="tabAns" onclick="setViewFilter('answer')">仅看答案页</button>
+      </div>
+    </div>
+    <div class="sheet-container" id="sheetContainer"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WORD_BANKS = {
+  primary: {
+    name: "小学英语核心词",
+    desc: "人教版高频 36 词",
+    words: [
+      ["apple", "/ˈæpl/", "n. 苹果"],
+      ["banana", "/bəˈnɑːnə/", "n. 香蕉"],
+      ["breakfast", "/ˈbrekfəst/", "n. 早餐"],
+      ["classroom", "/ˈklɑːsruːm/", "n. 教室"],
+      ["computer", "/kəmˈpjuːtə/", "n. 电脑"],
+      ["daughter", "/ˈdɔːtə/", "n. 女儿"],
+      ["elephant", "/ˈelɪfənt/", "n. 大象"],
+      ["family", "/ˈfæməli/", "n. 家庭"],
+      ["favorite", "/ˈfeɪvərɪt/", "adj. 最喜爱的"],
+      ["friend", "/frend/", "n. 朋友"],
+      ["garden", "/ˈɡɑːdn/", "n. 花园"],
+      ["homework", "/ˈhəʊmwɜːk/", "n. 家庭作业"],
+      ["hospital", "/ˈhɒspɪtl/", "n. 医院"],
+      ["library", "/ˈlaɪbrəri/", "n. 图书馆"],
+      ["morning", "/ˈmɔːnɪŋ/", "n. 早晨"],
+      ["notebook", "/ˈnəʊtbʊk/", "n. 笔记本"],
+      ["orange", "/ˈɒrɪndʒ/", "n. 橙子；橙色"],
+      ["panda", "/ˈpændə/", "n. 熊猫"],
+      ["pencil", "/ˈpensl/", "n. 铅笔"],
+      ["picture", "/ˈpɪktʃə/", "n. 图画；照片"],
+      ["playground", "/ˈpleɪɡraʊnd/", "n. 操场"],
+      ["question", "/ˈkwestʃən/", "n. 问题"],
+      ["rainbow", "/ˈreɪnbəʊ/", "n. 彩虹"],
+      ["schoolbag", "/ˈskuːlbæɡ/", "n. 书包"],
+      ["season", "/ˈsiːzn/", "n. 季节"],
+      ["student", "/ˈstjuːdnt/", "n. 学生"],
+      ["summer", "/ˈsʌmə/", "n. 夏天"],
+      ["teacher", "/ˈtiːtʃə/", "n. 老师"],
+      ["tomorrow", "/təˈmɒrəʊ/", "n. 明天"],
+      ["umbrella", "/ʌmˈbrelə/", "n. 雨伞"],
+      ["vegetable", "/ˈvedʒtəbl/", "n. 蔬菜"],
+      ["weather", "/ˈweðə/", "n. 天气"],
+      ["weekend", "/ˌwiːkˈend/", "n. 周末"],
+      ["window", "/ˈwɪndəʊ/", "n. 窗户"],
+      ["winter", "/ˈwɪntə/", "n. 冬天"],
+      ["yesterday", "/ˈjestədeɪ/", "n. 昨天"]
+    ]
+  },
+  middle: {
+    name: "初中中考高频词",
+    desc: "中考必背 36 词",
+    words: [
+      ["ability", "/əˈbɪləti/", "n. 能力；才能"],
+      ["achieve", "/əˈtʃiːv/", "v. 达到；实现"],
+      ["advantage", "/ədˈvɑːntɪdʒ/", "n. 优势；优点"],
+      ["attention", "/əˈtenʃn/", "n. 注意；关注"],
+      ["believe", "/bɪˈliːv/", "v. 相信；认为"],
+      ["celebrate", "/ˈselɪbreɪt/", "v. 庆祝"],
+      ["challenge", "/ˈtʃælɪndʒ/", "n./v. 挑战"],
+      ["comfortable", "/ˈkʌmftəbl/", "adj. 舒适的"],
+      ["communicate", "/kəˈmjuːnɪkeɪt/", "v. 交流；沟通"],
+      ["confident", "/ˈkɒnfɪdənt/", "adj. 自信的"],
+      ["courage", "/ˈkʌrɪdʒ/", "n. 勇气"],
+      ["decision", "/dɪˈsɪʒn/", "n. 决定"],
+      ["develop", "/dɪˈveləp/", "v. 发展；培养"],
+      ["different", "/ˈdɪfrənt/", "adj. 不同的"],
+      ["encourage", "/ɪnˈkʌrɪdʒ/", "v. 鼓励"],
+      ["environment", "/ɪnˈvaɪrənmənt/", "n. 环境"],
+      ["experience", "/ɪkˈspɪəriəns/", "n. 经验；经历"],
+      ["government", "/ˈɡʌvənmənt/", "n. 政府"],
+      ["important", "/ɪmˈpɔːtnt/", "adj. 重要的"],
+      ["improve", "/ɪmˈpruːv/", "v. 提高；改善"],
+      ["independent", "/ˌɪndɪˈpendənt/", "adj. 独立的"],
+      ["influence", "/ˈɪnfluəns/", "n./v. 影响"],
+      ["information", "/ˌɪnfəˈmeɪʃn/", "n. 信息"],
+      ["knowledge", "/ˈnɒlɪdʒ/", "n. 知识"],
+      ["memory", "/ˈmeməri/", "n. 记忆力"],
+      ["necessary", "/ˈnesəsəri/", "adj. 必需的"],
+      ["opportunity", "/ˌɒpəˈtjuːnəti/", "n. 机会"],
+      ["patient", "/ˈpeɪʃnt/", "adj. 有耐心的"],
+      ["pollution", "/pəˈluːʃn/", "n. 污染"],
+      ["possible", "/ˈpɒsəbl/", "adj. 可能的"],
+      ["protect", "/prəˈtekt/", "v. 保护"],
+      ["remember", "/rɪˈmembə/", "v. 记得"],
+      ["responsible", "/rɪˈspɒnsəbl/", "adj. 负责任的"],
+      ["scientist", "/ˈsaɪəntɪst/", "n. 科学家"],
+      ["succeed", "/səkˈsiːd/", "v. 成功"],
+      ["tradition", "/trəˈdɪʃn/", "n. 传统"]
+    ]
+  },
+  high: {
+    name: "高中高考核心词",
+    desc: "高考阅读高频 36 词",
+    words: [
+      ["abandon", "/əˈbændən/", "v. 放弃；抛弃"],
+      ["accompany", "/əˈkʌmpəni/", "v. 陪伴；伴随"],
+      ["acknowledge", "/əkˈnɒlɪdʒ/", "v. 承认；致谢"],
+      ["adapt", "/əˈdæpt/", "v. 适应；改编"],
+      ["adequate", "/ˈædɪkwət/", "adj. 充足的"],
+      ["ambitious", "/æmˈbɪʃəs/", "adj. 有雄心的"],
+      ["appreciate", "/əˈpriːʃieɪt/", "v. 欣赏；感激"],
+      ["approach", "/əˈprəʊtʃ/", "n. 方法 v. 接近"],
+      ["artificial", "/ˌɑːtɪˈfɪʃl/", "adj. 人工的"],
+      ["automatic", "/ˌɔːtəˈmætɪk/", "adj. 自动的"],
+      ["beneficial", "/ˌbenɪˈfɪʃl/", "adj. 有益的"],
+      ["calculate", "/ˈkælkjuleɪt/", "v. 计算"],
+      ["candidate", "/ˈkændɪdət/", "n. 候选人"],
+      ["circumstance", "/ˈsɜːkəmstəns/", "n. 情况；环境"],
+      ["commercial", "/kəˈmɜːʃl/", "adj. 商业的"],
+      ["commitment", "/kəˈmɪtmənt/", "n. 承诺；投入"],
+      ["consequence", "/ˈkɒnsɪkwəns/", "n. 后果；结果"],
+      ["contemporary", "/kənˈtemprəri/", "adj. 当代的"],
+      ["contribute", "/kənˈtrɪbjuːt/", "v. 贡献；促成"],
+      ["convince", "/kənˈvɪns/", "v. 使确信"],
+      ["demonstrate", "/ˈdemənstreɪt/", "v. 证明；演示"],
+      ["distinguish", "/dɪˈstɪŋɡwɪʃ/", "v. 区分；辨别"],
+      ["efficient", "/ɪˈfɪʃnt/", "adj. 高效的"],
+      ["emphasis", "/ˈemfəsɪs/", "n. 强调；重点"],
+      ["enthusiastic", "/ɪnˌθjuːziˈæstɪk/", "adj. 热情的"],
+      ["essential", "/ɪˈsenʃl/", "adj. 极其重要的"],
+      ["evaluate", "/ɪˈvæljueɪt/", "v. 评估；评价"],
+      ["guarantee", "/ˌɡærənˈtiː/", "v./n. 保证"],
+      ["hesitate", "/ˈhezɪteɪt/", "v. 犹豫"],
+      ["identify", "/aɪˈdentɪfaɪ/", "v. 识别；确认"],
+      ["inevitable", "/ɪnˈevɪtəbl/", "adj. 不可避免的"],
+      ["negotiate", "/nɪˈɡəʊʃieɪt/", "v. 谈判；协商"],
+      ["optimistic", "/ˌɒptɪˈmɪstɪk/", "adj. 乐观的"],
+      ["perspective", "/pəˈspektɪv/", "n. 视角；观点"],
+      ["potential", "/pəˈtenʃl/", "n. 潜力 adj. 潜在的"],
+      ["sustainable", "/səˈsteɪnəbl/", "adj. 可持续的"]
+    ]
+  },
+  cet: {
+    name: "四六级高频词汇",
+    desc: "CET-4/6 核心 36 词",
+    words: [
+      ["accelerate", "/əkˈseləreɪt/", "v. 加速；促进"],
+      ["accommodate", "/əˈkɒmədeɪt/", "v. 容纳；适应"],
+      ["accumulate", "/əˈkjuːmjəleɪt/", "v. 积累；积聚"],
+      ["advocate", "/ˈædvəkeɪt/", "v. 提倡 n. 拥护者"],
+      ["allocate", "/ˈæləkeɪt/", "v. 分配；拨出"],
+      ["ambiguous", "/æmˈbɪɡjuəs/", "adj. 模棱两可的"],
+      ["anticipate", "/ænˈtɪsɪpeɪt/", "v. 预期；预料"],
+      ["arbitrary", "/ˈɑːbɪtrəri/", "adj. 任意的；武断的"],
+      ["attribute", "/əˈtrɪbjuːt/", "v. 归因于 n. 属性"],
+      ["collaborate", "/kəˈlæbəreɪt/", "v. 合作；协作"],
+      ["compatible", "/kəmˈpætəbl/", "adj. 兼容的；协调的"],
+      ["compensate", "/ˈkɒmpenseɪt/", "v. 补偿；弥补"],
+      ["comprehensive", "/ˌkɒmprɪˈhensɪv/", "adj. 全面的；综合的"],
+      ["consensus", "/kənˈsensəs/", "n. 共识；一致意见"],
+      ["controversial", "/ˌkɒntrəˈvɜːʃl/", "adj. 有争议的"],
+      ["coordinate", "/kəʊˈɔːdɪneɪt/", "v. 协调；配合"],
+      ["criterion", "/kraɪˈtɪəriən/", "n. 标准；准则"],
+      ["deteriorate", "/dɪˈtɪəriəreɪt/", "v. 恶化；退化"],
+      ["diminish", "/dɪˈmɪnɪʃ/", "v. 减少；减弱"],
+      ["elaborate", "/ɪˈlæbərət/", "adj. 详尽的 v. 阐述"],
+      ["empirical", "/ɪmˈpɪrɪkl/", "adj. 实证的；经验的"],
+      ["fluctuate", "/ˈflʌktʃueɪt/", "v. 波动；起伏"],
+      ["hypothesis", "/haɪˈpɒθəsɪs/", "n. 假设；假说"],
+      ["implement", "/ˈɪmplɪment/", "v. 实施；执行"],
+      ["incentive", "/ɪnˈsentɪv/", "n. 激励；动机"],
+      ["infrastructure", "/ˈɪnfrəstrʌktʃə/", "n. 基础设施"],
+      ["innovation", "/ˌɪnəˈveɪʃn/", "n. 创新；革新"],
+      ["integrity", "/ɪnˈteɡrəti/", "n. 诚信；完整"],
+      ["legislation", "/ˌledʒɪsˈleɪʃn/", "n. 立法；法律"],
+      ["manipulate", "/məˈnɪpjuleɪt/", "v. 操纵；处理"],
+      ["paradigm", "/ˈpærədaɪm/", "n. 范式；典范"],
+      ["predominant", "/prɪˈdɒmɪnənt/", "adj. 占主导地位的"],
+      ["preliminary", "/prɪˈlɪmɪnəri/", "adj. 初步的；预备的"],
+      ["resilient", "/rɪˈzɪliənt/", "adj. 有韧性的"],
+      ["scrutinize", "/ˈskruːtənaɪz/", "v. 仔细审查"],
+      ["vulnerable", "/ˈvʌlnərəbl/", "adj. 脆弱的；易受伤害的"]
+    ]
+  }
+};
+
+let state = {
+  preset: "middle",
+  mode: "cn2en",
+  layout: "4line",
+  viewFilter: "all",
+  words: [],
+  mixedFlags: []
+};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function initPresets() {
+  const grid = document.getElementById("presetGrid");
+  grid.innerHTML = "";
+  Object.entries(WORD_BANKS).forEach(([key, bank]) => {
+    const btn = document.createElement("button");
+    btn.className = "preset-btn" + (state.preset === key ? " active" : "");
+    btn.dataset.key = key;
+    btn.innerHTML = `<strong>${bank.name}</strong><small>${bank.desc}</small>`;
+    btn.onclick = () => selectPreset(key);
+    grid.appendChild(btn);
+  });
+}
+
+function selectPreset(key) {
+  state.preset = key;
+  document.querySelectorAll(".preset-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.key === key);
+  });
+  const bank = WORD_BANKS[key];
+  const lines = bank.words.map(w => `${w[0]} | ${w[1]} | ${w[2]}`).join("\n");
+  document.getElementById("wordInput").value = lines;
+  document.getElementById("sheetSubtitle").value = bank.name;
+  parseWords();
+  renderSheets();
+  showToast(`已载入「${bank.name}」共 ${state.words.length} 词`);
+}
+
+function parseWords() {
+  const raw = document.getElementById("wordInput").value.trim();
+  if (!raw) {
+    state.words = [];
+    document.getElementById("wordCountBadge").textContent = "0 词";
+    return;
+  }
+  const list = [];
+  raw.split(/\r?\n/).forEach(line => {
+    const s = line.trim();
+    if (!s) return;
+    let en = "", phonetic = "", cn = "";
+    if (s.includes("|")) {
+      const parts = s.split("|").map(p => p.trim());
+      if (parts.length >= 3) {
+        en = parts[0]; phonetic = parts[1]; cn = parts.slice(2).join(" ");
+      } else {
+        en = parts[0]; cn = parts[1] || "";
+      }
+    } else if (s.includes("\t")) {
+      const parts = s.split("\t").map(p => p.trim());
+      if (parts.length >= 3) {
+        en = parts[0]; phonetic = parts[1]; cn = parts.slice(2).join(" ");
+      } else {
+        en = parts[0]; cn = parts[1] || "";
+      }
+    } else if (s.includes(",")) {
+      const parts = s.split(",").map(p => p.trim());
+      en = parts[0]; cn = parts.slice(1).join(", ");
+    } else {
+      const m = s.match(/^([A-Za-z\-\s']+?)\s+(\/[^\/]+\/|\[[^\]]+\])\s+(.+)$/);
+      if (m) {
+        en = m[1].trim(); phonetic = m[2].trim(); cn = m[3].trim();
+      } else {
+        const m2 = s.match(/^([A-Za-z\-\s']+?)\s+(.+)$/);
+        if (m2) {
+          en = m2[1].trim(); cn = m2[2].trim();
+        } else {
+          en = s; cn = "（请补充释义）";
+        }
+      }
+    }
+    if (en) list.push({ en, phonetic, cn });
+  });
+  state.words = list;
+  state.mixedFlags = list.map((_, i) => i % 2 === 0 ? "cn2en" : "en2cn");
+  document.getElementById("wordCountBadge").textContent = `${list.length} 词`;
+  try { localStorage.setItem("w4_eng_dict_custom", raw); } catch (e) {}
+}
+
+function onCustomInput() {
+  state.preset = "";
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+  parseWords();
+  renderSheets();
+}
+
+function clearCustom() {
+  document.getElementById("wordInput").value = "";
+  onCustomInput();
+  showToast("已清空词表，可粘贴自定义单词");
+}
+
+function loadSampleCustom() {
+  const sample = [
+    "resilience | /rɪˈzɪliəns/ | n. 韧性；恢复力",
+    "efficiency | /ɪˈfɪʃnsi/ | n. 效率；效能",
+    "collaborate | /kəˈlæbəreɪt/ | v. 合作；协作",
+    "perspective | /pəˈspektɪv/ | n. 观点；视角",
+    "breakthrough | /ˈbreɪkθruː/ | n. 突破；重大进展",
+    "sustainable | /səˈsteɪnəbl/ | adj. 可持续的"
+  ].join("\n");
+  document.getElementById("wordInput").value = sample;
+  onCustomInput();
+  showToast("已填入自定义示例词表");
+}
+
+function exportWordList() {
+  const text = document.getElementById("wordInput").value.trim();
+  if (!text) { showToast("当前词表为空"); return; }
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "英语默写词表.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("已导出词表文本文件");
+}
+
+function shuffleWords() {
+  if (state.words.length < 2) { showToast("词数不足，无法乱序"); return; }
+  for (let i = state.words.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [state.words[i], state.words[j]] = [state.words[j], state.words[i]];
+  }
+  state.mixedFlags = state.words.map(() => Math.random() > 0.5 ? "cn2en" : "en2cn");
+  renderSheets();
+  showToast("已随机打乱单词顺序");
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll("#modeGroup .chip").forEach(c => c.classList.toggle("active", c.dataset.mode === mode));
+  renderSheets();
+}
+
+function setLayout(layout) {
+  state.layout = layout;
+  document.querySelectorAll("#layoutGroup .chip").forEach(c => c.classList.toggle("active", c.dataset.layout === layout));
+  renderSheets();
+}
+
+function setViewFilter(filter) {
+  state.viewFilter = filter;
+  ["all", "quiz", "answer"].forEach(k => {
+    const el = document.getElementById("tab" + k.charAt(0).toUpperCase() + k.slice(1));
+    if (el) {
+      el.classList.toggle("btn-primary", filter === k);
+      el.classList.toggle("btn-outline", filter !== k);
+    }
+  });
+  document.querySelectorAll(".a4-page").forEach(p => {
+    const isAns = p.dataset.type === "answer";
+    if (filter === "all") p.style.display = "";
+    else if (filter === "quiz") p.style.display = isAns ? "none" : "";
+    else p.style.display = isAns ? "" : "none";
+  });
+}
+
+function makeFirstLetterHint(word) {
+  return word.split(" ").map(part => {
+    if (part.length <= 1) return part;
+    return part[0] + " " + "_ ".repeat(Math.min(part.length - 1, 10)).trim();
+  }).join("   ");
+}
+
+function fourLineSvg() {
+  return `<svg class="four-line-svg" viewBox="0 0 200 28" preserveAspectRatio="none">
+    <line x1="0" y1="2" x2="200" y2="2" stroke="#94a3b8" stroke-width="0.7" />
+    <line x1="0" y1="10" x2="200" y2="10" stroke="#60a5fa" stroke-width="0.8" stroke-dasharray="3,2" />
+    <line x1="0" y1="19" x2="200" y2="19" stroke="#ef4444" stroke-width="0.9" />
+    <line x1="0" y1="27" x2="200" y2="27" stroke="#94a3b8" stroke-width="0.7" />
+  </svg>`;
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function getModeForIndex(idx) {
+  if (state.mode === "mixed") return state.mixedFlags[idx] || "cn2en";
+  return state.mode;
+}
+
+function buildPageHtml(items, startIdx, pageNum, totalPages, isAnswer) {
+  const title = escapeHtml(document.getElementById("sheetTitle").value || "英语词汇默写卷");
+  const sub = escapeHtml(document.getElementById("sheetSubtitle").value || "");
+  const showPhonetic = document.getElementById("optPhonetic").checked;
+  const showIndex = document.getElementById("optIndex").checked;
+  const showMeta = document.getElementById("optMeta").checked;
+  const isSingle = state.layout.endsWith("-1");
+  const is4Line = state.layout.startsWith("4line");
+
+  const modeLabelMap = {
+    cn2en: "看中文默英文",
+    en2cn: "看英文默中文",
+    first: "首字母提示默写",
+    mixed: "英汉混合抽测"
+  };
+
+  let headerHtml = `
+    <div class="sheet-header">
+      <div class="sheet-title-row">
+        <div class="sheet-title">${title}${sub ? ` · ${sub}` : ""}</div>
+        <div class="sheet-tag ${isAnswer ? "answer-tag" : ""}">${isAnswer ? "参考答案" : modeLabelMap[state.mode]}</div>
+      </div>
+      ${showMeta && !isAnswer ? `
+      <div class="sheet-meta">
+        <span class="meta-field">班级：<span class="meta-line"></span></span>
+        <span class="meta-field">姓名：<span class="meta-line"></span></span>
+        <span class="meta-field">日期：<span class="meta-line"></span></span>
+        <span class="meta-field">得分：<span class="meta-line short"></span> / ${items.length}</span>
+      </div>` : `<div class="sheet-meta"><span>本页共 ${items.length} 词 · 仅供批改核对使用</span></div>`}
+    </div>
+  `;
+
+  let bodyHtml = "";
+  if (is4Line) {
+    bodyHtml = `<div class="grid-4line ${isSingle ? "single-col" : ""}">`;
+    items.forEach((w, i) => {
+      const globalIdx = startIdx + i;
+      const m = getModeForIndex(globalIdx);
+      let prompt = "";
+      let rightContent = "";
+      if (m === "en2cn") {
+        prompt = `<strong>${escapeHtml(w.en)}</strong>` + (showPhonetic && w.phonetic ? `<span class="phonetic">${escapeHtml(w.phonetic)}</span>` : "");
+        rightContent = isAnswer ? `<span class="four-line-answer">${escapeHtml(w.cn)}</span>` : "";
+      } else if (m === "first") {
+        prompt = `${escapeHtml(w.cn)}` + (showPhonetic && w.phonetic ? `<span class="phonetic">${escapeHtml(w.phonetic)}</span>` : "");
+        rightContent = isAnswer
+          ? `<span class="four-line-answer">${escapeHtml(w.en)}</span>`
+          : `<span class="four-line-hint">${escapeHtml(makeFirstLetterHint(w.en))}</span>`;
+      } else {
+        prompt = `${escapeHtml(w.cn)}` + (showPhonetic && w.phonetic ? `<span class="phonetic">${escapeHtml(w.phonetic)}</span>` : "");
+        rightContent = isAnswer ? `<span class="four-line-answer">${escapeHtml(w.en)}</span>` : "";
+      }
+      bodyHtml += `
+        <div class="item-4line">
+          ${showIndex ? `<div class="item-num">${globalIdx + 1}.</div>` : ""}
+          <div class="item-prompt">${prompt}</div>
+          <div class="four-line-box">
+            ${fourLineSvg()}
+            ${rightContent}
+          </div>
+        </div>
+      `;
+    });
+    bodyHtml += `</div>`;
+  } else {
+    const renderTable = (subset, offset) => {
+      let rows = "";
+      subset.forEach((w, i) => {
+        const globalIdx = startIdx + offset + i;
+        const m = getModeForIndex(globalIdx);
+        let prompt = "", write = "";
+        if (m === "en2cn") {
+          prompt = `<strong>${escapeHtml(w.en)}</strong>` + (showPhonetic && w.phonetic ? ` <span style="color:#64748b;font-size:11px;">${escapeHtml(w.phonetic)}</span>` : "");
+          write = isAnswer ? `<span class="ans-text">${escapeHtml(w.cn)}</span>` : "";
+        } else if (m === "first") {
+          prompt = `${escapeHtml(w.cn)}` + (showPhonetic && w.phonetic ? ` <span style="color:#64748b;font-size:11px;">${escapeHtml(w.phonetic)}</span>` : "");
+          write = isAnswer ? `<span class="ans-text">${escapeHtml(w.en)}</span>` : `<span class="hint-mono">${escapeHtml(makeFirstLetterHint(w.en))}</span>`;
+        } else {
+          prompt = `${escapeHtml(w.cn)}` + (showPhonetic && w.phonetic ? ` <span style="color:#64748b;font-size:11px;">${escapeHtml(w.phonetic)}</span>` : "");
+          write = isAnswer ? `<span class="ans-text">${escapeHtml(w.en)}</span>` : "";
+        }
+        rows += `<tr>
+          ${showIndex ? `<td class="col-idx">${globalIdx + 1}</td>` : ""}
+          <td class="col-prompt">${prompt}</td>
+          <td class="col-write">${write}</td>
+        </tr>`;
+      });
+      return `<table class="dict-table">
+        <thead><tr>${showIndex ? `<th style="width:32px;text-align:center;">#</th>` : ""}<th>题目提示</th><th>${isAnswer ? "标准答案" : "默写区"}</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    };
+
+    if (isSingle) {
+      bodyHtml = `<div class="dict-table-wrap single-col">${renderTable(items, 0)}</div>`;
+    } else {
+      const half = Math.ceil(items.length / 2);
+      const left = items.slice(0, half);
+      const right = items.slice(half);
+      bodyHtml = `<div class="dict-table-wrap">${renderTable(left, 0)}${right.length ? renderTable(right, half) : ""}</div>`;
+    }
+  }
+
+  return `
+    <div class="a4-page" data-type="${isAnswer ? "answer" : "quiz"}">
+      ${headerHtml}
+      ${bodyHtml}
+      <div class="sheet-footer">
+        <span>英语单词默写纸 A4 生成器</span>
+        <span>${isAnswer ? "答案页" : "默写纸"} 第 ${pageNum} / ${totalPages} 页</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderSheets() {
+  const container = document.getElementById("sheetContainer");
+  const limit = parseInt(document.getElementById("limitCount").value, 10);
+  const includeAnswer = document.getElementById("optAnswer").checked;
+  const activeWords = state.words.slice(0, limit);
+
+  if (activeWords.length === 0) {
+    container.innerHTML = `<div class="a4-page" style="display:flex;align-items:center;justify-content:center;color:#64748b;font-size:15px;">请在左侧选择内置词库或粘贴自定义单词</div>`;
+    document.getElementById("previewStats").innerHTML = "当前无词条";
+    return;
+  }
+
+  const isSingle = state.layout.endsWith("-1");
+  const perPage = isSingle ? 20 : 40;
+  const chunks = [];
+  for (let i = 0; i < activeWords.length; i += perPage) {
+    chunks.push({ items: activeWords.slice(i, i + perPage), startIdx: i });
+  }
+
+  let html = "";
+  chunks.forEach((c, idx) => {
+    html += buildPageHtml(c.items, c.startIdx, idx + 1, chunks.length, false);
+  });
+  if (includeAnswer) {
+    chunks.forEach((c, idx) => {
+      html += buildPageHtml(c.items, c.startIdx, idx + 1, chunks.length, true);
+    });
+  }
+  container.innerHTML = html;
+
+  const totalPages = chunks.length * (includeAnswer ? 2 : 1);
+  document.getElementById("previewStats").innerHTML =
+    `共 <strong>${activeWords.length}</strong> 词 · 默写纸 <strong>${chunks.length}</strong> 页` +
+    (includeAnswer ? ` + 答案页 <strong>${chunks.length}</strong> 页（合计 ${totalPages} 页 A4）` : `（合计 ${totalPages} 页 A4）`);
+
+  setViewFilter(state.viewFilter);
+}
+
+function printMode(which) {
+  const pages = document.querySelectorAll(".a4-page");
+  if (!pages.length) { showToast("没有可打印的内容"); return; }
+  pages.forEach(p => {
+    const isAns = p.dataset.type === "answer";
+    if (which === "quiz" && isAns) p.classList.add("hidden-print");
+    else p.classList.remove("hidden-print");
+  });
+  window.print();
+  setTimeout(() => {
+    pages.forEach(p => p.classList.remove("hidden-print"));
+  }, 500);
+}
+
+// Initialize
+initPresets();
+selectPreset("middle");
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>电商主图批量防盗水印、压缩与九宫格/长图拼接工具 — 纯本地离线版</title>
+<style>
+  :root {
+    --bg: #f3f5fa;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --primary: #ea580c;
+    --primary-hover: #c2410c;
+    --primary-soft: #fff7ed;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .topbar {
+    background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+    color: #fff;
+    padding: 15px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  }
+  .topbar-inner {
+    max-width: 1460px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .brand h1 { font-size: 18px; font-weight: 700; }
+  .brand p { font-size: 12px; color: #a1a1aa; margin-top: 2px; }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .badge-offline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+  .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover:not(:disabled) { background: #047857; }
+  .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+  .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .btn-ghost-dark { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2); }
+  .btn-ghost-dark:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+  .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+  .btn-danger-soft:hover:not(:disabled) { background: #fee2e2; }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+  /* Main Layout */
+  .container {
+    max-width: 1460px;
+    margin: 20px auto 40px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 1060px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card + .card { margin-top: 16px; }
+  .card-header {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-body { padding: 15px 16px; }
+
+  /* Upload */
+  .dropzone {
+    border: 2px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 20px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: var(--surface-2);
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .dropzone-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .dropzone-sub { font-size: 12px; color: var(--text-subtle); }
+
+  /* Form controls */
+  .form-group { margin-bottom: 12px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+  .form-label span.val {
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .checkbox-row input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; }
+
+  .color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .color-row input[type="color"] {
+    width: 34px;
+    height: 30px;
+    padding: 2px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    padding: 0 16px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { color: var(--primary); }
+  .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    background: var(--surface);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Stats Bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 768px) {
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 12px; color: var(--text-subtle); }
+  .stat-val { font-size: 19px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .stat-sub { font-size: 11px; color: var(--text-subtle); margin-top: 2px; }
+  .stat-val.green { color: var(--success); }
+  .stat-val.orange { color: var(--primary); }
+
+  /* Workspace Toolbar */
+  .toolbar {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--surface);
+  }
+  .toolbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .toolbar-controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .toolbar-controls select, .toolbar-controls input[type="number"] {
+    width: auto;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  /* Preview Stage */
+  .preview-stage {
+    background:
+      linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+      linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+      linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    background-color: #f1f5f9;
+    padding: 24px;
+    min-height: 420px;
+    max-height: 620px;
+    overflow: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .preview-stage canvas {
+    max-width: 100%;
+    height: auto;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18);
+    border-radius: 4px;
+    background: #fff;
+  }
+
+  /* Gallery Strip */
+  .gallery-wrap {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .gallery-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 10px;
+  }
+  .img-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .img-card.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+  }
+  .img-thumb-box {
+    width: 100%;
+    height: 110px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .img-thumb-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .img-name {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .img-meta {
+    font-size: 11px;
+    color: var(--text-subtle);
+    line-height: 1.4;
+  }
+  .size-diff {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--success);
+  }
+  .img-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .img-actions button { flex: 1; padding: 3px 5px; font-size: 11px; }
+
+  .empty-state {
+    padding: 72px 24px;
+    text-align: center;
+    color: var(--text-subtle);
+    width: 100%;
+  }
+  .empty-state h3 { font-size: 16px; color: var(--text); margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; max-width: 440px; margin: 0 auto 16px; }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    background: #18181b;
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">图工</div>
+      <div>
+        <h1>电商主图批量防盗水印、压缩与九宫格/长图拼接工具</h1>
+        <p>纯 Canvas 本地高清渲染 · 批量加水印 / 统一尺寸压缩 / 详情长图 / 九宫格拼图</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge-offline"><span class="badge-dot"></span>全离线本地运行</span>
+      <button class="btn btn-primary" id="btnGenDemo">生成3张示例商品图</button>
+      <button class="btn btn-ghost-dark" id="btnClearAll">清空全部</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Left Settings Panel -->
+  <aside>
+    <!-- Step 1: Upload -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="step-num">1</span>批量导入商品图</div>
+        <span id="imgCountBadge" class="tag">0 张图片</span>
+      </div>
+      <div class="card-body">
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-title">点击选择或拖拽多张商品图到此</div>
+          <div class="dropzone-sub">支持 JPG / PNG / WEBP，可一次导入多张</div>
+          <input type="file" id="fileInput" multiple accept="image/*" style="display:none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Watermark -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="step-num">2</span>批量防盗水印设置</div>
+        <label class="checkbox-row" style="font-size:12px;">
+          <input type="checkbox" id="wmEnable" checked />
+          <span>开启水印</span>
+        </label>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">水印文字</label>
+          <input type="text" id="wmText" value="本店实拍 盗图必究" placeholder="输入店铺名或防盗声明" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">水印布局模式</label>
+          <select id="wmMode">
+            <option value="tile">全屏斜纹平铺（强防盗推荐）</option>
+            <option value="bottom-right">右下角单点水印</option>
+            <option value="bottom-left">左下角单点水印</option>
+            <option value="top-right">右上角单点水印</option>
+            <option value="top-left">左上角单点水印</option>
+            <option value="center">正中单点水印</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label class="form-label">字号 <span class="val" id="wmSizeVal">34px</span></label>
+            <input type="range" id="wmSize" min="12" max="120" value="34" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">透明度 <span class="val" id="wmOpacityVal">28%</span></label>
+            <input type="range" id="wmOpacity" min="5" max="100" value="28" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label class="form-label">倾斜角度 <span class="val" id="wmAngleVal">-28°</span></label>
+            <input type="range" id="wmAngle" min="-60" max="60" value="-28" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">平铺间距 <span class="val" id="wmGapVal">220px</span></label>
+            <input type="range" id="wmGap" min="90" max="420" value="220" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">水印颜色</label>
+          <div class="color-row">
+            <input type="color" id="wmColor" value="#ffffff" />
+            <div class="swatch" style="background:#ffffff;" data-wm-color="#ffffff" title="纯白"></div>
+            <div class="swatch" style="background:#0f172a;" data-wm-color="#0f172a" title="深黑"></div>
+            <div class="swatch" style="background:#ef4444;" data-wm-color="#ef4444" title="警戒红"></div>
+            <div class="swatch" style="background:#f59e0b;" data-wm-color="#f59e0b" title="暖金"></div>
+            <label class="checkbox-row" style="margin-left:auto; font-size:12px;">
+              <input type="checkbox" id="wmShadow" checked />
+              <span>文字阴影</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Resize & Compress -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="step-num">3</span>批量尺寸裁剪与压缩</div>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">目标输出尺寸</label>
+          <select id="resizePreset">
+            <option value="original">保持原图尺寸</option>
+            <option value="800x800" selected>800 × 800（淘宝 / 闲鱼标准主图）</option>
+            <option value="1080x1080">1080 × 1080（高清方图 / 小红书）</option>
+            <option value="750x1000">750 × 1000（3:4 竖版主图）</option>
+            <option value="1200x1200">1200 × 1200（拼多多 / 京东高清）</option>
+            <option value="custom">自定义宽高...</option>
+          </select>
+        </div>
+        <div class="row-2" id="customSizeRow" style="display:none; margin-bottom:12px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">自定义宽 (px)</label>
+            <input type="number" id="customW" min="100" max="4000" value="800" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">自定义高 (px)</label>
+            <input type="number" id="customH" min="100" max="4000" value="800" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label class="form-label">缩放裁剪模式</label>
+            <select id="fitMode">
+              <option value="cover">居中裁剪填满</option>
+              <option value="contain">等比缩放留白</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">导出格式</label>
+            <select id="exportFormat">
+              <option value="image/jpeg">JPG（体积小，推荐）</option>
+              <option value="image/png">PNG（无损高清）</option>
+              <option value="image/webp">WEBP（高压缩率）</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">压缩画质（JPG / WEBP） <span class="val" id="qualityVal">85%</span></label>
+          <input type="range" id="exportQuality" min="15" max="100" value="85" />
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Right Workspace -->
+  <section>
+    <!-- Batch Compression KPI -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">已导入商品图</div>
+        <div class="stat-val orange" id="statCount">0 张</div>
+        <div class="stat-sub" id="statTargetDim">目标尺寸：800 × 800</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">原图总体积</div>
+        <div class="stat-val" id="statOrigSize">0 KB</div>
+        <div class="stat-sub">导入原始文件大小</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">处理后总体积</div>
+        <div class="stat-val green" id="statOutSize">0 KB</div>
+        <div class="stat-sub" id="statFormatLabel">JPG · 画质 85%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">体积变化对比</div>
+        <div class="stat-val green" id="statSavings">0%</div>
+        <div class="stat-sub" id="statSavingsHint">实时自动测算</div>
+      </div>
+    </div>
+
+    <!-- Workspace Tabs -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="single">单图水印与批量压缩</button>
+        <button class="tab-btn" data-tab="long">纵向详情长图拼接</button>
+        <button class="tab-btn" data-tab="grid">九宫格 / 宫格拼图</button>
+      </div>
+
+      <!-- Tab 1: Single Preview & Batch Export -->
+      <div class="tab-panel active" id="tab-single">
+        <div class="toolbar">
+          <div style="font-size:13px; font-weight:600; color:var(--text-muted);" id="singlePreviewLabel">
+            请选择图片或点击右上角「生成3张示例商品图」
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline" id="btnDownloadCurrent" disabled>下载当前预览图</button>
+            <button class="btn btn-success" id="btnDownloadBatchZip" disabled>一键打包下载全部 (ZIP)</button>
+          </div>
+        </div>
+
+        <div class="preview-stage" id="singleStage">
+          <div class="empty-state">
+            <h3>尚未导入商品图片</h3>
+            <p>拖入多张商品主图，或点击下方按钮一键生成 3 张高清示例商品图，立即体验防盗水印、统一尺寸压缩与长图/九宫格拼接。</p>
+            <button class="btn btn-primary" id="btnGenDemoEmpty">一键生成 3 张示例商品图</button>
+          </div>
+        </div>
+
+        <div class="gallery-wrap" id="galleryWrap" style="display:none;">
+          <div class="gallery-title">
+            <span>已导入图片队列（点击切换预览，可上下调整拼接顺序）</span>
+            <span id="galleryCountHint"></span>
+          </div>
+          <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Vertical Long Image Stitch -->
+      <div class="tab-panel" id="tab-long">
+        <div class="toolbar">
+          <div class="toolbar-controls">
+            <label>统一宽度
+              <select id="longWidth">
+                <option value="750">750px（淘宝/天猫详情页）</option>
+                <option value="790" selected>790px（标准电商详情）</option>
+                <option value="1080">1080px（高清长图）</option>
+              </select>
+            </label>
+            <label>图片间距
+              <input type="number" id="longGap" min="0" max="100" value="12" style="width:68px;" /> px
+            </label>
+            <label>底色
+              <input type="color" id="longBg" value="#ffffff" style="width:30px; height:26px; padding:1px; border:1px solid #cbd5e1; border-radius:4px;" />
+            </label>
+            <label style="cursor:pointer;">
+              <input type="checkbox" id="longApplyWm" checked /> 叠加水印
+            </label>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnExportLongJpg" disabled>导出长图 JPG</button>
+            <button class="btn btn-accent" id="btnExportLongPng" disabled>导出高清 PNG</button>
+          </div>
+        </div>
+        <div class="preview-stage" id="longStage">
+          <div class="empty-state">
+            <h3>请先导入商品图片</h3>
+            <p>导入多张商品图后，此处将自动按队列顺序生成纵向详情长图并实时预览。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 9-Grid / Multi-Grid Collage -->
+      <div class="tab-panel" id="tab-grid">
+        <div class="toolbar">
+          <div class="toolbar-controls">
+            <label>拼图版式
+              <select id="gridLayout">
+                <option value="3x3" selected>3 × 3 九宫格</option>
+                <option value="2x2">2 × 2 四宫格</option>
+                <option value="3x1">3 × 1 横排三图</option>
+              </select>
+            </label>
+            <label>单格尺寸
+              <select id="gridCellSize">
+                <option value="360">360px（总宽 1080px）</option>
+                <option value="500" selected>500px（高清 1500px）</option>
+                <option value="640">640px（超清 1920px）</option>
+              </select>
+            </label>
+            <label>间距
+              <input type="number" id="gridGap" min="0" max="60" value="14" style="width:62px;" /> px
+            </label>
+            <label>不足格数
+              <select id="gridFillMode">
+                <option value="repeat">自动循环补齐</option>
+                <option value="blank">保留底色留白</option>
+              </select>
+            </label>
+            <label>底色
+              <input type="color" id="gridBg" value="#ffffff" style="width:30px; height:26px; padding:1px; border:1px solid #cbd5e1; border-radius:4px;" />
+            </label>
+            <label style="cursor:pointer;">
+              <input type="checkbox" id="gridApplyWm" checked /> 叠加水印
+            </label>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnExportGridJpg" disabled>导出拼图 JPG</button>
+            <button class="btn btn-accent" id="btnExportGridPng" disabled>导出高清 PNG</button>
+          </div>
+        </div>
+        <div class="preview-stage" id="gridStage">
+          <div class="empty-state">
+            <h3>请先导入商品图片</h3>
+            <p>导入图片后，此处将自动生成九宫格 / 四宫格商品拼图，支持高清导出。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ==================== Pure JS UTF-8 ZIP Builder (Zero CDN) ====================
+  const CRC_TABLE = (function() {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildZipBlob(entries) {
+    const encoder = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    const now = new Date();
+    const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+
+    for (const entry of entries) {
+      const nameBytes = encoder.encode(entry.name);
+      const data = entry.data;
+      const crc = crc32(data);
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034B50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      localParts.push(lh, data);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      centralParts.push(ch);
+
+      offset += lh.length + data.length;
+    }
+
+    let centralSize = 0;
+    for (const c of centralParts) centralSize += c.length;
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+  }
+
+  // ==================== Helpers ====================
+  const $ = id => document.getElementById(id);
+  const toastEl = $('toast');
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return '0 B';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function canvasToBlob(canvas, mime, quality) {
+    return new Promise((resolve) => {
+      canvas.toBlob(blob => resolve(blob), mime, quality);
+    });
+  }
+
+  function getFormatExt(mime) {
+    if (mime === 'image/png') return 'png';
+    if (mime === 'image/webp') return 'webp';
+    return 'jpg';
+  }
+
+  function stripExt(name) {
+    return name.replace(/\.[^.]+$/, '');
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ==================== State ====================
+  const state = {
+    images: [],      // [{ id, name, img, origBytes, thumbUrl, outBytes, outW, outH }]
+    selectedId: null,
+    activeTab: 'single'
+  };
+  let idSeq = 1;
+  let renderSeq = 0;
+
+  // ==================== Watermark & Image Rendering ====================
+  function getWatermarkConfig() {
+    return {
+      enabled: $('wmEnable').checked,
+      text: $('wmText').value.trim(),
+      mode: $('wmMode').value,
+      size: Number($('wmSize').value) || 34,
+      opacity: (Number($('wmOpacity').value) || 28) / 100,
+      angle: Number($('wmAngle').value) || 0,
+      gap: Number($('wmGap').value) || 220,
+      color: $('wmColor').value || '#ffffff',
+      shadow: $('wmShadow').checked
+    };
+  }
+
+  function getTargetDimensions(origW, origH) {
+    const preset = $('resizePreset').value;
+    if (preset === 'original') return { w: origW, h: origH };
+    if (preset === 'custom') {
+      const cw = Math.max(50, Math.min(4000, Number($('customW').value) || 800));
+      const ch = Math.max(50, Math.min(4000, Number($('customH').value) || 800));
+      return { w: cw, h: ch };
+    }
+    const [pw, ph] = preset.split('x').map(Number);
+    return { w: pw, h: ph };
+  }
+
+  function drawImageFitted(ctx, img, dx, dy, dw, dh, fitMode, bgColor) {
+    if (bgColor) {
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(dx, dy, dw, dh);
+    }
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const ir = iw / ih;
+    const dr = dw / dh;
+
+    if (fitMode === 'contain') {
+      let rw, rh;
+      if (ir > dr) {
+        rw = dw;
+        rh = dw / ir;
+      } else {
+        rh = dh;
+        rw = dh * ir;
+      }
+      const rx = dx + (dw - rw) / 2;
+      const ry = dy + (dh - rh) / 2;
+      ctx.drawImage(img, rx, ry, rw, rh);
+    } else {
+      // cover crop
+      let sx, sy, sw, sh;
+      if (ir > dr) {
+        sh = ih;
+        sw = ih * dr;
+        sx = (iw - sw) / 2;
+        sy = 0;
+      } else {
+        sw = iw;
+        sh = iw / dr;
+        sx = 0;
+        sy = (ih - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    }
+  }
+
+  function drawWatermark(ctx, width, height, cfg) {
+    if (!cfg.enabled || !cfg.text) return;
+    ctx.save();
+    ctx.globalAlpha = cfg.opacity;
+    ctx.fillStyle = cfg.color;
+    const fontSize = Math.max(10, Math.round(cfg.size * (Math.min(width, height) / 800)));
+    ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif`;
+    ctx.textBaseline = 'middle';
+
+    if (cfg.shadow) {
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = Math.max(2, fontSize * 0.14);
+      ctx.shadowOffsetX = 1;
+      ctx.shadowOffsetY = 1;
+    }
+
+    const rad = (cfg.angle * Math.PI) / 180;
+
+    if (cfg.mode === 'tile') {
+      ctx.textAlign = 'center';
+      const stepX = Math.max(80, Math.round(cfg.gap * (Math.min(width, height) / 800)));
+      const stepY = Math.max(60, Math.round(stepX * 0.72));
+      const diag = Math.hypot(width, height);
+      ctx.translate(width / 2, height / 2);
+      ctx.rotate(rad);
+      for (let y = -diag / 2; y <= diag / 2; y += stepY) {
+        const offsetX = (Math.round(y / stepY) % 2 === 0) ? 0 : stepX / 2;
+        for (let x = -diag / 2; x <= diag / 2; x += stepX) {
+          ctx.fillText(cfg.text, x + offsetX, y);
+        }
+      }
+    } else {
+      const pad = Math.max(20, Math.round(fontSize * 0.9));
+      let x = width / 2, y = height / 2;
+      ctx.textAlign = 'center';
+      if (cfg.mode === 'top-left') { x = pad; y = pad; ctx.textAlign = 'left'; }
+      else if (cfg.mode === 'top-right') { x = width - pad; y = pad; ctx.textAlign = 'right'; }
+      else if (cfg.mode === 'bottom-left') { x = pad; y = height - pad; ctx.textAlign = 'left'; }
+      else if (cfg.mode === 'bottom-right') { x = width - pad; y = height - pad; ctx.textAlign = 'right'; }
+
+      ctx.translate(x, y);
+      if (cfg.mode === 'center') ctx.rotate(rad);
+      ctx.fillText(cfg.text, 0, 0);
+    }
+
+    ctx.restore();
+  }
+
+  function renderSingleCanvas(item) {
+    const origW = item.img.naturalWidth || item.img.width;
+    const origH = item.img.naturalHeight || item.img.height;
+    const { w, h } = getTargetDimensions(origW, origH);
+    const fitMode = $('fitMode').value;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    drawImageFitted(ctx, item.img, 0, 0, w, h, fitMode, '#ffffff');
+    drawWatermark(ctx, w, h, getWatermarkConfig());
+    return canvas;
+  }
+
+  function renderLongCanvas() {
+    if (state.images.length === 0) return null;
+    const targetW = Number($('longWidth').value) || 790;
+    const gap = Math.max(0, Number($('longGap').value) || 0);
+    const bg = $('longBg').value || '#ffffff';
+    const applyWm = $('longApplyWm').checked;
+
+    const heights = state.images.map(item => {
+      const iw = item.img.naturalWidth || item.img.width;
+      const ih = item.img.naturalHeight || item.img.height;
+      return Math.max(1, Math.round(targetW * (ih / iw)));
+    });
+    const totalH = heights.reduce((a, b) => a + b, 0) + gap * Math.max(0, state.images.length - 1);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = totalH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, targetW, totalH);
+
+    let y = 0;
+    state.images.forEach((item, idx) => {
+      const h = heights[idx];
+      ctx.drawImage(item.img, 0, y, targetW, h);
+      y += h + gap;
+    });
+
+    if (applyWm) {
+      drawWatermark(ctx, targetW, totalH, getWatermarkConfig());
+    }
+    return canvas;
+  }
+
+  function renderGridCanvas() {
+    if (state.images.length === 0) return null;
+    const layout = $('gridLayout').value;
+    const cols = layout === '2x2' ? 2 : 3;
+    const rows = layout === '3x3' ? 3 : (layout === '2x2' ? 2 : 1);
+    const cell = Number($('gridCellSize').value) || 500;
+    const gap = Math.max(0, Number($('gridGap').value) || 0);
+    const bg = $('gridBg').value || '#ffffff';
+    const fillMode = $('gridFillMode').value;
+    const applyWm = $('gridApplyWm').checked;
+
+    const totalW = cols * cell + (cols + 1) * gap;
+    const totalH = rows * cell + (rows + 1) * gap;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = totalW;
+    canvas.height = totalH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, totalW, totalH);
+
+    const totalCells = cols * rows;
+    for (let i = 0; i < totalCells; i++) {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      const x = gap + c * (cell + gap);
+      const y = gap + r * (cell + gap);
+
+      let item = null;
+      if (i < state.images.length) {
+        item = state.images[i];
+      } else if (fillMode === 'repeat') {
+        item = state.images[i % state.images.length];
+      }
+
+      if (item) {
+        drawImageFitted(ctx, item.img, x, y, cell, cell, 'cover', bg);
+      } else {
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(x, y, cell, cell);
+      }
+    }
+
+    if (applyWm) {
+      drawWatermark(ctx, totalW, totalH, getWatermarkConfig());
+    }
+    return canvas;
+  }
+
+  // ==================== Pipeline Update ====================
+  let updateTimer = null;
+  function scheduleUpdate() {
+    clearTimeout(updateTimer);
+    updateTimer = setTimeout(updateAllPreviews, 60);
+  }
+
+  async function updateAllPreviews() {
+    const seq = ++renderSeq;
+    const hasImgs = state.images.length > 0;
+    $('imgCountBadge').textContent = `${state.images.length} 张图片`;
+    $('statCount').textContent = `${state.images.length} 张`;
+
+    const preset = $('resizePreset').value;
+    const dimText = preset === 'original' ? '保持原图尺寸'
+      : preset === 'custom' ? `${$('customW').value} × ${$('customH').value}`
+      : preset.replace('x', ' × ');
+    $('statTargetDim').textContent = `目标尺寸：${dimText}`;
+
+    const mime = $('exportFormat').value;
+    const quality = (Number($('exportQuality').value) || 85) / 100;
+    const fmtName = getFormatExt(mime).toUpperCase();
+    $('statFormatLabel').textContent = mime === 'image/png' ? 'PNG 无损格式' : `${fmtName} · 画质 ${Math.round(quality * 100)}%`;
+
+    $('btnDownloadCurrent').disabled = !hasImgs;
+    $('btnDownloadBatchZip').disabled = !hasImgs;
+    $('btnExportLongJpg').disabled = !hasImgs;
+    $('btnExportLongPng').disabled = !hasImgs;
+    $('btnExportGridJpg').disabled = !hasImgs;
+    $('btnExportGridPng').disabled = !hasImgs;
+
+    if (!hasImgs) {
+      $('statOrigSize').textContent = '0 KB';
+      $('statOutSize').textContent = '0 KB';
+      $('statSavings').textContent = '0%';
+      $('statSavingsHint').textContent = '实时自动测算';
+      $('galleryWrap').style.display = 'none';
+      $('singlePreviewLabel').textContent = '请选择图片或点击右上角「生成3张示例商品图」';
+      $('singleStage').innerHTML = `
+        <div class="empty-state">
+          <h3>尚未导入商品图片</h3>
+          <p>拖入多张商品主图，或点击下方按钮一键生成 3 张高清示例商品图，立即体验防盗水印、统一尺寸压缩与长图/九宫格拼接。</p>
+          <button class="btn btn-primary" id="btnGenDemoInner">一键生成 3 张示例商品图</button>
+        </div>
+      `;
+      const bi = $('btnGenDemoInner');
+      if (bi) bi.addEventListener('click', generateDemoImages);
+      $('longStage').innerHTML = '<div class="empty-state"><h3>请先导入商品图片</h3><p>导入多张商品图后，此处将自动按队列顺序生成纵向详情长图并实时预览。</p></div>';
+      $('gridStage').innerHTML = '<div class="empty-state"><h3>请先导入商品图片</h3><p>导入图片后，此处将自动生成九宫格 / 四宫格商品拼图，支持高清导出。</p></div>';
+      return;
+    }
+
+    if (!state.images.some(i => i.id === state.selectedId)) {
+      state.selectedId = state.images[0].id;
+    }
+
+    // Render and measure each image for real-time compression stats
+    let totalOrig = 0;
+    let totalOut = 0;
+    let selectedCanvas = null;
+
+    for (const item of state.images) {
+      const c = renderSingleCanvas(item);
+      const blob = await canvasToBlob(c, mime, quality);
+      if (seq !== renderSeq) return; // superseded
+      item.outBytes = blob ? blob.size : 0;
+      item.outW = c.width;
+      item.outH = c.height;
+      totalOrig += item.origBytes;
+      totalOut += item.outBytes;
+      if (item.id === state.selectedId) {
+        selectedCanvas = c;
+      }
+    }
+
+    $('statOrigSize').textContent = formatBytes(totalOrig);
+    $('statOutSize').textContent = formatBytes(totalOut);
+    if (totalOrig > 0) {
+      const diff = totalOrig - totalOut;
+      const pct = ((Math.abs(diff) / totalOrig) * 100).toFixed(1);
+      if (diff >= 0) {
+        $('statSavings').textContent = `-${pct}%`;
+        $('statSavingsHint').textContent = `共节省 ${formatBytes(diff)}`;
+      } else {
+        $('statSavings').textContent = `+${pct}%`;
+        $('statSavingsHint').textContent = `体积增加 ${formatBytes(-diff)}`;
+      }
+    }
+
+    // Render Single Tab
+    const sel = state.images.find(i => i.id === state.selectedId);
+    if (selectedCanvas && sel) {
+      $('singlePreviewLabel').textContent = `当前预览：${sel.name}（${sel.outW}×${sel.outH} · ${formatBytes(sel.origBytes)} → ${formatBytes(sel.outBytes)}）`;
+      $('singleStage').innerHTML = '';
+      $('singleStage').appendChild(selectedCanvas);
+    }
+
+    renderGallery();
+
+    // Render Long Tab if active
+    if (state.activeTab === 'long') {
+      const lc = renderLongCanvas();
+      $('longStage').innerHTML = '';
+      if (lc) $('longStage').appendChild(lc);
+    }
+
+    // Render Grid Tab if active
+    if (state.activeTab === 'grid') {
+      const gc = renderGridCanvas();
+      $('gridStage').innerHTML = '';
+      if (gc) $('gridStage').appendChild(gc);
+    }
+  }
+
+  function renderGallery() {
+    $('galleryWrap').style.display = 'block';
+    $('galleryCountHint').textContent = `共 ${state.images.length} 张`;
+    const grid = $('galleryGrid');
+
+    grid.innerHTML = state.images.map((item, idx) => {
+      const active = item.id === state.selectedId ? 'active' : '';
+      const ratio = item.origBytes > 0 ? Math.round(((item.origBytes - item.outBytes) / item.origBytes) * 100) : 0;
+      const diffLabel = ratio >= 0 ? `压缩 -${ratio}%` : `变化 +${-ratio}%`;
+      return `
+        <div class="img-card ${active}" data-select-id="${item.id}">
+          <div class="img-thumb-box"><img src="${item.thumbUrl}" alt="" /></div>
+          <div class="img-name" title="${escapeHtml(item.name)}">${idx + 1}. ${escapeHtml(item.name)}</div>
+          <div class="img-meta">${item.img.naturalWidth}×${item.img.naturalHeight} → ${item.outW}×${item.outH}</div>
+          <div class="size-diff">${formatBytes(item.origBytes)} → ${formatBytes(item.outBytes)} (${diffLabel})</div>
+          <div class="img-actions">
+            <button class="btn btn-outline btn-sm" data-move-up="${item.id}" ${idx === 0 ? 'disabled' : ''}>前移</button>
+            <button class="btn btn-outline btn-sm" data-move-down="${item.id}" ${idx === state.images.length - 1 ? 'disabled' : ''}>后移</button>
+            <button class="btn btn-danger-soft btn-sm" data-del-id="${item.id}">删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-select-id]').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        state.selectedId = Number(card.getAttribute('data-select-id'));
+        scheduleUpdate();
+      });
+    });
+
+    grid.querySelectorAll('[data-move-up]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.getAttribute('data-move-up'));
+        const idx = state.images.findIndex(x => x.id === id);
+        if (idx > 0) {
+          [state.images[idx - 1], state.images[idx]] = [state.images[idx], state.images[idx - 1]];
+          scheduleUpdate();
+        }
+      });
+    });
+
+    grid.querySelectorAll('[data-move-down]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.getAttribute('data-move-down'));
+        const idx = state.images.findIndex(x => x.id === id);
+        if (idx >= 0 && idx < state.images.length - 1) {
+          [state.images[idx + 1], state.images[idx]] = [state.images[idx], state.images[idx + 1]];
+          scheduleUpdate();
+        }
+      });
+    });
+
+    grid.querySelectorAll('[data-del-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.getAttribute('data-del-id'));
+        const target = state.images.find(x => x.id === id);
+        if (target && target.thumbUrl.startsWith('blob:')) URL.revokeObjectURL(target.thumbUrl);
+        state.images = state.images.filter(x => x.id !== id);
+        scheduleUpdate();
+      });
+    });
+  }
+
+  // ==================== File Loading ====================
+  function loadImageFromBlob(blob, name) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        resolve({
+          id: idSeq++,
+          name,
+          img,
+          origBytes: blob.size,
+          thumbUrl: url,
+          outBytes: 0,
+          outW: img.naturalWidth,
+          outH: img.naturalHeight
+        });
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('图片解码失败'));
+      };
+      img.src = url;
+    });
+  }
+
+  async function handleFiles(fileList) {
+    const arr = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+    if (!arr.length) return;
+    let count = 0;
+    for (const f of arr) {
+      try {
+        const item = await loadImageFromBlob(f, f.name);
+        state.images.push(item);
+        count++;
+      } catch (e) {
+        showToast(`跳过损坏图片：${f.name}`);
+      }
+    }
+    if (count > 0) {
+      if (!state.selectedId) state.selectedId = state.images[0].id;
+      scheduleUpdate();
+      showToast(`成功导入 ${count} 张商品图片`);
+    }
+  }
+
+  // ==================== Synthetic Demo Product Images ====================
+  async function generateDemoImages() {
+    const demos = [
+      {
+        name: '示例商品01_旗舰降噪蓝牙耳机.png',
+        bg1: '#1e293b', bg2: '#334155', accent: '#38bdf8',
+        title: 'AirPro 旗舰主动降噪耳机',
+        sub: '48dB 深度降噪 · 40小时超长续航 · 空间音频',
+        price: '¥ 299',
+        tag: '新品首发',
+        shape: 'headphone'
+      },
+      {
+        name: '示例商品02_极简轻奢保温杯.png',
+        bg1: '#fef3c7', bg2: '#fde68a', accent: '#d97706',
+        title: '316不锈钢极简真空保温杯',
+        sub: '24小时长效锁温 · 轻量便携 · 磨砂质感杯身',
+        price: '¥ 89',
+        tag: '店长推荐',
+        shape: 'bottle',
+        darkText: true
+      },
+      {
+        name: '示例商品03_无线三模机械键盘.png',
+        bg1: '#312e81', bg2: '#4f46e5', accent: '#f472b6',
+        title: 'K87 三模热插拔客制化键盘',
+        sub: '蓝牙 / 2.4G / 有线三模 · Gasket软弹结构',
+        price: '¥ 369',
+        tag: '热销爆款',
+        shape: 'keyboard'
+      }
+    ];
+
+    for (const d of demos) {
+      const c = document.createElement('canvas');
+      c.width = 1000;
+      c.height = 1000;
+      const ctx = c.getContext('2d');
+
+      // Background gradient
+      const grad = ctx.createLinearGradient(0, 0, 1000, 1000);
+      grad.addColorStop(0, d.bg1);
+      grad.addColorStop(1, d.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1000, 1000);
+
+      // Decorative studio glow
+      const rad = ctx.createRadialGradient(500, 440, 40, 500, 440, 380);
+      rad.addColorStop(0, 'rgba(255,255,255,0.28)');
+      rad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, 1000, 1000);
+
+      // Top-left promo pill
+      ctx.fillStyle = d.accent;
+      ctx.beginPath();
+      ctx.roundRect(64, 64, 180, 54, 27);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 26px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(d.tag, 154, 91);
+
+      // Draw clean vector product silhouette
+      ctx.save();
+      if (d.shape === 'headphone') {
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 34;
+        ctx.beginPath();
+        ctx.arc(500, 430, 165, Math.PI, 0, false);
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.roundRect(300, 410, 82, 175, 40); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(618, 410, 82, 175, 40); ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.roundRect(322, 435, 38, 125, 18); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(640, 435, 38, 125, 18); ctx.fill();
+      } else if (d.shape === 'bottle') {
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.roundRect(428, 220, 144, 72, 16); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.roundRect(408, 290, 184, 340, 28); ctx.fill();
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(408, 435, 184, 48);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 22px sans-serif';
+        ctx.fillText('316L STUDIO', 500, 460);
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.roundRect(210, 325, 580, 240, 24); ctx.fill();
+        for (let r = 0; r < 4; r++) {
+          for (let col = 0; col < 10; col++) {
+            ctx.fillStyle = (r === 0 && col === 0) ? '#f472b6' : (r === 3 && col === 9 ? '#38bdf8' : '#e2e8f0');
+            ctx.beginPath();
+            ctx.roundRect(236 + col * 53, 355 + r * 48, 44, 38, 6);
+            ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+
+      // Bottom info card
+      ctx.fillStyle = d.darkText ? 'rgba(255,255,255,0.88)' : 'rgba(15,23,42,0.72)';
+      ctx.beginPath();
+      ctx.roundRect(64, 680, 872, 252, 24);
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = d.darkText ? '#0f172a' : '#ffffff';
+      ctx.font = '800 44px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(d.title, 108, 752);
+
+      ctx.fillStyle = d.darkText ? '#475569' : '#cbd5e1';
+      ctx.font = '500 26px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(d.sub, 108, 815);
+
+      ctx.fillStyle = d.accent;
+      ctx.font = '800 54px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(d.price, 108, 888);
+
+      ctx.fillStyle = d.darkText ? '#64748b' : '#94a3b8';
+      ctx.font = '500 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('1000 × 1000 高清实拍示例图', 892, 888);
+
+      const blob = await canvasToBlob(c, 'image/png', 1);
+      const item = await loadImageFromBlob(blob, d.name);
+      state.images.push(item);
+    }
+
+    if (!state.selectedId && state.images.length > 0) {
+      state.selectedId = state.images[0].id;
+    }
+    scheduleUpdate();
+    showToast('已生成 3 张高清示例商品图，可立即调整水印、压缩与拼接！');
+  }
+
+  // ==================== Event Bindings ====================
+  const dropzone = $('dropzone');
+  const fileInput = $('fileInput');
+  dropzone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (e) => { handleFiles(e.target.files); fileInput.value = ''; });
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+
+  $('btnGenDemo').addEventListener('click', generateDemoImages);
+  $('btnGenDemoEmpty').addEventListener('click', generateDemoImages);
+  $('btnClearAll').addEventListener('click', () => {
+    state.images.forEach(x => { if (x.thumbUrl.startsWith('blob:')) URL.revokeObjectURL(x.thumbUrl); });
+    state.images = [];
+    state.selectedId = null;
+    scheduleUpdate();
+    showToast('已清空所有图片');
+  });
+
+  // Range labels
+  $('wmSize').addEventListener('input', () => { $('wmSizeVal').textContent = $('wmSize').value + 'px'; scheduleUpdate(); });
+  $('wmOpacity').addEventListener('input', () => { $('wmOpacityVal').textContent = $('wmOpacity').value + '%'; scheduleUpdate(); });
+  $('wmAngle').addEventListener('input', () => { $('wmAngleVal').textContent = $('wmAngle').value + '°'; scheduleUpdate(); });
+  $('wmGap').addEventListener('input', () => { $('wmGapVal').textContent = $('wmGap').value + 'px'; scheduleUpdate(); });
+  $('exportQuality').addEventListener('input', () => { $('qualityVal').textContent = $('exportQuality').value + '%'; scheduleUpdate(); });
+
+  document.querySelectorAll('[data-wm-color]').forEach(sw => {
+    sw.addEventListener('click', () => {
+      $('wmColor').value = sw.getAttribute('data-wm-color');
+      scheduleUpdate();
+    });
+  });
+
+  $('resizePreset').addEventListener('change', () => {
+    $('customSizeRow').style.display = $('resizePreset').value === 'custom' ? 'grid' : 'none';
+    scheduleUpdate();
+  });
+
+  [
+    'wmEnable', 'wmText', 'wmMode', 'wmColor', 'wmShadow',
+    'customW', 'customH', 'fitMode', 'exportFormat',
+    'longWidth', 'longGap', 'longBg', 'longApplyWm',
+    'gridLayout', 'gridCellSize', 'gridGap', 'gridFillMode', 'gridBg', 'gridApplyWm'
+  ].forEach(id => {
+    $(id).addEventListener('input', scheduleUpdate);
+    $(id).addEventListener('change', scheduleUpdate);
+  });
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.getAttribute('data-tab');
+      state.activeTab = t;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === t));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + t));
+      scheduleUpdate();
+    });
+  });
+
+  // Download single processed image
+  $('btnDownloadCurrent').addEventListener('click', async () => {
+    const sel = state.images.find(i => i.id === state.selectedId);
+    if (!sel) return;
+    const mime = $('exportFormat').value;
+    const quality = (Number($('exportQuality').value) || 85) / 100;
+    const ext = getFormatExt(mime);
+    const canvas = renderSingleCanvas(sel);
+    const blob = await canvasToBlob(canvas, mime, quality);
+    const fname = `${stripExt(sel.name)}_已处理.${ext}`;
+    downloadBlob(blob, fname);
+    showToast(`已导出：${fname}`);
+  });
+
+  // Batch ZIP download
+  $('btnDownloadBatchZip').addEventListener('click', async () => {
+    if (state.images.length === 0) return;
+    const mime = $('exportFormat').value;
+    const quality = (Number($('exportQuality').value) || 85) / 100;
+    const ext = getFormatExt(mime);
+    const entries = [];
+    const used = new Set();
+
+    for (let i = 0; i < state.images.length; i++) {
+      const item = state.images[i];
+      const canvas = renderSingleCanvas(item);
+      const blob = await canvasToBlob(canvas, mime, quality);
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      const base = `${String(i + 1).padStart(2, '0')}_${stripExt(item.name)}`;
+      let name = `${base}.${ext}`;
+      let n = 2;
+      while (used.has(name)) { name = `${base}_${n++}.${ext}`; }
+      used.add(name);
+      entries.push({ name, data: buf });
+    }
+
+    const zipBlob = buildZipBlob(entries);
+    const zipName = `电商主图批量处理_${entries.length}张.zip`;
+    downloadBlob(zipBlob, zipName);
+    showToast(`已打包下载 ${entries.length} 张处理后商品图：${zipName}`);
+  });
+
+  // Export Long Image
+  async function exportLong(mime) {
+    const c = renderLongCanvas();
+    if (!c) return;
+    const quality = (Number($('exportQuality').value) || 85) / 100;
+    const ext = getFormatExt(mime);
+    const blob = await canvasToBlob(c, mime, quality);
+    const fname = `商品详情长图_${c.width}x${c.height}.${ext}`;
+    downloadBlob(blob, fname);
+    showToast(`已导出详情长图：${fname} (${formatBytes(blob.size)})`);
+  }
+  $('btnExportLongJpg').addEventListener('click', () => exportLong('image/jpeg'));
+  $('btnExportLongPng').addEventListener('click', () => exportLong('image/png'));
+
+  // Export Grid Image
+  async function exportGrid(mime) {
+    const c = renderGridCanvas();
+    if (!c) return;
+    const quality = (Number($('exportQuality').value) || 85) / 100;
+    const ext = getFormatExt(mime);
+    const layout = $('gridLayout').value;
+    const blob = await canvasToBlob(c, mime, quality);
+    const fname = `商品拼图_${layout}_${c.width}x${c.height}.${ext}`;
+    downloadBlob(blob, fname);
+    showToast(`已导出拼图：${fname} (${formatBytes(blob.size)})`);
+  }
+  $('btnExportGridJpg').addEventListener('click', () => exportGrid('image/jpeg'));
+  $('btnExportGridPng').addEventListener('click', () => exportGrid('image/png'));
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

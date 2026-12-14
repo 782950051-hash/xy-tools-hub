@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考公/教资/考研证件照精准 KB 压缩与冲印排版工具</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #16a34a;
+    --success-soft: #f0fdf4;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+  }
+
+  .header-title h1 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .header-title p {
+    font-size: 12px;
+    color: #bfdbfe;
+    margin-top: 3px;
+  }
+
+  .privacy-badge {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .container {
+    flex: 1;
+    max-width: 1380px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 360px 1fr 370px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 1180px) {
+    .container { grid-template-columns: 1fr 1fr; }
+    .col-layout { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 780px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  .card:last-child { margin-bottom: 0; }
+
+  .card-h {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    user-select: none;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover:not(:disabled) { background: #15803d; }
+  .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+  .btn-outline:hover:not(:disabled) { background: var(--surface-2); border-color: #cbd5e1; }
+  .btn-block { width: 100%; }
+
+  /* 预设按钮网格 */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .preset-chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset-chip:hover { border-color: #93c5fd; background: var(--primary-soft); }
+  .preset-chip.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  }
+
+  .preset-chip .p-name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .preset-chip .p-dim { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .custom-dim-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  input[type="number"], select {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+
+  input[type="number"]:focus, select:focus {
+    border-color: var(--primary);
+  }
+
+  /* 上传区 */
+  .upload-zone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    background: var(--surface-2);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .upload-zone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .upload-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* 颜色选择 */
+  .bg-colors {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .color-btn {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 4px;
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .color-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+  }
+
+  .slider-row {
+    margin-bottom: 10px;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  /* 中间画布预览区 */
+  .preview-stage {
+    background: repeating-conic-gradient(#e2e8f0 0% 25%, #f8fafc 0% 50%) 50% / 18px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    min-height: 390px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .canvas-wrapper {
+    position: relative;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+    border: 2px solid #fff;
+    cursor: grab;
+    line-height: 0;
+  }
+
+  .canvas-wrapper:active { cursor: grabbing; }
+
+  #previewCanvas {
+    max-width: 100%;
+    max-height: 430px;
+    width: auto;
+    height: auto;
+    display: block;
+  }
+
+  .guide-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .guide-overlay.hidden { display: none; }
+
+  .meta-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .meta-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .meta-label { font-size: 11px; color: var(--text-muted); }
+  .meta-val { font-size: 16px; font-weight: 800; color: var(--primary); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .meta-val.ok { color: var(--success); }
+  .meta-val.warn { color: var(--warning); }
+
+  /* KB 压缩区 */
+  .kb-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .kb-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 7px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .kb-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  /* 冲印排版预览 */
+  .sheet-preview-box {
+    background: #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    margin: 12px 0;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #sheetCanvas {
+    max-width: 100%;
+    max-height: 290px;
+    width: auto;
+    height: auto;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  }
+
+  .sheet-info {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  .hint-text {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s;
+    z-index: 999;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer {
+    text-align: center;
+    padding: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <h1>考公 / 教资 / 考研证件照精准 KB 压缩与冲印排版工具</h1>
+    <p>纯 Canvas 本地离线处理 · 精准二分法控 KB · 6 寸 4R / A4 冲印排版</p>
+  </div>
+  <div class="privacy-badge">纯离线运行 · 照片不上传服务器</div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== 左栏：上传 + 规格 + 换底色 ==================== -->
+  <div>
+    <div class="card">
+      <div class="card-h"><span><span class="step-num">1</span>选择或生成照片</span></div>
+      <div class="upload-zone" id="uploadZone">
+        <div style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">点击选择照片，或将照片拖到此处</div>
+        <div class="hint-text">支持 JPG / PNG / WebP，建议使用纯色背景半身照</div>
+        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+      </div>
+      <div class="upload-actions">
+        <button class="btn btn-primary" style="flex: 1;" id="btnTriggerUpload">上传本地照片</button>
+        <button class="btn btn-outline" style="flex: 1;" id="btnGenDemo">生成测试人像</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span><span class="step-num">2</span>考试规格一键预设</span></div>
+      <div class="preset-grid" id="presetGrid">
+        <button class="preset-chip active" data-w="295" data-h="413" data-kb="19" data-label="国考/省考">
+          <div class="p-name">国考 / 省考</div>
+          <div class="p-dim">295×413px · &lt;20KB</div>
+        </button>
+        <button class="preset-chip" data-w="360" data-h="480" data-kb="95" data-label="教师资格证">
+          <div class="p-name">教师资格证</div>
+          <div class="p-dim">360×480px · &lt;100KB</div>
+        </button>
+        <button class="preset-chip" data-w="480" data-h="640" data-kb="95" data-label="考研报名">
+          <div class="p-name">考研报名</div>
+          <div class="p-dim">480×640px · &lt;100KB</div>
+        </button>
+        <button class="preset-chip" data-w="295" data-h="413" data-kb="48" data-label="标准一寸">
+          <div class="p-name">标准一寸</div>
+          <div class="p-dim">295×413px · 25×35mm</div>
+        </button>
+        <button class="preset-chip" data-w="413" data-h="579" data-kb="95" data-label="标准二寸">
+          <div class="p-name">标准二寸</div>
+          <div class="p-dim">413×579px · 35×49mm</div>
+        </button>
+        <button class="preset-chip" data-w="413" data-h="531" data-kb="95" data-label="小二寸">
+          <div class="p-name">小二寸</div>
+          <div class="p-dim">413×531px · 35×45mm</div>
+        </button>
+      </div>
+
+      <div class="custom-dim-row">
+        <span>自定义：</span>
+        <input type="number" id="customW" value="295" min="100" max="2000" style="width: 72px;">
+        <span>×</span>
+        <input type="number" id="customH" value="413" min="100" max="2500" style="width: 72px;">
+        <span>px</span>
+        <button class="btn btn-outline" style="padding: 6px 10px;" id="btnApplyDim">应用</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span><span class="step-num">3</span>智能纯色换底色</span></div>
+      <div class="bg-colors" id="bgColors">
+        <button class="color-btn active" data-bg="original">
+          <span class="swatch" style="background: repeating-conic-gradient(#cbd5e1 0% 25%, #fff 0% 50%) 50% / 10px 10px;"></span>
+          <span>原底色</span>
+        </button>
+        <button class="color-btn" data-bg="#FFFFFF">
+          <span class="swatch" style="background: #ffffff;"></span>
+          <span>白底</span>
+        </button>
+        <button class="color-btn" data-bg="#D9232E">
+          <span class="swatch" style="background: #d9232e;"></span>
+          <span>红底</span>
+        </button>
+        <button class="color-btn" data-bg="#438EDB">
+          <span class="swatch" style="background: #438edb;"></span>
+          <span>蓝底</span>
+        </button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span>边缘色差容差（越大扣越深）</span>
+          <span id="tolValue">36</span>
+        </div>
+        <input type="range" id="bgTolerance" min="8" max="95" value="36">
+      </div>
+
+      <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer;">
+        <input type="checkbox" id="bgFeather" checked style="accent-color: var(--primary);">
+        开启边缘柔和抗锯齿（减少发丝/肩部毛刺）
+      </label>
+    </div>
+  </div>
+
+  <!-- ==================== 中栏：裁剪预览与微调 ==================== -->
+  <div>
+    <div class="card">
+      <div class="card-h">
+        <span>实时证件照预览（可鼠标拖动微调构图）</span>
+        <label style="font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 5px; cursor: pointer;">
+          <input type="checkbox" id="toggleGuide" checked style="accent-color: var(--primary);">
+          构图辅助线
+        </label>
+      </div>
+
+      <div class="preview-stage">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="previewCanvas" width="295" height="413"></canvas>
+          <svg class="guide-overlay" id="guideOverlay" viewBox="0 0 100 140" preserveAspectRatio="none">
+            <line x1="50" y1="0" x2="50" y2="140" stroke="rgba(37,99,235,0.45)" stroke-width="0.6" stroke-dasharray="3,3" />
+            <line x1="0" y1="54" x2="100" y2="54" stroke="rgba(239,68,68,0.45)" stroke-width="0.6" stroke-dasharray="3,3" />
+            <ellipse cx="50" cy="52" rx="24" ry="31" fill="none" stroke="rgba(37,99,235,0.5)" stroke-width="0.7" stroke-dasharray="3,2" />
+            <path d="M 10 140 Q 22 104 50 104 Q 78 104 90 140" fill="none" stroke="rgba(37,99,235,0.4)" stroke-width="0.7" stroke-dasharray="3,2" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="meta-bar">
+        <div class="meta-box">
+          <div class="meta-label">输出像素尺寸</div>
+          <div class="meta-val" id="metaDim">295 × 413</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">精确输出大小</div>
+          <div class="meta-val ok" id="metaSize">-- KB</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">JPEG 压缩质量</div>
+          <div class="meta-val" id="metaQuality">--%</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>人像缩放比例</span>
+            <span id="zoomVal">100%</span>
+          </div>
+          <input type="range" id="zoomSlider" min="50" max="240" value="100">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="slider-row">
+            <div class="slider-header">
+              <span>水平偏移 (X)</span>
+              <span id="offsetXVal">0 px</span>
+            </div>
+            <input type="range" id="offsetXSlider" min="-250" max="250" value="0">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header">
+              <span>垂直偏移 (Y)</span>
+              <span id="offsetYVal">0 px</span>
+            </div>
+            <input type="range" id="offsetYSlider" min="-250" max="250" value="0">
+          </div>
+        </div>
+
+        <button class="btn btn-outline btn-block" id="btnResetCrop">重置缩放与构图位置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 右栏：精准 KB 压缩 + 冲印排版 ==================== -->
+  <div class="col-layout">
+    <div class="card">
+      <div class="card-h"><span><span class="step-num">4</span>精准目标 KB 压缩引擎</span></div>
+      <div class="kb-presets" id="kbPresets">
+        <button class="kb-btn active" data-kb="19">&lt;20KB</button>
+        <button class="kb-btn" data-kb="28">10-30KB</button>
+        <button class="kb-btn" data-kb="48">&lt;50KB</button>
+        <button class="kb-btn" data-kb="95">&lt;100KB</button>
+      </div>
+
+      <div class="custom-dim-row" style="margin-bottom: 12px;">
+        <span>目标上限：</span>
+        <input type="number" id="targetKbInput" value="19" min="5" max="1024" style="width: 82px; font-weight: 700;">
+        <span>KB</span>
+        <button class="btn btn-outline" style="padding: 6px 10px;" id="btnRecalcKb">重新压缩</button>
+      </div>
+
+      <div id="kbStatusMsg" class="hint-text" style="margin-bottom: 12px; padding: 8px 10px; background: var(--success-soft); border-radius: 8px; color: #166534;">
+        已通过二分查找自动匹配最佳画质。
+      </div>
+
+      <button class="btn btn-primary btn-block" id="btnDownloadJpg" style="padding: 12px; font-size: 14px;">
+        下载精准压缩 JPG 证件照
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span><span class="step-num">5</span>一键冲印排版图生成</span></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+        <div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">冲印相纸尺寸</div>
+          <select id="paperType" style="width: 100%;">
+            <option value="6inch">6 寸 (4R) 1200×1800px</option>
+            <option value="a4">A4 相纸 2480×3508px</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">单张冲印规格</div>
+          <select id="sheetPhotoSize" style="width: 100%;">
+            <option value="1inch">标准一寸 (295×413px)</option>
+            <option value="2inch">标准二寸 (413×579px)</option>
+            <option value="s2inch">小二寸 (413×531px)</option>
+            <option value="current">跟随当前像素尺寸</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer;">
+        <input type="checkbox" id="showCutLines" checked style="accent-color: var(--primary);">
+        显示淡灰色裁剪辅助线
+      </label>
+
+      <div class="sheet-preview-box">
+        <canvas id="sheetCanvas" width="1200" height="1800"></canvas>
+        <div class="sheet-info" id="sheetInfo">6 寸相纸 · 自动排满 8 张</div>
+      </div>
+
+      <button class="btn btn-success btn-block" id="btnDownloadSheet" style="padding: 12px; font-size: 14px;">
+        下载高清冲印排版图 (PNG)
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<footer>考公 / 教资 / 考研证件照精准 KB 压缩与冲印排版工具 · 全本地浏览器离线处理</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ==================== 状态管理 ====================
+  const state = {
+    sourceImg: null,          // HTMLImageElement or HTMLCanvasElement
+    processedSource: null,    // 换底后的离屏 canvas
+    targetW: 295,
+    targetH: 413,
+    presetLabel: "国考省考",
+    bgMode: "original",       // original | #FFFFFF | #D9232E | #438EDB
+    bgTolerance: 36,
+    bgFeather: true,
+    zoom: 1.0,
+    offsetX: 0,
+    offsetY: 0,
+    targetKb: 19,
+    lastJpgDataUrl: "",
+    lastJpgBytes: 0,
+    lastQuality: 0.92
+  };
+
+  const previewCanvas = document.getElementById("previewCanvas");
+  const previewCtx = previewCanvas.getContext("2d");
+  const sheetCanvas = document.getElementById("sheetCanvas");
+  const sheetCtx = sheetCanvas.getContext("2d");
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+  }
+
+  // ==================== 内置测试人像生成器（纯 Canvas） ====================
+  function generateDemoPortrait() {
+    const c = document.createElement("canvas");
+    c.width = 600;
+    c.height = 800;
+    const ctx = c.getContext("2d");
+
+    // 1. 干净的标准浅蓝底背景（带极轻微自然光照，方便测试换底算法）
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, 800);
+    bgGrad.addColorStop(0, "#5b9ee5");
+    bgGrad.addColorStop(1, "#4a8fd9");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 600, 800);
+
+    // 2. 西装外套与肩膀
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath();
+    ctx.moveTo(68, 800);
+    ctx.quadraticCurveTo(85, 595, 225, 558);
+    ctx.lineTo(375, 558);
+    ctx.quadraticCurveTo(515, 595, 532, 800);
+    ctx.closePath();
+    ctx.fill();
+
+    // 3. 白衬衫 V 领
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.moveTo(235, 558);
+    ctx.lineTo(300, 700);
+    ctx.lineTo(365, 558);
+    ctx.closePath();
+    ctx.fill();
+
+    // 4. 藏青色领带
+    ctx.fillStyle = "#1d4ed8";
+    ctx.beginPath();
+    ctx.moveTo(286, 596);
+    ctx.lineTo(314, 596);
+    ctx.lineTo(308, 622);
+    ctx.lineTo(320, 745);
+    ctx.lineTo(300, 775);
+    ctx.lineTo(280, 745);
+    ctx.lineTo(292, 622);
+    ctx.closePath();
+    ctx.fill();
+
+    // 5. 脖子
+    ctx.fillStyle = "#e8bea0";
+    ctx.fillRect(256, 470, 88, 108);
+    ctx.fillStyle = "rgba(140, 82, 52, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(300, 502, 46, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 6. 左右耳朵
+    ctx.fillStyle = "#f0c9ad";
+    ctx.beginPath();
+    ctx.ellipse(186, 355, 18, 34, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(414, 355, 18, 34, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 7. 脸型
+    const faceGrad = ctx.createRadialGradient(285, 315, 25, 300, 350, 155);
+    faceGrad.addColorStop(0, "#fae0cc");
+    faceGrad.addColorStop(1, "#ecc1a3");
+    ctx.fillStyle = faceGrad;
+    ctx.beginPath();
+    ctx.ellipse(300, 345, 114, 148, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 8. 头发（利落深黑短发）
+    ctx.fillStyle = "#1f242d";
+    ctx.beginPath();
+    ctx.arc(300, 290, 124, Math.PI * 0.96, Math.PI * 2.04);
+    ctx.quadraticCurveTo(426, 330, 412, 340);
+    ctx.quadraticCurveTo(395, 252, 340, 236);
+    ctx.quadraticCurveTo(285, 225, 225, 252);
+    ctx.quadraticCurveTo(196, 278, 188, 340);
+    ctx.quadraticCurveTo(174, 326, 176, 290);
+    ctx.closePath();
+    ctx.fill();
+
+    // 9. 眉毛
+    ctx.strokeStyle = "#262626";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(226, 312);
+    ctx.quadraticCurveTo(255, 302, 280, 312);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(320, 312);
+    ctx.quadraticCurveTo(345, 302, 374, 312);
+    ctx.stroke();
+
+    // 10. 眼睛
+    [254, 346].forEach((cx) => {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(cx, 340, 18, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1e1b18";
+      ctx.beginPath();
+      ctx.arc(cx, 340, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(cx + 3, 337, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 11. 鼻子与自然微笑嘴唇
+    ctx.strokeStyle = "#c99575";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(300, 345);
+    ctx.lineTo(295, 392);
+    ctx.quadraticCurveTo(300, 398, 309, 393);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#c06c64";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(268, 428);
+    ctx.quadraticCurveTo(300, 444, 332, 428);
+    ctx.stroke();
+
+    state.sourceImg = c;
+    resetCropParams();
+    rebuildProcessedSource();
+    renderAll();
+    showToast("已生成标准测试人像，可直接体验换底色与 KB 压缩");
+  }
+
+  // ==================== 智能纯色换底色（边缘 BFS 洪水填充） ====================
+  function hexToRgb(hex) {
+    const clean = hex.replace("#", "");
+    return [
+      parseInt(clean.substring(0, 2), 16),
+      parseInt(clean.substring(2, 4), 16),
+      parseInt(clean.substring(4, 6), 16)
+    ];
+  }
+
+  function rebuildProcessedSource() {
+    if (!state.sourceImg) return;
+    const srcW = state.sourceImg.naturalWidth || state.sourceImg.width;
+    const srcH = state.sourceImg.naturalHeight || state.sourceImg.height;
+
+    // 限制处理分辨率在 1200px 以内保证毫秒级响应
+    const maxSide = 1200;
+    const scale = Math.min(1, maxSide / Math.max(srcW, srcH));
+    const w = Math.max(1, Math.round(srcW * scale));
+    const h = Math.max(1, Math.round(srcH * scale));
+
+    const off = document.createElement("canvas");
+    off.width = w;
+    off.height = h;
+    const ctx = off.getContext("2d");
+    ctx.drawImage(state.sourceImg, 0, 0, w, h);
+
+    if (state.bgMode !== "original") {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const [tr, tg, tb] = hexToRgb(state.bgMode);
+      const tol = state.bgTolerance;
+      const tolSq = tol * tol * 3;
+
+      // 采样左上、右上及顶部边缘中位颜色作为背景基准色
+      const samplePoints = [
+        [2, 2], [w - 3, 2], [Math.floor(w * 0.25), 2], [Math.floor(w * 0.75), 2],
+        [2, Math.floor(h * 0.25)], [w - 3, Math.floor(h * 0.25)]
+      ];
+      let sr = 0, sg = 0, sb = 0;
+      samplePoints.forEach(([px, py]) => {
+        const idx = (py * w + px) * 4;
+        sr += data[idx];
+        sg += data[idx + 1];
+        sb += data[idx + 2];
+      });
+      sr /= samplePoints.length;
+      sg /= samplePoints.length;
+      sb /= samplePoints.length;
+
+      const visited = new Uint8Array(w * h);
+      const mask = new Uint8Array(w * h); // 1 = 背景
+      const queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+
+      function tryEnqueue(x, y) {
+        const p = y * w + x;
+        if (visited[p]) return;
+        const i = p * 4;
+        const dr = data[i] - sr;
+        const dg = data[i + 1] - sg;
+        const db = data[i + 2] - sb;
+        if (dr * dr + dg * dg + db * db <= tolSq) {
+          visited[p] = 1;
+          mask[p] = 1;
+          queue[tail++] = p;
+        }
+      }
+
+      // 从四条边注入种子（底部两侧 20% 也可作为背景入口）
+      for (let x = 0; x < w; x++) {
+        tryEnqueue(x, 0);
+      }
+      for (let y = 0; y < h; y++) {
+        tryEnqueue(0, y);
+        tryEnqueue(w - 1, y);
+      }
+
+      // BFS 洪水填充
+      while (head < tail) {
+        const p = queue[head++];
+        const x = p % w;
+        const y = (p - x) / w;
+
+        const neighbors = [
+          [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]
+        ];
+        for (let k = 0; k < 4; k++) {
+          const nx = neighbors[k][0];
+          const ny = neighbors[k][1];
+          if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+          const np = ny * w + nx;
+          if (visited[np]) continue;
+          visited[np] = 1;
+
+          const ni = np * 4;
+          const dr = data[ni] - sr;
+          const dg = data[ni + 1] - sg;
+          const db = data[ni + 2] - sb;
+          if (dr * dr + dg * dg + db * db <= tolSq) {
+            mask[np] = 1;
+            queue[tail++] = np;
+          }
+        }
+      }
+
+      // 应用背景替换 + 可选 1px 边缘柔和羽化
+      for (let p = 0; p < w * h; p++) {
+        if (mask[p] === 1) {
+          const i = p * 4;
+          data[i] = tr;
+          data[i + 1] = tg;
+          data[i + 2] = tb;
+          data[i + 3] = 255;
+        }
+      }
+
+      if (state.bgFeather) {
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const p = y * w + x;
+            if (mask[p] === 0) {
+              const bgNeighbors =
+                mask[p - 1] + mask[p + 1] + mask[p - w] + mask[p + w];
+              if (bgNeighbors > 0) {
+                const i = p * 4;
+                const alpha = bgNeighbors * 0.14; // 柔和混合比例
+                data[i] = Math.round(data[i] * (1 - alpha) + tr * alpha);
+                data[i + 1] = Math.round(data[i + 1] * (1 - alpha) + tg * alpha);
+                data[i + 2] = Math.round(data[i + 2] * (1 - alpha) + tb * alpha);
+              }
+            }
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    state.processedSource = off;
+  }
+
+  // ==================== 渲染证件照画布 ====================
+  function renderPreviewCanvas() {
+    previewCanvas.width = state.targetW;
+    previewCanvas.height = state.targetH;
+
+    // 填充底色（防止缩放过小时出现黑边）
+    previewCtx.fillStyle = state.bgMode === "original" ? "#ffffff" : state.bgMode;
+    previewCtx.fillRect(0, 0, state.targetW, state.targetH);
+
+    if (!state.processedSource) return;
+
+    const srcW = state.processedSource.width;
+    const srcH = state.processedSource.height;
+
+    // 默认按 cover 模式铺满目标尺寸，再叠加用户 zoom 与 offset
+    const coverScale = Math.max(state.targetW / srcW, state.targetH / srcH);
+    const drawW = srcW * coverScale * state.zoom;
+    const drawH = srcH * coverScale * state.zoom;
+    const drawX = (state.targetW - drawW) / 2 + state.offsetX;
+    const drawY = (state.targetH - drawH) / 2 + state.offsetY;
+
+    previewCtx.imageSmoothingEnabled = true;
+    previewCtx.imageSmoothingQuality = "high";
+    previewCtx.drawImage(state.processedSource, drawX, drawY, drawW, drawH);
+
+    document.getElementById("metaDim").textContent = `${state.targetW} × ${state.targetH}`;
+  }
+
+  // ==================== 精准目标 KB 二分压缩引擎 ====================
+  function dataUrlByteSize(dataUrl) {
+    const base64 = dataUrl.split(",")[1] || "";
+    const padding = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
+    return Math.floor((base64.length * 3) / 4) - padding;
+  }
+
+  function runBinarySearchCompress() {
+    const targetBytes = Math.max(1024, state.targetKb * 1024);
+    let low = 0.05;
+    let high = 0.99;
+    let bestUrl = "";
+    let bestBytes = 0;
+    let bestQ = 0.5;
+
+    // 先检查最高画质是否已经小于目标 KB
+    const maxUrl = previewCanvas.toDataURL("image/jpeg", 0.98);
+    const maxBytes = dataUrlByteSize(maxUrl);
+    if (maxBytes <= targetBytes) {
+      bestUrl = maxUrl;
+      bestBytes = maxBytes;
+      bestQ = 0.98;
+    } else {
+      // 二分查找最接近且 <= targetBytes 的最高 quality
+      for (let iter = 0; iter < 11; iter++) {
+        const mid = (low + high) / 2;
+        const url = previewCanvas.toDataURL("image/jpeg", mid);
+        const bytes = dataUrlByteSize(url);
+        if (bytes <= targetBytes) {
+          bestUrl = url;
+          bestBytes = bytes;
+          bestQ = mid;
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+      // 如果最低画质仍略超目标，取最低画质结果
+      if (!bestUrl) {
+        bestQ = 0.05;
+        bestUrl = previewCanvas.toDataURL("image/jpeg", bestQ);
+        bestBytes = dataUrlByteSize(bestUrl);
+      }
+    }
+
+    state.lastJpgDataUrl = bestUrl;
+    state.lastJpgBytes = bestBytes;
+    state.lastQuality = bestQ;
+
+    const kbStr = (bestBytes / 1024).toFixed(2);
+    const sizeEl = document.getElementById("metaSize");
+    sizeEl.textContent = `${kbStr} KB`;
+    sizeEl.className = "meta-val " + (bestBytes <= targetBytes ? "ok" : "warn");
+    document.getElementById("metaQuality").textContent = `${Math.round(bestQ * 100)}%`;
+
+    const msgEl = document.getElementById("kbStatusMsg");
+    if (bestBytes <= targetBytes) {
+      msgEl.style.background = "var(--success-soft)";
+      msgEl.style.color = "#166534";
+      msgEl.textContent = `压缩达标：当前精确体积 ${kbStr} KB（${bestBytes} 字节），不超过 ${state.targetKb} KB 上限，可直接上传报名系统。`;
+    } else {
+      msgEl.style.background = "#fffbeb";
+      msgEl.style.color = "#92400e";
+      msgEl.textContent = `当前像素较大，最低画质体积为 ${kbStr} KB（略超 ${state.targetKb} KB），建议适当调小像素尺寸或提高 KB 上限。`;
+    }
+  }
+
+  // ==================== 冲印排版图生成（6 寸 4R / A4） ====================
+  function renderPrintSheet() {
+    const paper = document.getElementById("paperType").value;
+    const sizeChoice = document.getElementById("sheetPhotoSize").value;
+    const showCutLines = document.getElementById("showCutLines").checked;
+
+    const paperW = paper === "6inch" ? 1200 : 2480;
+    const paperH = paper === "6inch" ? 1800 : 3508;
+
+    let photoW = state.targetW;
+    let photoH = state.targetH;
+    if (sizeChoice === "1inch") { photoW = 295; photoH = 413; }
+    else if (sizeChoice === "2inch") { photoW = 413; photoH = 579; }
+    else if (sizeChoice === "s2inch") { photoW = 413; photoH = 531; }
+
+    const margin = paper === "6inch" ? 42 : 80;
+    const gap = 24;
+
+    // 自动对比竖排与横排哪种排得更多
+    function calcGrid(pw, ph) {
+      const cols = Math.max(1, Math.floor((paperW - margin * 2 + gap) / (pw + gap)));
+      const rows = Math.max(1, Math.floor((paperH - margin * 2 + gap) / (ph + gap)));
+      return { cols, rows, total: cols * rows, rotated: false };
+    }
+    const normalGrid = calcGrid(photoW, photoH);
+    const rotGrid = calcGrid(photoH, photoW);
+    rotGrid.rotated = true;
+    const best = rotGrid.total > normalGrid.total ? rotGrid : normalGrid;
+
+    const cellW = best.rotated ? photoH : photoW;
+    const cellH = best.rotated ? photoW : photoH;
+
+    sheetCanvas.width = paperW;
+    sheetCanvas.height = paperH;
+
+    sheetCtx.fillStyle = "#ffffff";
+    sheetCtx.fillRect(0, 0, paperW, paperH);
+
+    const totalGridW = best.cols * cellW + (best.cols - 1) * gap;
+    const totalGridH = best.rows * cellH + (best.rows - 1) * gap;
+    const startX = Math.floor((paperW - totalGridW) / 2);
+    const startY = Math.floor((paperH - totalGridH) / 2);
+
+    for (let r = 0; r < best.rows; r++) {
+      for (let c = 0; c < best.cols; c++) {
+        const x = startX + c * (cellW + gap);
+        const y = startY + r * (cellH + gap);
+
+        sheetCtx.save();
+        if (best.rotated) {
+          sheetCtx.translate(x + cellW / 2, y + cellH / 2);
+          sheetCtx.rotate(Math.PI / 2);
+          sheetCtx.drawImage(previewCanvas, -photoW / 2, -photoH / 2, photoW, photoH);
+        } else {
+          sheetCtx.drawImage(previewCanvas, x, y, cellW, cellH);
+        }
+        sheetCtx.restore();
+
+        if (showCutLines) {
+          sheetCtx.strokeStyle = "#cbd5e1";
+          sheetCtx.lineWidth = 2;
+          sheetCtx.strokeRect(x - 1, y - 1, cellW + 2, cellH + 2);
+        }
+      }
+    }
+
+    // 外围裁剪参考虚线
+    if (showCutLines) {
+      sheetCtx.save();
+      sheetCtx.strokeStyle = "#94a3b8";
+      sheetCtx.lineWidth = 1.5;
+      sheetCtx.setLineDash([8, 8]);
+      for (let c = 0; c <= best.cols; c++) {
+        const lx = c === 0 ? startX - 1 : c === best.cols ? startX + totalGridW + 1 : startX + c * (cellW + gap) - gap / 2;
+        sheetCtx.beginPath();
+        sheetCtx.moveTo(lx, 12);
+        sheetCtx.lineTo(lx, paperH - 12);
+        sheetCtx.stroke();
+      }
+      for (let r = 0; r <= best.rows; r++) {
+        const ly = r === 0 ? startY - 1 : r === best.rows ? startY + totalGridH + 1 : startY + r * (cellH + gap) - gap / 2;
+        sheetCtx.beginPath();
+        sheetCtx.moveTo(12, ly);
+        sheetCtx.lineTo(paperW - 12, ly);
+        sheetCtx.stroke();
+      }
+      sheetCtx.restore();
+    }
+
+    const paperName = paper === "6inch" ? "6 寸 (4R) 相纸" : "A4 相纸";
+    document.getElementById("sheetInfo").textContent =
+      `${paperName} (${paperW}×${paperH}px) · 自动排满 ${best.total} 张（${best.rows} 行 × ${best.cols} 列）`;
+  }
+
+  function renderAll() {
+    renderPreviewCanvas();
+    runBinarySearchCompress();
+    renderPrintSheet();
+  }
+
+  function resetCropParams() {
+    state.zoom = 1.0;
+    state.offsetX = 0;
+    state.offsetY = 0;
+    document.getElementById("zoomSlider").value = 100;
+    document.getElementById("zoomVal").textContent = "100%";
+    document.getElementById("offsetXSlider").value = 0;
+    document.getElementById("offsetXVal").textContent = "0 px";
+    document.getElementById("offsetYSlider").value = 0;
+    document.getElementById("offsetYVal").textContent = "0 px";
+  }
+
+  // ==================== 事件绑定 ====================
+  function loadImageFile(file) {
+    if (!file || !file.type.startsWith("image/")) {
+      showToast("请选择有效的图片文件（JPG / PNG / WebP）");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        state.sourceImg = img;
+        resetCropParams();
+        rebuildProcessedSource();
+        renderAll();
+        showToast("照片载入成功");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  const fileInput = document.getElementById("fileInput");
+  const uploadZone = document.getElementById("uploadZone");
+
+  document.getElementById("btnTriggerUpload").addEventListener("click", () => fileInput.click());
+  uploadZone.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (e) => {
+    if (e.target.files[0]) loadImageFile(e.target.files[0]);
+    e.target.value = "";
+  });
+
+  uploadZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    uploadZone.classList.add("dragover");
+  });
+  uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+  uploadZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove("dragover");
+    if (e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
+  });
+
+  document.getElementById("btnGenDemo").addEventListener("click", generateDemoPortrait);
+
+  // 考试规格预设
+  document.getElementById("presetGrid").addEventListener("click", (e) => {
+    const chip = e.target.closest(".preset-chip");
+    if (!chip) return;
+    document.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
+    chip.classList.add("active");
+
+    state.targetW = parseInt(chip.dataset.w, 10);
+    state.targetH = parseInt(chip.dataset.h, 10);
+    state.presetLabel = chip.dataset.label.replace(/\//g, "");
+    document.getElementById("customW").value = state.targetW;
+    document.getElementById("customH").value = state.targetH;
+
+    const recKb = parseInt(chip.dataset.kb, 10);
+    if (recKb) {
+      state.targetKb = recKb;
+      document.getElementById("targetKbInput").value = recKb;
+      document.querySelectorAll(".kb-btn").forEach((b) => {
+        b.classList.toggle("active", parseInt(b.dataset.kb, 10) === recKb);
+      });
+    }
+
+    renderAll();
+    showToast(`已切换规格：${chip.dataset.label} (${state.targetW}×${state.targetH}px)`);
+  });
+
+  document.getElementById("btnApplyDim").addEventListener("click", () => {
+    const w = Math.max(100, Math.min(2000, parseInt(document.getElementById("customW").value, 10) || 295));
+    const h = Math.max(100, Math.min(2500, parseInt(document.getElementById("customH").value, 10) || 413));
+    state.targetW = w;
+    state.targetH = h;
+    state.presetLabel = "自定义";
+    document.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
+    renderAll();
+    showToast(`已应用自定义尺寸：${w}×${h}px`);
+  });
+
+  // 换底色
+  document.getElementById("bgColors").addEventListener("click", (e) => {
+    const btn = e.target.closest(".color-btn");
+    if (!btn) return;
+    document.querySelectorAll(".color-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.bgMode = btn.dataset.bg;
+    rebuildProcessedSource();
+    renderAll();
+  });
+
+  document.getElementById("bgTolerance").addEventListener("input", (e) => {
+    state.bgTolerance = parseInt(e.target.value, 10);
+    document.getElementById("tolValue").textContent = state.bgTolerance;
+    if (state.bgMode !== "original") {
+      rebuildProcessedSource();
+      renderAll();
+    }
+  });
+
+  document.getElementById("bgFeather").addEventListener("change", (e) => {
+    state.bgFeather = e.target.checked;
+    if (state.bgMode !== "original") {
+      rebuildProcessedSource();
+      renderAll();
+    }
+  });
+
+  // 构图缩放与偏移
+  document.getElementById("zoomSlider").addEventListener("input", (e) => {
+    const v = parseInt(e.target.value, 10);
+    state.zoom = v / 100;
+    document.getElementById("zoomVal").textContent = v + "%";
+    renderAll();
+  });
+
+  document.getElementById("offsetXSlider").addEventListener("input", (e) => {
+    state.offsetX = parseInt(e.target.value, 10);
+    document.getElementById("offsetXVal").textContent = state.offsetX + " px";
+    renderAll();
+  });
+
+  document.getElementById("offsetYSlider").addEventListener("input", (e) => {
+    state.offsetY = parseInt(e.target.value, 10);
+    document.getElementById("offsetYVal").textContent = state.offsetY + " px";
+    renderAll();
+  });
+
+  document.getElementById("btnResetCrop").addEventListener("click", () => {
+    resetCropParams();
+    renderAll();
+  });
+
+  document.getElementById("toggleGuide").addEventListener("change", (e) => {
+    document.getElementById("guideOverlay").classList.toggle("hidden", !e.target.checked);
+  });
+
+  // 画布鼠标拖拽微调位置
+  let dragging = false;
+  let dragStartX = 0, dragStartY = 0, origOX = 0, origOY = 0;
+  const wrapper = document.getElementById("canvasWrapper");
+  wrapper.addEventListener("mousedown", (e) => {
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    origOX = state.offsetX;
+    origOY = state.offsetY;
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!dragging) return;
+    state.offsetX = Math.max(-250, Math.min(250, Math.round(origOX + (e.clientX - dragStartX))));
+    state.offsetY = Math.max(-250, Math.min(250, Math.round(origOY + (e.clientY - dragStartY))));
+    document.getElementById("offsetXSlider").value = state.offsetX;
+    document.getElementById("offsetXVal").textContent = state.offsetX + " px";
+    document.getElementById("offsetYSlider").value = state.offsetY;
+    document.getElementById("offsetYVal").textContent = state.offsetY + " px";
+    renderPreviewCanvas();
+  });
+  window.addEventListener("mouseup", () => {
+    if (dragging) {
+      dragging = false;
+      runBinarySearchCompress();
+      renderPrintSheet();
+    }
+  });
+
+  // KB 压缩预设与下载
+  document.getElementById("kbPresets").addEventListener("click", (e) => {
+    const btn = e.target.closest(".kb-btn");
+    if (!btn) return;
+    document.querySelectorAll(".kb-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.targetKb = parseInt(btn.dataset.kb, 10);
+    document.getElementById("targetKbInput").value = state.targetKb;
+    runBinarySearchCompress();
+  });
+
+  document.getElementById("btnRecalcKb").addEventListener("click", () => {
+    const val = Math.max(5, Math.min(2048, parseInt(document.getElementById("targetKbInput").value, 10) || 20));
+    state.targetKb = val;
+    document.getElementById("targetKbInput").value = val;
+    document.querySelectorAll(".kb-btn").forEach((b) => b.classList.remove("active"));
+    runBinarySearchCompress();
+    showToast(`已重新计算并压缩至 ${val} KB 以内`);
+  });
+
+  document.getElementById("btnDownloadJpg").addEventListener("click", () => {
+    if (!state.lastJpgDataUrl) return;
+    const kb = Math.round(state.lastJpgBytes / 1024);
+    const a = document.createElement("a");
+    a.href = state.lastJpgDataUrl;
+    a.download = `证件照_${state.presetLabel}_${state.targetW}x${state.targetH}_${kb}KB.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("已下载精准压缩 JPG 证件照");
+  });
+
+  // 冲印排版参数与下载
+  document.getElementById("paperType").addEventListener("change", renderPrintSheet);
+  document.getElementById("sheetPhotoSize").addEventListener("change", renderPrintSheet);
+  document.getElementById("showCutLines").addEventListener("change", renderPrintSheet);
+
+  document.getElementById("btnDownloadSheet").addEventListener("click", () => {
+    const paper = document.getElementById("paperType").value === "6inch" ? "6寸4R" : "A4";
+    if (sheetCanvas.toBlob) {
+      sheetCanvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `证件照冲印排版_${paper}_${state.presetLabel}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast("已下载高清冲印排版 PNG");
+      }, "image/png");
+    } else {
+      const a = document.createElement("a");
+      a.href = sheetCanvas.toDataURL("image/png");
+      a.download = `证件照冲印排版_${paper}_${state.presetLabel}.png`;
+      a.click();
+      showToast("已下载高清冲印排版 PNG");
+    }
+  });
+
+  // ==================== 初始化：默认加载测试人像便于立即体验 ====================
+  generateDemoPortrait();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

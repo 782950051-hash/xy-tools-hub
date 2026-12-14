@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人习惯打卡与年度目标复盘舱</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #6b7280;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --green: #16a34a;
+    --green-1: #dcfce7;
+    --green-2: #86efac;
+    --green-3: #22c55e;
+    --green-4: #15803d;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(17, 24, 39, 0.05);
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 25;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #06b6d4);
+    color: #fff; font-weight: 800; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; }
+  .brand small { display: block; font-size: 11px; color: var(--muted); }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 12.5px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+  .btn-danger:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+  main {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 18px 20px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 18px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 24px; font-weight: 800; color: var(--text); margin-top: 4px; }
+  .kpi-sub { font-size: 11.5px; color: var(--primary); margin-top: 2px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .sec-head h2 {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-head h2::before {
+    content: "";
+    width: 4px; height: 16px; border-radius: 2px;
+    background: var(--primary); display: inline-block;
+  }
+
+  /* 365-Day Heatmap */
+  .heatmap-wrap {
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+  .heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .leg-box {
+    width: 12px; height: 12px; border-radius: 3px; display: inline-block;
+  }
+  .day-rect { cursor: pointer; transition: stroke 0.1s; }
+  .day-rect:hover { stroke: var(--primary); stroke-width: 1.5; }
+  .day-rect.selected { stroke: #111827; stroke-width: 2; }
+  #heatmapTip {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Two-Column Main Area */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  /* Habits List */
+  .add-habit-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .add-habit-bar input, .add-habit-bar select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+  }
+  .add-habit-bar input { flex: 1; min-width: 160px; }
+  .add-habit-bar input:focus { border-color: var(--primary); }
+
+  .habit-list { display: flex; flex-direction: column; gap: 9px; }
+  .habit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    transition: all 0.15s;
+  }
+  .habit-row.checked {
+    background: #f0fdf4;
+    border-color: #86efac;
+  }
+  .habit-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex: 1;
+    cursor: pointer;
+  }
+  .chk-circle {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: transparent;
+    background: #fff; flex-shrink: 0; transition: all 0.15s;
+  }
+  .habit-row.checked .chk-circle {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .habit-name { font-size: 13.5px; font-weight: 600; }
+  .habit-cat {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .habit-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .streak-pill {
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+
+  /* Life Wheel Radar */
+  .wheel-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .wheel-sliders {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+  }
+  @media (max-width: 560px) {
+    .wheel-sliders { grid-template-columns: 1fr; }
+  }
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .slider-top span:last-child { color: var(--primary); font-weight: 700; }
+  .slider-item input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  /* Annual Goals + Review Journal */
+  .period-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .p-tab {
+    padding: 5px 13px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .p-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .review-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 780px) {
+    .review-grid { grid-template-columns: 1fr; }
+  }
+  .r-field { display: flex; flex-direction: column; gap: 5px; }
+  .r-field label { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .r-field textarea {
+    width: 100%;
+    min-height: 108px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+    outline: none;
+    background: var(--surface-2);
+  }
+  .r-field textarea:focus { border-color: var(--primary); background: #fff; }
+
+  /* Annual Goals */
+  .goal-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .goal-item {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+  }
+  .goal-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .goal-top input[type="text"] {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #fff;
+  }
+  .goal-prog-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .goal-prog-row input[type="range"] { flex: 1; accent-color: var(--green); }
+
+  /* Toast */
+  #toast-wrap {
+    position: fixed; right: 20px; bottom: 20px; z-index: 100;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: #111827; color: #fff; padding: 10px 16px;
+    border-radius: 8px; font-size: 13px;
+    border-left: 4px solid var(--primary);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .toast.ok { border-left-color: #22c55e; }
+  .toast.err { border-left-color: #ef4444; }
+
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    header, .add-habit-bar, .btn, .period-tabs, #toast-wrap { display: none !important; }
+    body { background: #fff; }
+    main { padding: 0; gap: 12px; }
+    .card, .kpi-card { box-shadow: none; break-inside: avoid; border: 1px solid #d1d5db; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .r-field textarea { min-height: 70px; border: 1px solid #d1d5db; background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">复</div>
+    <div>
+      <h1>个人习惯打卡与年度目标复盘舱</h1>
+      <small>365天习惯热力图 · 连续打卡追踪 · 人生八维度平衡轮 · 季度与年度复盘</small>
+    </div>
+  </div>
+  <div class="header-right">
+    <select id="yearSelect" class="btn">
+      <option value="2026" selected>2026 年度</option>
+      <option value="2025">2025 年度</option>
+      <option value="2027">2027 年度</option>
+    </select>
+    <button class="btn" id="btnExportJson">导出JSON备份</button>
+    <label class="btn" style="cursor:pointer;">
+      导入备份
+      <input type="file" id="importJson" accept=".json" style="display:none;">
+    </label>
+    <button class="btn btn-primary" id="btnPrint">A4 打印 / 导出PDF</button>
+  </div>
+</header>
+
+<main>
+  <!-- KPI Overview -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">当前选中日期完成度</div>
+      <div class="kpi-val" id="kpiTodayRate">0 / 0</div>
+      <div class="kpi-sub" id="kpiSelectedDateText">今天</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">年度累计打卡次数</div>
+      <div class="kpi-val" id="kpiYearTotal">0</div>
+      <div class="kpi-sub" id="kpiActiveDays">活跃天数 0 天</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">当前最长连续打卡</div>
+      <div class="kpi-val" id="kpiBestStreak">0 天</div>
+      <div class="kpi-sub" id="kpiBestHabitName">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">人生平衡轮均分</div>
+      <div class="kpi-val" id="kpiWheelAvg">0.0 / 10</div>
+      <div class="kpi-sub" id="kpiWheelHint">待提升维度: -</div>
+    </div>
+  </section>
+
+  <!-- 365-Day Heatmap SVG -->
+  <section class="card">
+    <div class="sec-head">
+      <h2>365 天习惯打卡热力图</h2>
+      <div class="heatmap-legend">
+        <span>少</span>
+        <span class="leg-box" style="background:#ebedf0;"></span>
+        <span class="leg-box" style="background:var(--green-1);"></span>
+        <span class="leg-box" style="background:var(--green-2);"></span>
+        <span class="leg-box" style="background:var(--green-3);"></span>
+        <span class="leg-box" style="background:var(--green-4);"></span>
+        <span>多</span>
+        <button class="btn btn-sm" id="btnJumpToday" style="margin-left:8px;">回到今天</button>
+      </div>
+    </div>
+    <div class="heatmap-wrap">
+      <svg id="heatmapSvg" width="840" height="132" viewBox="0 0 840 132"></svg>
+    </div>
+    <div id="heatmapTip">
+      <span id="hoverInfo">点击热力图中的任意日期方格，可补卡或查看当日习惯完成记录</span>
+      <span id="selectedDateBadge" style="font-weight:700;color:var(--primary);"></span>
+    </div>
+  </section>
+
+  <!-- Middle Grid: Daily Habits + 8-Dim Life Wheel -->
+  <div class="grid-2">
+    <!-- Custom Habits & Streak -->
+    <section class="card">
+      <div class="sec-head">
+        <h2>每日习惯打卡清单 (<span id="habitDateTitle"></span>)</h2>
+        <button class="btn btn-sm btn-primary" id="btnCheckAllToday">当日全部打卡</button>
+      </div>
+      <div class="add-habit-bar">
+        <input type="text" id="newHabitName" placeholder="添加新习惯，如：每日阅读30分钟、早起喝水...">
+        <select id="newHabitCat">
+          <option value="健康">健康</option>
+          <option value="学习">学习</option>
+          <option value="效率">效率</option>
+          <option value="成长">成长</option>
+          <option value="生活">生活</option>
+        </select>
+        <button class="btn btn-primary" id="btnAddHabit">+ 添加习惯</button>
+      </div>
+      <div class="habit-list" id="habitList"></div>
+    </section>
+
+    <!-- 8-Dimension Life Wheel SVG Radar -->
+    <section class="card">
+      <div class="sec-head">
+        <h2>人生八维度平衡轮雷达图</h2>
+        <span style="font-size:12px;color:var(--muted);">拖动滑块实时评估 (1-10分)</span>
+      </div>
+      <div class="wheel-wrap">
+        <svg id="radarSvg" width="320" height="290" viewBox="0 0 320 290"></svg>
+        <div class="wheel-sliders" id="wheelSliders"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Annual Goals Progress -->
+  <section class="card">
+    <div class="sec-head">
+      <h2>年度核心目标进度追踪 (OKR / 关键结果)</h2>
+      <button class="btn btn-sm btn-primary" id="btnAddGoal">+ 新增年度目标</button>
+    </div>
+    <div class="goal-list" id="goalList"></div>
+  </section>
+
+  <!-- Quarterly & Annual Review Journal -->
+  <section class="card">
+    <div class="sec-head">
+      <h2>季度与年度深度复盘日志</h2>
+      <div class="period-tabs" id="periodTabs">
+        <button class="p-tab" data-p="Q1">Q1 第一季度</button>
+        <button class="p-tab" data-p="Q2">Q2 第二季度</button>
+        <button class="p-tab" data-p="Q3">Q3 第三季度</button>
+        <button class="p-tab" data-p="Q4">Q4 第四季度</button>
+        <button class="p-tab active" data-p="ANNUAL">年度总复盘</button>
+      </div>
+    </div>
+    <div class="review-grid">
+      <div class="r-field">
+        <label>1. 核心成就与高光时刻 (做得最好的3件事)</label>
+        <textarea id="revWins" placeholder="记录本阶段最值得骄傲的成果、突破与正向反馈..."></textarea>
+      </div>
+      <div class="r-field">
+        <label>2. 未达成目标与卡点复盘 (为什么没做到)</label>
+        <textarea id="revGaps" placeholder="诚实记录精力消耗、拖延原因或方向偏差..."></textarea>
+      </div>
+      <div class="r-field">
+        <label>3. 习惯养成与认知升级 (最重要的收获)</label>
+        <textarea id="revInsights" placeholder="哪些习惯带来了复利效应？学到了哪些新认知？"></textarea>
+      </div>
+      <div class="r-field">
+        <label>4. 下一阶段三大必保重点 (Keep / Stop / Start)</label>
+        <textarea id="revNext" placeholder="明确下阶段要坚持、停止与开启的行动计划..."></textarea>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast-wrap"></div>
+
+<script>
+(function() {
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = 'habit_annual_review_v1';
+
+  const WHEEL_DIMS = [
+    { key: 'career', label: '事业成长' },
+    { key: 'finance', label: '财务健康' },
+    { key: 'health', label: '身体健康' },
+    { key: 'family', label: '家庭亲密' },
+    { key: 'social', label: '社交人脉' },
+    { key: 'learning', label: '学习阅读' },
+    { key: 'leisure', label: '休闲娱乐' },
+    { key: 'mind', label: '情绪冥想' }
+  ];
+
+  function fmtDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  const TODAY_STR = fmtDate(new Date());
+  let currentYear = Number($('yearSelect').value) || new Date().getFullYear();
+  let selectedDate = TODAY_STR.startsWith(String(currentYear)) ? TODAY_STR : `${currentYear}-12-05`;
+  let activePeriod = 'ANNUAL';
+  let state = null;
+
+  function toast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+    el.textContent = msg;
+    $('toast-wrap').appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; }, 2200);
+    setTimeout(() => el.remove(), 2500);
+  }
+
+  function buildDemoState() {
+    const habits = [
+      { id: 'h1', name: '早起晨间阅读 30 分钟', cat: '学习' },
+      { id: 'h2', name: '有氧运动 / 力量训练 40 分钟', cat: '健康' },
+      { id: 'h3', name: '番茄钟深度专注工作 2 小时', cat: '效率' },
+      { id: 'h4', name: '睡前复盘与次日清单规划', cat: '成长' },
+      { id: 'h5', name: '戒晚间含糖饮料与夜宵', cat: '健康' }
+    ];
+    const logs = {};
+    // Generate deterministic realistic check-ins over the past ~150 days of 2026
+    const anchor = new Date(2026, 11, 5); // 2026-12-05
+    for (let offset = 0; offset < 160; offset++) {
+      const d = new Date(anchor.getTime() - offset * 86400000);
+      const ds = fmtDate(d);
+      const done = [];
+      habits.forEach((h, idx) => {
+        const seed = (offset * 17 + idx * 31) % 100;
+        // Higher consistency in recent 14 days for satisfying streak demo
+        const threshold = offset < 12 ? (idx < 3 ? 95 : 75) : (idx === 0 ? 78 : idx === 1 ? 66 : 70);
+        if (seed < threshold) done.push(h.id);
+      });
+      if (done.length) logs[ds] = done;
+    }
+    return {
+      habits,
+      logs,
+      wheel: { career: 8, finance: 7, health: 7, family: 8, social: 6, learning: 9, leisure: 6, mind: 8 },
+      goals: [
+        { id: 'g1', title: '全年精读 24 本专业与通识书籍并输出笔记', progress: 85 },
+        { id: 'g2', title: '保持每周 3 次以上规律运动，体脂率降至理想区间', progress: 75 },
+        { id: 'g3', title: '建立个人应急储蓄与稳健理财定投计划', progress: 90 },
+        { id: 'g4', title: '系统掌握一项跨界核心技能并完成实战项目交付', progress: 65 }
+      ],
+      reviews: {
+        Q1: { wins: '建立了早起阅读与周日复盘的固定节奏。', gaps: '春节后两周运动频率下降。', insights: '把习惯门槛降到“每天先做5分钟”最容易坚持。', next: 'Q2 重点恢复每周三次力量训练。' },
+        Q2: { wins: '完成了核心业务项目交付，阅读累计达12本。', gaps: '加班期间睡眠时间偶有不足。', insights: '精力管理比时间管理更重要。', next: 'Q3 严格执行 23:15 前放下手机。' },
+        Q3: { wins: '体检各项指标明显改善，输出了 10 篇深度复盘笔记。', gaps: '社交与老友联络偏少。', insights: '定期输出倒逼输入，学习留存率翻倍。', next: 'Q4 冲刺年度目标收官，每月约见2位良师益友。' },
+        Q4: { wins: '全年核心储蓄目标提前达成，习惯连续打卡创新高。', gaps: '休闲旅行计划推迟到了明年春季。', insights: '微小习惯在365天尺度下复利惊人。', next: '整理年度成果，规划明年三大主题。' },
+        ANNUAL: {
+          wins: '1. 全年累计阅读超过20本书并形成可检索的知识库。\n2. 养成规律运动与睡前规划习惯，整体专注力与体能显著提升。\n3. 财务储蓄与预算控制达到年度预期目标。',
+          gaps: '1. 社交人脉拓展与休闲放松维度得分偏低，工作与生活平衡仍需微调。\n2. 年中项目高峰期出现过连续两周中断打卡。',
+          insights: '复盘的意义不是自责，而是看清哪些系统设计有效、哪些摩擦力需要消除。保持可见的正向反馈（热力图+连续天数）能极大降低坚持成本。',
+          next: 'Keep：继续保持早起阅读与每周三次运动。\nStop：停止睡前无意义刷屏。\nStart：新一年每季度安排一次短途放空旅行，提升休闲与社交维度。'
+        }
+      }
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      state = raw ? JSON.parse(raw) : buildDemoState();
+      if (!state || !Array.isArray(state.habits)) state = buildDemoState();
+    } catch (e) {
+      state = buildDemoState();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function getHabitStreak(habitId, refDateStr) {
+    let cur = 0;
+    const ref = new Date(refDateStr + 'T00:00:00');
+    for (let i = 0; i < 400; i++) {
+      const ds = fmtDate(new Date(ref.getTime() - i * 86400000));
+      const arr = state.logs[ds] || [];
+      if (arr.includes(habitId)) cur++;
+      else break;
+    }
+    let total = 0;
+    Object.values(state.logs).forEach(arr => { if (arr.includes(habitId)) total++; });
+    return { cur, total };
+  }
+
+  /* ==================== 365-DAY SVG HEATMAP ==================== */
+  function renderHeatmap() {
+    const svg = $('heatmapSvg');
+    const year = currentYear;
+    const start = new Date(year, 0, 1);
+    const end = new Date(year, 11, 31);
+    const startDow = start.getDay(); // 0=Sun..6=Sat
+    const cell = 13, gap = 2.5, step = cell + gap;
+    const leftPad = 32, topPad = 22;
+
+    const totalHabits = Math.max(1, state.habits.length);
+    let html = '';
+
+    // Weekday labels
+    ['日', '一', '二', '三', '四', '五', '六'].forEach((lbl, idx) => {
+      if (idx % 2 === 1) {
+        html += `<text x="6" y="${topPad + idx * step + 10}" font-size="10" fill="#6b7280">${lbl}</text>`;
+      }
+    });
+
+    let cur = new Date(start);
+    let lastMonth = -1;
+    let yearCheckIns = 0;
+    let activeDays = 0;
+
+    while (cur <= end) {
+      const dayOfYear = Math.floor((cur - start) / 86400000);
+      const col = Math.floor((dayOfYear + startDow) / 7);
+      const row = cur.getDay();
+      const x = leftPad + col * step;
+      const y = topPad + row * step;
+      const ds = fmtDate(cur);
+
+      if (cur.getMonth() !== lastMonth && cur.getDate() <= 7) {
+        lastMonth = cur.getMonth();
+        html += `<text x="${x}" y="13" font-size="10" fill="#6b7280">${lastMonth + 1}月</text>`;
+      }
+
+      const validDone = (state.logs[ds] || []).filter(id => state.habits.some(h => h.id === id)).length;
+      if (validDone > 0) { activeDays++; yearCheckIns += validDone; }
+
+      const ratio = validDone / totalHabits;
+      let fill = '#ebedf0';
+      if (validDone > 0) {
+        if (ratio >= 0.85) fill = '#15803d';
+        else if (ratio >= 0.6) fill = '#22c55e';
+        else if (ratio >= 0.3) fill = '#86efac';
+        else fill = '#dcfce7';
+      }
+      const selCls = ds === selectedDate ? ' selected' : '';
+      html += `<rect class="day-rect${selCls}" data-date="${ds}" data-cnt="${validDone}" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2.5" fill="${fill}"><title>${ds}：完成 ${validDone}/${state.habits.length} 项</title></rect>`;
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    svg.innerHTML = html;
+    $('kpiYearTotal').textContent = yearCheckIns;
+    $('kpiActiveDays').textContent = `${year} 年活跃打卡 ${activeDays} 天`;
+
+    svg.querySelectorAll('.day-rect').forEach(rect => {
+      rect.addEventListener('mouseenter', () => {
+        $('hoverInfo').textContent = `${rect.dataset.date} · 完成 ${rect.dataset.cnt} / ${state.habits.length} 项习惯`;
+      });
+      rect.addEventListener('click', () => {
+        selectedDate = rect.dataset.date;
+        renderAll();
+      });
+    });
+  }
+
+  /* ==================== HABITS LIST ==================== */
+  function renderHabits() {
+    $('habitDateTitle').textContent = selectedDate;
+    $('kpiSelectedDateText').textContent = selectedDate === TODAY_STR ? '今日打卡进度' : `补卡/查看日期: ${selectedDate}`;
+    $('selectedDateBadge').textContent = `当前选中：${selectedDate}`;
+
+    const doneIds = state.logs[selectedDate] || [];
+    const validDoneCount = doneIds.filter(id => state.habits.some(h => h.id === id)).length;
+    $('kpiTodayRate').textContent = `${validDoneCount} / ${state.habits.length}`;
+
+    let bestStreak = 0;
+    let bestName = '-';
+    const list = $('habitList');
+    list.innerHTML = '';
+
+    if (!state.habits.length) {
+      list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">暂无习惯，请在上方添加您的第一个每日习惯</div>';
+    }
+
+    state.habits.forEach((h, idx) => {
+      const checked = doneIds.includes(h.id);
+      const { cur, total } = getHabitStreak(h.id, selectedDate);
+      if (cur >= bestStreak) { bestStreak = cur; bestName = h.name; }
+
+      const row = document.createElement('div');
+      row.className = 'habit-row' + (checked ? ' checked' : '');
+      row.innerHTML = `
+        <div class="habit-left">
+          <span class="chk-circle">${checked ? '✓' : ''}</span>
+          <div>
+            <span class="habit-name">${h.name.replace(/</g, '&lt;')}</span>
+            <span class="habit-cat">${h.cat}</span>
+          </div>
+        </div>
+        <div class="habit-stats">
+          <span class="streak-pill">连续 ${cur} 天</span>
+          <span>累计 ${total} 天</span>
+          <button class="btn btn-sm btn-danger" type="button">删除</button>
+        </div>
+      `;
+      row.querySelector('.habit-left').addEventListener('click', () => {
+        const arr = state.logs[selectedDate] ? [...state.logs[selectedDate]] : [];
+        const pos = arr.indexOf(h.id);
+        if (pos >= 0) arr.splice(pos, 1);
+        else arr.push(h.id);
+        state.logs[selectedDate] = arr;
+        saveState();
+        renderAll();
+      });
+      row.querySelector('button').addEventListener('click', () => {
+        state.habits.splice(idx, 1);
+        saveState();
+        renderAll();
+        toast('已移除该习惯', 'ok');
+      });
+      list.appendChild(row);
+    });
+
+    $('kpiBestStreak').textContent = `${bestStreak} 天`;
+    $('kpiBestHabitName').textContent = bestStreak > 0 ? bestName : '开始今日第一次打卡';
+  }
+
+  /* ==================== 8-DIM LIFE WHEEL RADAR SVG ==================== */
+  function renderWheel() {
+    const svg = $('radarSvg');
+    const cx = 160, cy = 145, maxR = 96;
+    const n = WHEEL_DIMS.length;
+    let html = '';
+
+    // Concentric octagons (2, 4, 6, 8, 10)
+    [2, 4, 6, 8, 10].forEach(lv => {
+      const r = (lv / 10) * maxR;
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+        pts.push(`${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`);
+      }
+      html += `<polygon points="${pts.join(' ')}" fill="none" stroke="#e5e7eb" stroke-width="1"/>`;
+    });
+
+    // Axes & labels
+    const dataPts = [];
+    let sum = 0, minScore = 11, minLabel = '-';
+    WHEEL_DIMS.forEach((d, i) => {
+      const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+      const x2 = cx + maxR * Math.cos(ang);
+      const y2 = cy + maxR * Math.sin(ang);
+      html += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#e5e7eb" stroke-width="1"/>`;
+
+      const score = Number(state.wheel[d.key] || 5);
+      sum += score;
+      if (score < minScore) { minScore = score; minLabel = d.label; }
+
+      const dr = (score / 10) * maxR;
+      dataPts.push(`${(cx + dr * Math.cos(ang)).toFixed(1)},${(cy + dr * Math.sin(ang)).toFixed(1)}`);
+
+      const lx = cx + (maxR + 24) * Math.cos(ang);
+      const ly = cy + (maxR + 20) * Math.sin(ang) + 4;
+      html += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#374151">${d.label}</text>`;
+    });
+
+    // Data polygon
+    html += `<polygon points="${dataPts.join(' ')}" fill="rgba(79,70,229,0.22)" stroke="#4f46e5" stroke-width="2.5"/>`;
+    // Dots
+    dataPts.forEach(p => {
+      const [px, py] = p.split(',');
+      html += `<circle cx="${px}" cy="${py}" r="3.8" fill="#4f46e5" stroke="#fff" stroke-width="1.5"/>`;
+    });
+
+    svg.innerHTML = html;
+    $('kpiWheelAvg').textContent = `${(sum / n).toFixed(1)} / 10`;
+    $('kpiWheelHint').textContent = `优先关注维度：${minLabel} (${minScore}分)`;
+
+    // Sliders
+    const sWrap = $('wheelSliders');
+    sWrap.innerHTML = '';
+    WHEEL_DIMS.forEach(d => {
+      const val = Number(state.wheel[d.key] || 5);
+      const div = document.createElement('div');
+      div.className = 'slider-item';
+      div.innerHTML = `
+        <div class="slider-top"><span>${d.label}</span><span>${val} 分</span></div>
+        <input type="range" min="1" max="10" value="${val}">
+      `;
+      div.querySelector('input').addEventListener('input', e => {
+        state.wheel[d.key] = Number(e.target.value);
+        saveState();
+        renderWheel();
+      });
+      sWrap.appendChild(div);
+    });
+  }
+
+  /* ==================== ANNUAL GOALS ==================== */
+  function renderGoals() {
+    const wrap = $('goalList');
+    wrap.innerHTML = '';
+    state.goals.forEach((g, idx) => {
+      const div = document.createElement('div');
+      div.className = 'goal-item';
+      div.innerHTML = `
+        <div class="goal-top">
+          <input type="text" value="${g.title.replace(/"/g, '&quot;')}" placeholder="输入年度核心目标...">
+          <button class="btn btn-sm btn-danger" type="button">删除</button>
+        </div>
+        <div class="goal-prog-row">
+          <span>完成进度</span>
+          <input type="range" min="0" max="100" step="5" value="${g.progress}">
+          <strong style="width:42px;text-align:right;color:var(--green);">${g.progress}%</strong>
+        </div>
+      `;
+      div.querySelector('input[type="text"]').addEventListener('input', e => { g.title = e.target.value; saveState(); });
+      div.querySelector('input[type="range"]').addEventListener('input', e => {
+        g.progress = Number(e.target.value);
+        div.querySelector('strong').textContent = g.progress + '%';
+        saveState();
+      });
+      div.querySelector('button').addEventListener('click', () => {
+        state.goals.splice(idx, 1);
+        saveState();
+        renderGoals();
+      });
+      wrap.appendChild(div);
+    });
+  }
+
+  /* ==================== REVIEW JOURNAL ==================== */
+  function renderReview() {
+    const rev = state.reviews[activePeriod] || { wins: '', gaps: '', insights: '', next: '' };
+    state.reviews[activePeriod] = rev;
+    $('revWins').value = rev.wins || '';
+    $('revGaps').value = rev.gaps || '';
+    $('revInsights').value = rev.insights || '';
+    $('revNext').value = rev.next || '';
+    document.querySelectorAll('.p-tab').forEach(b => b.classList.toggle('active', b.dataset.p === activePeriod));
+  }
+
+  [['revWins', 'wins'], ['revGaps', 'gaps'], ['revInsights', 'insights'], ['revNext', 'next']].forEach(([id, key]) => {
+    $(id).addEventListener('input', e => {
+      if (!state.reviews[activePeriod]) state.reviews[activePeriod] = {};
+      state.reviews[activePeriod][key] = e.target.value;
+      saveState();
+    });
+  });
+
+  document.querySelectorAll('.p-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activePeriod = btn.dataset.p;
+      renderReview();
+    });
+  });
+
+  function renderAll() {
+    renderHeatmap();
+    renderHabits();
+    renderWheel();
+    renderGoals();
+    renderReview();
+  }
+
+  // Controls
+  $('yearSelect').addEventListener('change', e => {
+    currentYear = Number(e.target.value);
+    if (!selectedDate.startsWith(String(currentYear))) {
+      selectedDate = `${currentYear}-01-01`;
+    }
+    renderAll();
+  });
+
+  $('btnJumpToday').addEventListener('click', () => {
+    currentYear = Number(TODAY_STR.slice(0, 4));
+    $('yearSelect').value = String(currentYear);
+    selectedDate = TODAY_STR;
+    renderAll();
+    toast('已定位到今日日期', 'ok');
+  });
+
+  $('btnAddHabit').addEventListener('click', () => {
+    const name = $('newHabitName').value.trim();
+    if (!name) { toast('请输入习惯名称', 'err'); return; }
+    state.habits.push({ id: 'h_' + Date.now().toString(36), name, cat: $('newHabitCat').value });
+    $('newHabitName').value = '';
+    saveState();
+    renderAll();
+    toast('已添加新习惯', 'ok');
+  });
+
+  $('btnCheckAllToday').addEventListener('click', () => {
+    state.logs[selectedDate] = state.habits.map(h => h.id);
+    saveState();
+    renderAll();
+    toast(`已完成 ${selectedDate} 全部习惯打卡`, 'ok');
+  });
+
+  $('btnAddGoal').addEventListener('click', () => {
+    state.goals.push({ id: 'g_' + Date.now().toString(36), title: '', progress: 0 });
+    saveState();
+    renderGoals();
+  });
+
+  $('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `habit_review_backup_${TODAY_STR}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('已导出个人复盘 JSON 备份', 'ok');
+  });
+
+  $('importJson').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed || !Array.isArray(parsed.habits)) throw new Error('无效格式');
+        state = parsed;
+        saveState();
+        renderAll();
+        toast('备份数据已成功恢复', 'ok');
+      } catch (err) {
+        toast('导入失败：JSON 格式无效', 'err');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  $('btnPrint').addEventListener('click', () => window.print());
+
+  // Init
+  loadState();
+  renderAll();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

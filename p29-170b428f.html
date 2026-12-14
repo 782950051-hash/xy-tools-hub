@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人主页与作品集生成器</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --success: #10b981;
+    --danger: #ef4444;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    border-bottom: 1px solid #1e293b;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px;
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; }
+  .brand p { font-size: 11px; color: #94a3b8; }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 7px 13px; border-radius: 7px; border: 1px solid transparent;
+    font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: all 0.16s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #059669; }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: #f8fafc; border-color: rgba(255,255,255,0.18); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: var(--surface-alt); }
+  .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+  .btn-danger:hover { background: #fee2e2; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 430px 1fr;
+    overflow: hidden;
+  }
+  @media (max-width: 960px) {
+    body { height: auto; overflow: auto; }
+    .workspace { grid-template-columns: 1fr; overflow: visible; }
+  }
+
+  /* LEFT EDITOR */
+  .editor-pane {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .editor-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .etab {
+    flex: 1; min-width: 68px; padding: 10px 6px; border: none; background: transparent;
+    font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; font-family: inherit; white-space: nowrap;
+  }
+  .etab.active { color: var(--primary); border-bottom-color: var(--primary); background: #fff; }
+
+  .editor-body {
+    flex: 1; overflow-y: auto; padding: 16px;
+  }
+  .esection { display: none; }
+  .esection.active { display: block; }
+
+  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .theme-card {
+    border: 2px solid var(--border); border-radius: 10px; padding: 10px;
+    cursor: pointer; transition: all 0.16s; background: #fff; text-align: left;
+    font-family: inherit;
+  }
+  .theme-card:hover { border-color: #93c5fd; }
+  .theme-card.active { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
+  .theme-swatch { height: 28px; border-radius: 6px; margin-bottom: 7px; border: 1px solid rgba(0,0,0,0.08); }
+  .theme-name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .theme-desc { font-size: 11px; color: var(--muted); }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 7px; font-size: 13px; color: var(--text); background: #fff;
+    font-family: inherit;
+  }
+  textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
+  input:focus, textarea:focus, select:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+
+  .avatar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .avatar-thumb {
+    width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; overflow: hidden; flex-shrink: 0;
+  }
+  .avatar-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+  .item-card {
+    background: var(--surface-alt); border: 1px solid var(--border);
+    border-radius: 9px; padding: 12px; margin-bottom: 10px;
+  }
+  .item-card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* RIGHT PREVIEW */
+  .preview-pane {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: #e2e8f0;
+  }
+  .preview-bar {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-shrink: 0;
+  }
+  .device-switch {
+    display: inline-flex; background: var(--bg); padding: 3px; border-radius: 8px; border: 1px solid var(--border);
+  }
+  .dev-btn {
+    padding: 5px 12px; border: none; background: transparent; border-radius: 6px;
+    font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; font-family: inherit;
+  }
+  .dev-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  .preview-stage {
+    flex: 1; overflow: auto; display: flex; justify-content: center; align-items: flex-start;
+    padding: 18px;
+  }
+  .preview-frame-wrap {
+    width: 100%; height: 100%; min-height: 600px;
+    background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.14);
+    transition: width 0.25s ease;
+    border: 1px solid #cbd5e1;
+  }
+  .preview-frame-wrap.mobile {
+    width: 390px;
+    border: 8px solid #1e293b;
+    border-radius: 28px;
+  }
+  #previewIframe { width: 100%; height: 100%; border: none; display: block; }
+
+  #toast-box {
+    position: fixed; right: 20px; bottom: 20px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    background: #0f172a; color: #fff; padding: 10px 15px; border-radius: 9px;
+    font-size: 12.5px; border-left: 4px solid var(--primary);
+    box-shadow: 0 8px 20px rgba(15,23,42,0.25);
+  }
+  .toast.success { border-left-color: var(--success); }
+  .toast.warning { border-left-color: #f59e0b; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">PF</div>
+    <div>
+      <h1>个人主页与作品集生成器</h1>
+      <p>4套高颜值主题 · 可视化编辑 · 桌面/手机实时预览 · 一键导出独立 index.html</p>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-ghost" id="btnResetDemo">恢复示例数据</button>
+    <button class="btn btn-ghost" id="btnImportJson">导入 JSON</button>
+    <input type="file" id="jsonFileInput" accept=".json" hidden>
+    <button class="btn btn-ghost" id="btnExportJson">保存 JSON 项目</button>
+    <button class="btn btn-success" id="btnExportHtml">一键导出 index.html</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- LEFT EDITOR -->
+  <aside class="editor-pane">
+    <div class="editor-tabs">
+      <button class="etab active" data-sec="profile">主题与资料</button>
+      <button class="etab" data-sec="skills">技能栈</button>
+      <button class="etab" data-sec="projects">作品集</button>
+      <button class="etab" data-sec="exp">经历时间轴</button>
+      <button class="etab" data-sec="contact">联系按钮</button>
+    </div>
+
+    <div class="editor-body">
+      <!-- PROFILE & THEME -->
+      <div class="esection active" id="sec-profile">
+        <div class="field"><label>选择主页视觉主题</label></div>
+        <div class="theme-grid" id="themeGrid">
+          <button class="theme-card active" data-theme="minimal">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#ffffff 60%,#e2e8f0 100%);"></div>
+            <div class="theme-name">极简白</div>
+            <div class="theme-desc">纯净画廊风 · 清晰留白</div>
+          </button>
+          <button class="theme-card" data-theme="geek">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#0b1120 60%,#10b981 100%);"></div>
+            <div class="theme-name">暗夜极客</div>
+            <div class="theme-desc">深邃黑底 · 终端荧光绿</div>
+          </button>
+          <button class="theme-card" data-theme="warm">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#faf6f0 60%,#d97706 100%);"></div>
+            <div class="theme-name">暖色设计师</div>
+            <div class="theme-desc">米白纸感 · 陶土暖橙</div>
+          </button>
+          <button class="theme-card" data-theme="gradient">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#4f46e5 0%,#ec4899 100%);"></div>
+            <div class="theme-name">渐变创意</div>
+            <div class="theme-desc">流光渐变 · 现代质感</div>
+          </button>
+        </div>
+
+        <div class="avatar-row">
+          <div class="avatar-thumb" id="avatarThumb">林</div>
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">个人头像（本地图片内嵌）</div>
+            <div class="toolbar">
+              <button class="btn btn-outline btn-sm" id="btnUploadAvatar">上传本地头像</button>
+              <button class="btn btn-outline btn-sm" id="btnClearAvatar">使用文字头像</button>
+              <input type="file" id="avatarInput" accept="image/*" hidden>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>姓名 / 昵称</label>
+            <input type="text" id="inName">
+          </div>
+          <div class="field">
+            <label>所在城市</label>
+            <input type="text" id="inLocation">
+          </div>
+        </div>
+        <div class="field">
+          <label>职业头衔 / 一句话定位</label>
+          <input type="text" id="inRole">
+        </div>
+        <div class="field">
+          <label>个人简介</label>
+          <textarea id="inBio"></textarea>
+        </div>
+        <div class="field">
+          <label>页脚版权文案</label>
+          <input type="text" id="inFooter">
+        </div>
+      </div>
+
+      <!-- SKILLS -->
+      <div class="esection" id="sec-skills">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:13px;">技能与熟练度列表</strong>
+          <button class="btn btn-primary btn-sm" id="btnAddSkill">+ 添加技能</button>
+        </div>
+        <div id="skillsList"></div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="esection" id="sec-projects">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:13px;">精选作品集卡片</strong>
+          <button class="btn btn-primary btn-sm" id="btnAddProject">+ 添加作品</button>
+        </div>
+        <div id="projectsList"></div>
+      </div>
+
+      <!-- EXPERIENCE -->
+      <div class="esection" id="sec-exp">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:13px;">工作 / 教育经历时间轴</strong>
+          <button class="btn btn-primary btn-sm" id="btnAddExp">+ 添加经历</button>
+        </div>
+        <div id="expList"></div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="esection" id="sec-contact">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:13px;">联系方式与行动按钮</strong>
+          <button class="btn btn-primary btn-sm" id="btnAddContact">+ 添加按钮</button>
+        </div>
+        <div id="contactList"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT LIVE PREVIEW -->
+  <main class="preview-pane">
+    <div class="preview-bar">
+      <div style="font-size:12.5px;color:var(--muted);font-weight:600;">实时预览（与导出 index.html 完全一致）</div>
+      <div class="device-switch">
+        <button class="dev-btn active" id="btnDevDesktop">桌面端</button>
+        <button class="dev-btn" id="btnDevMobile">手机端 (390px)</button>
+      </div>
+    </div>
+    <div class="preview-stage">
+      <div class="preview-frame-wrap" id="frameWrap">
+        <iframe id="previewIframe" title="个人主页实时预览"></iframe>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast-box"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+
+  function getDemoData() {
+    return {
+      theme: 'minimal',
+      avatar: '',
+      name: '林知夏',
+      role: '全栈产品设计师 · 独立开发者',
+      location: '上海 · 支持远程协作',
+      bio: '专注打磨简洁高效的数字产品与视觉体验，拥有 6 年界面设计与前端工程落地经验。热衷于把复杂工作流简化为顺手的工具，持续探索设计系统与交互美学。',
+      footer: '© 2026 林知夏 · 个人作品集主页',
+      skills: [
+        { name: 'UI / 交互设计', level: 95 },
+        { name: 'HTML / CSS / JavaScript', level: 92 },
+        { name: '设计系统搭建', level: 90 },
+        { name: '品牌视觉与动效', level: 84 },
+        { name: '产品原型与用户研究', level: 88 }
+      ],
+      projects: [
+        {
+          title: '星云协作看板系统',
+          tag: 'Web 应用 · 设计+前端',
+          year: '2026',
+          desc: '面向中小型创意团队的轻量级项目看板，支持自定义多视图切换与深色模式，上线后团队交付效率提升 35%。',
+          action: '查看案例详情',
+          href: '#contact'
+        },
+        {
+          title: '晨光极简笔记组件库',
+          tag: '设计系统',
+          year: '2025',
+          desc: '包含 60+ 高复用度基础组件与完整色彩排版规范，适配桌面与移动端，助力 4 个内部产品统一视觉语言。',
+          action: '了解设计规范',
+          href: '#contact'
+        },
+        {
+          title: '山海旅拍独立画廊',
+          tag: '摄影视觉站',
+          year: '2025',
+          desc: '为独立摄影师定制的响应式作品展示站，采用瀑布流画廊与极速本地图片预加载策略，呈现沉浸式观感。',
+          action: '预约合作咨询',
+          href: '#contact'
+        }
+      ],
+      experiences: [
+        {
+          period: '2024.03 — 至今',
+          role: '资深产品设计师 & 前端负责人',
+          org: '星辰数字工作室',
+          summary: '主导核心 SaaS 工具的体验改版与前端组件体系落地，推动设计交付周期缩短 40%。'
+        },
+        {
+          period: '2021.07 — 2024.02',
+          role: '高级 UI/UX 设计师',
+          org: '清风互动科技',
+          summary: '负责多端内容创作平台交互设计与视觉升级，沉淀跨平台设计规范文档。'
+        },
+        {
+          period: '2017.09 — 2021.06',
+          role: '数字媒体艺术 · 本科',
+          org: '江南艺术设计学院',
+          summary: '主修交互设计、视觉传达与前端开发基础，多次获校级优秀作品奖。'
+        }
+      ],
+      contacts: [
+        { label: '发送邮件咨询', value: 'mailto:hello@example.com', primary: true },
+        { label: '查看我的作品', value: '#projects', primary: false },
+        { label: '了解工作经历', value: '#experience', primary: false }
+      ]
+    };
+  }
+
+  let data = getDemoData();
+
+  function showToast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    $('toast-box').appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s';
+      setTimeout(() => el.remove(), 260);
+    }, 2600);
+  }
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildStandaloneHtml(d) {
+    const themes = {
+      minimal: `
+        :root {
+          --bg: #ffffff; --bg-soft: #f8fafc; --card: #ffffff; --border: #e2e8f0;
+          --text: #0f172a; --muted: #64748b; --accent: #0f172a; --accent-fg: #ffffff;
+          --hero-bg: #f8fafc; --tag-bg: #f1f5f9; --tag-fg: #334155;
+        }
+      `,
+      geek: `
+        :root {
+          --bg: #0b1120; --bg-soft: #111827; --card: #131c31; --border: #1e293b;
+          --text: #e2e8f0; --muted: #94a3b8; --accent: #10b981; --accent-fg: #022c22;
+          --hero-bg: radial-gradient(circle at top right, #064e3b 0%, #0b1120 65%);
+          --tag-bg: rgba(16,185,129,0.14); --tag-fg: #34d399;
+        }
+        body { font-family: ui-monospace, SFMono-Regular, Menlo, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      `,
+      warm: `
+        :root {
+          --bg: #faf6f0; --bg-soft: #f3ebe0; --card: #fffdf9; --border: #e6dac8;
+          --text: #292524; --muted: #78716c; --accent: #c2410c; --accent-fg: #ffffff;
+          --hero-bg: linear-gradient(135deg, #fff7ed 0%, #f3ebe0 100%);
+          --tag-bg: #ffedd5; --tag-fg: #9a3412;
+        }
+      `,
+      gradient: `
+        :root {
+          --bg: #0f0c29; --bg-soft: #18143a; --card: rgba(255,255,255,0.07); --border: rgba(255,255,255,0.15);
+          --text: #f8fafc; --muted: #cbd5e1; --accent: #ec4899; --accent-fg: #ffffff;
+          --hero-bg: linear-gradient(135deg, #312e81 0%, #6d28d9 52%, #db2777 100%);
+          --tag-bg: rgba(255,255,255,0.14); --tag-fg: #f9a8d4;
+        }
+      `
+    };
+
+    const avatarHtml = d.avatar
+      ? `<img src="${d.avatar}" alt="${esc(d.name)}" class="avatar-img">`
+      : `<div class="avatar-char">${esc((d.name || '我').slice(0, 1))}</div>`;
+
+    const skillsHtml = d.skills.map(s => `
+      <div class="skill-item">
+        <div class="skill-head"><span>${esc(s.name)}</span><span>${Math.max(0, Math.min(100, parseInt(s.level, 10) || 0))}%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:${Math.max(0, Math.min(100, parseInt(s.level, 10) || 0))}%"></div></div>
+      </div>
+    `).join('');
+
+    const projectsHtml = d.projects.map(p => `
+      <article class="proj-card">
+        <div class="proj-top">
+          <span class="tag">${esc(p.tag)}</span>
+          <span class="year">${esc(p.year)}</span>
+        </div>
+        <h3>${esc(p.title)}</h3>
+        <p>${esc(p.desc)}</p>
+        ${p.action ? `<a class="proj-link" href="${esc(p.href || '#')}">${esc(p.action)} →</a>` : ''}
+      </article>
+    `).join('');
+
+    const expHtml = d.experiences.map(e => `
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-period">${esc(e.period)}</div>
+        <div class="tl-role">${esc(e.role)} <span class="tl-org">· ${esc(e.org)}</span></div>
+        <p class="tl-desc">${esc(e.summary)}</p>
+      </div>
+    `).join('');
+
+    const contactsHtml = d.contacts.map(c => `
+      <a class="cta-btn ${c.primary ? 'primary' : ''}" href="${esc(c.value || '#')}">${esc(c.label)}</a>
+    `).join('');
+
+    return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(d.name)} — 个人主页与作品集</title>
+<style>
+  ${themes[d.theme] || themes.minimal}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.65;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 22px; }
+  nav {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+  .nav-inner {
+    max-width: 960px; margin: 0 auto; padding: 14px 22px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .nav-name { font-weight: 800; font-size: 16px; }
+  .nav-links { display: flex; gap: 18px; font-size: 13.5px; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-weight: 600; }
+  .nav-links a:hover { color: var(--text); }
+
+  .hero {
+    background: var(--hero-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 58px 0 50px;
+  }
+  .hero-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
+  .avatar-img, .avatar-char {
+    width: 104px; height: 104px; border-radius: 50%; flex-shrink: 0;
+    border: 3px solid var(--border);
+  }
+  .avatar-img { object-fit: cover; }
+  .avatar-char {
+    background: var(--accent); color: var(--accent-fg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px; font-weight: 800;
+  }
+  .hero-info { flex: 1; min-width: 240px; }
+  .hero-loc { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .hero h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; }
+  .hero-role { font-size: 16px; font-weight: 600; color: var(--accent); margin: 8px 0 12px; }
+  .hero-bio { font-size: 14.5px; color: var(--muted); max-width: 640px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .cta-btn {
+    display: inline-block; padding: 10px 18px; border-radius: 9px;
+    text-decoration: none; font-size: 13.5px; font-weight: 600;
+    border: 1px solid var(--border); color: var(--text); background: var(--card);
+    transition: transform 0.16s, opacity 0.16s;
+  }
+  .cta-btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+  .cta-btn:hover { transform: translateY(-1px); opacity: 0.92; }
+
+  section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+  .sec-title { font-size: 22px; font-weight: 800; margin-bottom: 22px; }
+
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .skill-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .skill-head { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; margin-bottom: 8px; }
+  .skill-bar { height: 7px; border-radius: 99px; background: var(--bg-soft); overflow: hidden; }
+  .skill-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+
+  .proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .proj-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .proj-top { display: flex; justify-content: space-between; align-items: center; }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--tag-bg); color: var(--tag-fg); }
+  .year { font-size: 12px; color: var(--muted); }
+  .proj-card h3 { font-size: 17px; font-weight: 700; }
+  .proj-card p { font-size: 13.5px; color: var(--muted); flex: 1; }
+  .proj-link { font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; margin-top: 4px; }
+
+  .timeline { border-left: 2px solid var(--border); padding-left: 22px; margin-left: 8px; display: flex; flex-direction: column; gap: 24px; }
+  .tl-item { position: relative; }
+  .tl-dot {
+    position: absolute; left: -29px; top: 5px;
+    width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+    border: 2px solid var(--bg);
+  }
+  .tl-period { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .tl-role { font-size: 16px; font-weight: 700; margin: 3px 0 4px; }
+  .tl-org { font-weight: 500; color: var(--muted); font-size: 14px; }
+  .tl-desc { font-size: 13.5px; color: var(--muted); }
+
+  footer { text-align: center; padding: 32px 20px; font-size: 12.5px; color: var(--muted); }
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 26px; }
+    .nav-links { gap: 12px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-name">${esc(d.name)}</div>
+      <div class="nav-links">
+        <a href="#skills">技能</a>
+        <a href="#projects">作品</a>
+        <a href="#experience">经历</a>
+        <a href="#contact">联系</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        ${avatarHtml}
+        <div class="hero-info">
+          <div class="hero-loc">${esc(d.location)}</div>
+          <h1>${esc(d.name)}</h1>
+          <div class="hero-role">${esc(d.role)}</div>
+          <p class="hero-bio">${esc(d.bio)}</p>
+          <div class="cta-row" id="contact">${contactsHtml}</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="skills">
+      <h2 class="sec-title">核心技能</h2>
+      <div class="skills-grid">${skillsHtml}</div>
+    </section>
+
+    <section id="projects">
+      <h2 class="sec-title">精选作品集</h2>
+      <div class="proj-grid">${projectsHtml}</div>
+    </section>
+
+    <section id="experience">
+      <h2 class="sec-title">经历时间轴</h2>
+      <div class="timeline">${expHtml}</div>
+    </section>
+  </main>
+
+  <footer>${esc(d.footer)}</footer>
+</body>
+</html>`;
+  }
+
+  function renderPreview() {
+    $('previewIframe').srcdoc = buildStandaloneHtml(data);
+  }
+
+  function renderAvatarThumb() {
+    const thumb = $('avatarThumb');
+    if (data.avatar) {
+      thumb.innerHTML = `<img src="${data.avatar}" alt="avatar">`;
+    } else {
+      thumb.textContent = (data.name || '我').slice(0, 1);
+    }
+  }
+
+  function syncEditorFromData() {
+    document.querySelectorAll('.theme-card').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.theme === data.theme);
+    });
+    $('inName').value = data.name;
+    $('inLocation').value = data.location;
+    $('inRole').value = data.role;
+    $('inBio').value = data.bio;
+    $('inFooter').value = data.footer;
+    renderAvatarThumb();
+    renderSkillsEditor();
+    renderProjectsEditor();
+    renderExpEditor();
+    renderContactsEditor();
+    renderPreview();
+  }
+
+  function renderSkillsEditor() {
+    const box = $('skillsList');
+    box.innerHTML = data.skills.map((s, idx) => `
+      <div class="item-card">
+        <div class="item-card-head">
+          <span>技能 #${idx + 1}</span>
+          <button class="btn btn-danger btn-sm del-skill" data-idx="${idx}">删除</button>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>技能名称</label><input type="text" class="sk-name" data-idx="${idx}" value="${esc(s.name)}"></div>
+          <div class="field"><label>熟练度 (0-100)</label><input type="number" min="0" max="100" class="sk-lvl" data-idx="${idx}" value="${s.level}"></div>
+        </div>
+      </div>
+    `).join('');
+
+    box.querySelectorAll('.sk-name').forEach(el => el.addEventListener('input', () => {
+      data.skills[+el.dataset.idx].name = el.value; renderPreview();
+    }));
+    box.querySelectorAll('.sk-lvl').forEach(el => el.addEventListener('input', () => {
+      data.skills[+el.dataset.idx].level = parseInt(el.value, 10) || 0; renderPreview();
+    }));
+    box.querySelectorAll('.del-skill').forEach(el => el.addEventListener('click', () => {
+      data.skills.splice(+el.dataset.idx, 1); renderSkillsEditor(); renderPreview();
+    }));
+  }
+
+  function renderProjectsEditor() {
+    const box = $('projectsList');
+    box.innerHTML = data.projects.map((p, idx) => `
+      <div class="item-card">
+        <div class="item-card-head">
+          <span>作品 #${idx + 1}</span>
+          <button class="btn btn-danger btn-sm del-proj" data-idx="${idx}">删除</button>
+        </div>
+        <div class="field"><label>作品标题</label><input type="text" class="pr-title" data-idx="${idx}" value="${esc(p.title)}"></div>
+        <div class="row-2">
+          <div class="field"><label>分类标签</label><input type="text" class="pr-tag" data-idx="${idx}" value="${esc(p.tag)}"></div>
+          <div class="field"><label>年份</label><input type="text" class="pr-year" data-idx="${idx}" value="${esc(p.year)}"></div>
+        </div>
+        <div class="field"><label>项目简介</label><textarea class="pr-desc" data-idx="${idx}">${esc(p.desc)}</textarea></div>
+        <div class="row-2">
+          <div class="field"><label>按钮文案</label><input type="text" class="pr-act" data-idx="${idx}" value="${esc(p.action)}"></div>
+          <div class="field"><label>跳转目标 (如 #contact)</label><input type="text" class="pr-href" data-idx="${idx}" value="${esc(p.href)}"></div>
+        </div>
+      </div>
+    `).join('');
+
+    const bind = (cls, key) => box.querySelectorAll('.' + cls).forEach(el => el.addEventListener('input', () => {
+      data.projects[+el.dataset.idx][key] = el.value; renderPreview();
+    }));
+    bind('pr-title', 'title'); bind('pr-tag', 'tag'); bind('pr-year', 'year');
+    bind('pr-desc', 'desc'); bind('pr-act', 'action'); bind('pr-href', 'href');
+    box.querySelectorAll('.del-proj').forEach(el => el.addEventListener('click', () => {
+      data.projects.splice(+el.dataset.idx, 1); renderProjectsEditor(); renderPreview();
+    }));
+  }
+
+  function renderExpEditor() {
+    const box = $('expList');
+    box.innerHTML = data.experiences.map((e, idx) => `
+      <div class="item-card">
+        <div class="item-card-head">
+          <span>经历 #${idx + 1}</span>
+          <button class="btn btn-danger btn-sm del-exp" data-idx="${idx}">删除</button>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>时间段</label><input type="text" class="ex-per" data-idx="${idx}" value="${esc(e.period)}"></div>
+          <div class="field"><label>公司 / 学校</label><input type="text" class="ex-org" data-idx="${idx}" value="${esc(e.org)}"></div>
+        </div>
+        <div class="field"><label>职位 / 专业</label><input type="text" class="ex-role" data-idx="${idx}" value="${esc(e.role)}"></div>
+        <div class="field"><label>核心成果概述</label><textarea class="ex-sum" data-idx="${idx}">${esc(e.summary)}</textarea></div>
+      </div>
+    `).join('');
+
+    const bind = (cls, key) => box.querySelectorAll('.' + cls).forEach(el => el.addEventListener('input', () => {
+      data.experiences[+el.dataset.idx][key] = el.value; renderPreview();
+    }));
+    bind('ex-per', 'period'); bind('ex-org', 'org'); bind('ex-role', 'role'); bind('ex-sum', 'summary');
+    box.querySelectorAll('.del-exp').forEach(el => el.addEventListener('click', () => {
+      data.experiences.splice(+el.dataset.idx, 1); renderExpEditor(); renderPreview();
+    }));
+  }
+
+  function renderContactsEditor() {
+    const box = $('contactList');
+    box.innerHTML = data.contacts.map((c, idx) => `
+      <div class="item-card">
+        <div class="item-card-head">
+          <span>按钮 #${idx + 1}</span>
+          <button class="btn btn-danger btn-sm del-ct" data-idx="${idx}">删除</button>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>按钮文字</label><input type="text" class="ct-lbl" data-idx="${idx}" value="${esc(c.label)}"></div>
+          <div class="field"><label>目标地址 (如 mailto:...)</label><input type="text" class="ct-val" data-idx="${idx}" value="${esc(c.value)}"></div>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+          <input type="checkbox" class="ct-pri" data-idx="${idx}" ${c.primary ? 'checked' : ''} style="width:auto;">
+          设为主强调按钮样式
+        </label>
+      </div>
+    `).join('');
+
+    box.querySelectorAll('.ct-lbl').forEach(el => el.addEventListener('input', () => {
+      data.contacts[+el.dataset.idx].label = el.value; renderPreview();
+    }));
+    box.querySelectorAll('.ct-val').forEach(el => el.addEventListener('input', () => {
+      data.contacts[+el.dataset.idx].value = el.value; renderPreview();
+    }));
+    box.querySelectorAll('.ct-pri').forEach(el => el.addEventListener('change', () => {
+      data.contacts[+el.dataset.idx].primary = el.checked; renderPreview();
+    }));
+    box.querySelectorAll('.del-ct').forEach(el => el.addEventListener('click', () => {
+      data.contacts.splice(+el.dataset.idx, 1); renderContactsEditor(); renderPreview();
+    }));
+  }
+
+  function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('已导出：' + filename, 'success');
+  }
+
+  // Tabs
+  document.querySelectorAll('.etab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.etab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.esection').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      $('sec-' + btn.dataset.sec).classList.add('active');
+    });
+  });
+
+  // Theme cards
+  document.querySelectorAll('.theme-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      data.theme = btn.dataset.theme;
+      document.querySelectorAll('.theme-card').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPreview();
+      showToast('已切换主题：' + btn.querySelector('.theme-name').textContent);
+    });
+  });
+
+  // Profile fields
+  [['inName', 'name'], ['inLocation', 'location'], ['inRole', 'role'], ['inBio', 'bio'], ['inFooter', 'footer']].forEach(([id, key]) => {
+    $(id).addEventListener('input', () => {
+      data[key] = $(id).value;
+      if (key === 'name') renderAvatarThumb();
+      renderPreview();
+    });
+  });
+
+  // Avatar upload
+  $('btnUploadAvatar').addEventListener('click', () => $('avatarInput').click());
+  $('avatarInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      data.avatar = String(ev.target.result || '');
+      renderAvatarThumb();
+      renderPreview();
+      showToast('已更新本地头像', 'success');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+  $('btnClearAvatar').addEventListener('click', () => {
+    data.avatar = '';
+    renderAvatarThumb();
+    renderPreview();
+    showToast('已切换为文字首字头像');
+  });
+
+  // Add buttons
+  $('btnAddSkill').addEventListener('click', () => {
+    data.skills.push({ name: '新技能项', level: 80 });
+    renderSkillsEditor(); renderPreview();
+  });
+  $('btnAddProject').addEventListener('click', () => {
+    data.projects.push({ title: '新作品项目', tag: '个人项目', year: '2026', desc: '在这里补充项目亮点、使用技术与最终成果。', action: '查看详情', href: '#contact' });
+    renderProjectsEditor(); renderPreview();
+  });
+  $('btnAddExp').addEventListener('click', () => {
+    data.experiences.push({ period: '2025.01 — 2026.01', role: '新角色头衔', org: '所在机构', summary: '概述主要职责与代表性成果。' });
+    renderExpEditor(); renderPreview();
+  });
+  $('btnAddContact').addEventListener('click', () => {
+    data.contacts.push({ label: '联系按钮', value: 'mailto:name@example.com', primary: false });
+    renderContactsEditor(); renderPreview();
+  });
+
+  // Device preview toggle
+  $('btnDevDesktop').addEventListener('click', () => {
+    $('btnDevDesktop').classList.add('active');
+    $('btnDevMobile').classList.remove('active');
+    $('frameWrap').classList.remove('mobile');
+  });
+  $('btnDevMobile').addEventListener('click', () => {
+    $('btnDevMobile').classList.add('active');
+    $('btnDevDesktop').classList.remove('active');
+    $('frameWrap').classList.add('mobile');
+  });
+
+  // Header actions
+  $('btnResetDemo').addEventListener('click', () => {
+    data = getDemoData();
+    syncEditorFromData();
+    showToast('已恢复内置示例数据', 'success');
+  });
+
+  $('btnExportHtml').addEventListener('click', () => {
+    downloadFile(buildStandaloneHtml(data), 'index.html', 'text/html;charset=utf-8');
+  });
+
+  $('btnExportJson').addEventListener('click', () => {
+    downloadFile(JSON.stringify(data, null, 2), 'portfolio-project.json', 'application/json;charset=utf-8');
+  });
+
+  $('btnImportJson').addEventListener('click', () => $('jsonFileInput').click());
+  $('jsonFileInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(String(ev.target.result || ''));
+        if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+        data = Object.assign(getDemoData(), parsed);
+        syncEditorFromData();
+        showToast('已成功载入 JSON 项目配置', 'success');
+      } catch {
+        showToast('JSON 文件格式有误，请确认文件完整', 'warning');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  });
+
+  syncEditorFromData();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

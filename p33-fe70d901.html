@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>古诗词默写纸 A4 生成器</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --panel: #ffffff;
+    --ink: #1f2421;
+    --muted: #646b66;
+    --border: #e5e0d5;
+    --primary: #8c2f27;
+    --primary-hover: #72231c;
+    --primary-soft: #fdf2f0;
+    --jade: #1f6f5b;
+    --shadow: 0 4px 20px rgba(31, 36, 33, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Songti SC", serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .app-header {
+    background: #1c2321;
+    color: #f8f5ef;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  }
+  .app-title { display: flex; align-items: center; gap: 12px; }
+  .seal-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: var(--primary);
+    border: 1.5px solid #e09f97;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "KaiTi", "STKaiti", "Songti SC", serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: #fff;
+  }
+  .app-title h1 { font-size: 17px; font-weight: 700; font-family: -apple-system, "PingFang SC", sans-serif; }
+  .app-title span { font-size: 12px; color: #a7b3ae; display: block; font-family: -apple-system, "PingFang SC", sans-serif; }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-jade { background: var(--jade); color: #fff; }
+  .btn-jade:hover { background: #185747; }
+  .btn-outline { border-color: var(--border); background: #fff; color: var(--ink); }
+  .btn-outline:hover { background: #faf8f4; border-color: #cfc7b8; }
+  .btn-dark-outline { border-color: #394642; background: #26302d; color: #e5ebe8; }
+  .btn-dark-outline:hover { background: #33403c; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 20px;
+    align-items: start;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .sidebar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 76px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+  }
+  .section-block {
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #f0ece3;
+  }
+  .section-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .section-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .form-row { margin-bottom: 10px; }
+  .form-row label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  .form-control {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ink);
+    background: #fff;
+    font-family: inherit;
+  }
+  .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(140,47,39,0.1); }
+  textarea.form-control { min-height: 92px; resize: vertical; line-height: 1.5; font-size: 12.5px; }
+
+  .chip-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .chip-group-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .chip {
+    padding: 7px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    color: #3a403d;
+    transition: all 0.15s;
+  }
+  .chip:hover { background: #faf8f4; }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .poem-list-box {
+    max-height: 195px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    background: #fcfbf8;
+    margin-top: 8px;
+  }
+  .poem-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .poem-opt:hover { background: #f3efe6; }
+  .poem-opt input { accent-color: var(--primary); cursor: pointer; }
+  .poem-opt .meta-sm { color: var(--muted); font-size: 11px; margin-left: auto; }
+
+  .toggle-list { display: flex; flex-direction: column; gap: 8px; }
+  .toggle-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #3a403d;
+    cursor: pointer;
+  }
+  .toggle-item input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+  .preview-pane { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .preview-toolbar {
+    width: 210mm;
+    max-width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .preview-stats { font-size: 13px; color: var(--muted); }
+  .preview-stats strong { color: var(--ink); }
+  .view-tabs { display: flex; gap: 6px; }
+
+  /* A4 Sheet */
+  .sheet-container { display: flex; flex-direction: column; gap: 24px; align-items: center; width: 100%; }
+  .a4-page {
+    width: 210mm;
+    min-height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgba(31, 36, 33, 0.12);
+    padding: 14mm 15mm 16mm 15mm;
+    color: #1a1a1a;
+    position: relative;
+    border-radius: 4px;
+    font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", "SimSun", serif;
+  }
+  .sheet-header {
+    border-bottom: 2px solid #8c2f27;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .sheet-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .sheet-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #1f2421;
+  }
+  .sheet-tag {
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border: 1.5px solid #8c2f27;
+    border-radius: 4px;
+    color: #8c2f27;
+  }
+  .sheet-tag.answer-tag { background: #8c2f27; color: #fff; }
+  .sheet-meta {
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 12.5px;
+    color: #444;
+  }
+  .meta-line { display: inline-block; width: 70px; border-bottom: 1px solid #555; height: 14px; }
+  .meta-line.short { width: 46px; }
+
+  .poem-card {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #e2dcd0;
+    break-inside: avoid;
+  }
+  .poem-card:last-child { border-bottom: none; }
+  .poem-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .poem-num {
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #8c2f27;
+    background: #fdf2f0;
+    border: 1px solid #f0cfc9;
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .poem-name { font-size: 16px; font-weight: 700; color: #111; }
+  .poem-author { font-size: 13px; color: #666; }
+
+  /* Tian-zi-ge layout */
+  .tzg-lines { display: flex; flex-direction: column; gap: 7px; }
+  .tzg-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .tzg-cell {
+    width: 28px;
+    height: 28px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    color: #111;
+    border: 1px solid #c9645b;
+    background: #fff;
+  }
+  .tzg-cell::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    border-top: 1px dashed #e9b4ae;
+    pointer-events: none;
+  }
+  .tzg-cell::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 50%;
+    border-left: 1px dashed #e9b4ae;
+    pointer-events: none;
+  }
+  .tzg-char { position: relative; z-index: 2; }
+  .tzg-char.ans { color: #8c2f27; font-weight: 700; }
+  .tzg-punct {
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 14px;
+    height: 28px;
+    font-size: 16px;
+    color: #333;
+    padding-bottom: 2px;
+  }
+
+  /* Line layout */
+  .line-rows { display: flex; flex-direction: column; gap: 10px; }
+  .line-row {
+    font-size: 16.5px;
+    line-height: 2.1;
+    color: #111;
+    letter-spacing: 1px;
+  }
+  .blank-underline {
+    display: inline-block;
+    border-bottom: 1.5px solid #333;
+    min-width: 145px;
+    text-align: center;
+    padding: 0 8px;
+    margin: 0 2px;
+    color: #8c2f27;
+    font-weight: 700;
+  }
+
+  .sheet-footer {
+    position: absolute;
+    bottom: 9mm;
+    left: 15mm;
+    right: 15mm;
+    display: flex;
+    justify-content: space-between;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    font-size: 10.5px;
+    color: #777;
+    border-top: 1px solid #e5e0d5;
+    padding-top: 5px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #1c2321;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.25s ease;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1180px) {
+    .workspace { grid-template-columns: 1fr; }
+    .sidebar { position: static; max-height: none; }
+    .a4-page { width: 100%; min-height: auto; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    body { background: #fff; }
+    .app-header, .sidebar, .preview-toolbar, .toast { display: none !important; }
+    .workspace { display: block; padding: 0; margin: 0; max-width: none; }
+    .preview-pane { display: block; }
+    .sheet-container { display: block; gap: 0; }
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      margin: 0;
+      box-shadow: none;
+      border-radius: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-page:last-child { page-break-after: auto; break-after: auto; }
+    .a4-page.hidden-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-title">
+    <div class="seal-logo">诗</div>
+    <div>
+      <h1>古诗词默写纸 A4 生成器</h1>
+      <span>内置 54 首中小学必背名篇 · 田字格与横线双版式 · 上下句/随机挖空 · 独立答案页</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-dark-outline" onclick="randomPickPoems()">随机抽题</button>
+    <button class="btn btn-jade" onclick="printMode('both')">打印默写+答案</button>
+    <button class="btn btn-primary" onclick="printMode('quiz')">仅打印默写纸</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="sidebar">
+    <div class="section-block">
+      <div class="section-label">
+        <span>1. 内置 54 首经典诗词库</span>
+        <span class="badge" id="selectedBadge">已选 0 首</span>
+      </div>
+      <div class="chip-group-3" id="stageGroup">
+        <button class="chip active" data-stage="all" onclick="setStage('all')">全部(54)</button>
+        <button class="chip" data-stage="primary" onclick="setStage('primary')">小学必背(30)</button>
+        <button class="chip" data-stage="middle" onclick="setStage('middle')">初中必背(24)</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <input class="form-control" id="searchPoem" placeholder="搜索篇名、作者或诗句..." oninput="renderPoemChecklist()">
+        <button class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="randomPickPoems()">随机6首</button>
+      </div>
+      <div class="poem-list-box" id="poemChecklist"></div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn btn-outline btn-sm" style="flex:1;justify-content:center;" onclick="selectAllVisible(true)">全选当前</button>
+        <button class="btn btn-outline btn-sm" style="flex:1;justify-content:center;" onclick="selectAllVisible(false)">清空选择</button>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-label">
+        <span>2. 自定义添加诗词</span>
+        <button class="btn btn-outline btn-sm" onclick="addCustomPoem()">加入默写单</button>
+      </div>
+      <div class="form-row">
+        <input class="form-control" id="customTitle" placeholder="篇名与作者，如：静夜思 · [唐] 李白">
+      </div>
+      <div class="form-row" style="margin-bottom:0;">
+        <textarea class="form-control" id="customBody" placeholder="每行一句（两小句用逗号/句号隔开），例如：&#10;床前明月光，疑是地上霜。&#10;举头望明月，低头思故乡。"></textarea>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-label"><span>3. 挖空默写模式</span></div>
+      <div class="chip-group" id="modeGroup">
+        <button class="chip active" data-mode="next" onclick="setMode('next')">给出上句填下句</button>
+        <button class="chip" data-mode="prev" onclick="setMode('prev')">给出下句填上句</button>
+        <button class="chip" data-mode="random" onclick="setMode('random')">随机上下句挖空</button>
+        <button class="chip" data-mode="full" onclick="setMode('full')">整首全篇默写</button>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-label"><span>4. 版式与打印设置</span></div>
+      <div class="chip-group" style="margin-bottom:10px;" id="layoutGroup">
+        <button class="chip active" data-layout="tzg" onclick="setLayout('tzg')">标准田字格</button>
+        <button class="chip" data-layout="line" onclick="setLayout('line')">经典横线填空</button>
+      </div>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <span>显示朝代与作者</span>
+          <input type="checkbox" id="optAuthor" checked onchange="renderSheets()">
+        </label>
+        <label class="toggle-item">
+          <span>显示班级/姓名/日期/得分栏</span>
+          <input type="checkbox" id="optMeta" checked onchange="renderSheets()">
+        </label>
+        <label class="toggle-item">
+          <span>自动附带独立 A4 答案页</span>
+          <input type="checkbox" id="optAnswer" checked onchange="renderSheets()">
+        </label>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-label"><span>5. 试卷标题</span></div>
+      <input class="form-control" id="sheetTitle" value="古诗词名篇默写过关卷" oninput="renderSheets()">
+    </div>
+  </aside>
+
+  <section class="preview-pane">
+    <div class="preview-toolbar">
+      <div class="preview-stats" id="previewStats">正在生成 A4 预览...</div>
+      <div class="view-tabs">
+        <button class="btn btn-outline btn-sm" id="tabAll" onclick="setViewFilter('all')">全部页面</button>
+        <button class="btn btn-outline btn-sm" id="tabQuiz" onclick="setViewFilter('quiz')">仅看默写纸</button>
+        <button class="btn btn-outline btn-sm" id="tabAns" onclick="setViewFilter('answer')">仅看答案页</button>
+      </div>
+    </div>
+    <div class="sheet-container" id="sheetContainer"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BUILTIN_POEMS = [
+  // 小学必背 30 首
+  { id: "p01", stage: "primary", title: "静夜思", author: "[唐] 李白", lines: ["床前明月光，疑是地上霜。", "举头望明月，低头思故乡。"] },
+  { id: "p02", stage: "primary", title: "春晓", author: "[唐] 孟浩然", lines: ["春眠不觉晓，处处闻啼鸟。", "夜来风雨声，花落知多少。"] },
+  { id: "p03", stage: "primary", title: "登鹳雀楼", author: "[唐] 王之涣", lines: ["白日依山尽，黄河入海流。", "欲穷千里目，更上一层楼。"] },
+  { id: "p04", stage: "primary", title: "咏鹅", author: "[唐] 骆宾王", lines: ["鹅，鹅，鹅，曲项向天歌。", "白毛浮绿水，红掌拨清波。"] },
+  { id: "p05", stage: "primary", title: "悯农（其二）", author: "[唐] 李绅", lines: ["锄禾日当午，汗滴禾下土。", "谁知盘中餐，粒粒皆辛苦。"] },
+  { id: "p06", stage: "primary", title: "望庐山瀑布", author: "[唐] 李白", lines: ["日照香炉生紫烟，遥看瀑布挂前川。", "飞流直下三千尺，疑是银河落九天。"] },
+  { id: "p07", stage: "primary", title: "早发白帝城", author: "[唐] 李白", lines: ["朝辞白帝彩云间，千里江陵一日还。", "两岸猿声啼不住，轻舟已过万重山。"] },
+  { id: "p08", stage: "primary", title: "绝句", author: "[唐] 杜甫", lines: ["两个黄鹂鸣翠柳，一行白鹭上青天。", "窗含西岭千秋雪，门泊东吴万里船。"] },
+  { id: "p09", stage: "primary", title: "春夜喜雨（节选）", author: "[唐] 杜甫", lines: ["好雨知时节，当春乃发生。", "随风潜入夜，润物细无声。"] },
+  { id: "p10", stage: "primary", title: "江雪", author: "[唐] 柳宗元", lines: ["千山鸟飞绝，万径人踪灭。", "孤舟蓑笠翁，独钓寒江雪。"] },
+  { id: "p11", stage: "primary", title: "咏柳", author: "[唐] 贺知章", lines: ["碧玉妆成一树高，万条垂下绿丝绦。", "不知细叶谁裁出，二月春风似剪刀。"] },
+  { id: "p12", stage: "primary", title: "回乡偶书", author: "[唐] 贺知章", lines: ["少小离家老大回，乡音无改鬓毛衰。", "儿童相见不相识，笑问客从何处来。"] },
+  { id: "p13", stage: "primary", title: "凉州词", author: "[唐] 王之涣", lines: ["黄河远上白云间，一片孤城万仞山。", "羌笛何须怨杨柳，春风不度玉门关。"] },
+  { id: "p14", stage: "primary", title: "出塞", author: "[唐] 王昌龄", lines: ["秦时明月汉时关，万里长征人未还。", "但使龙城飞将在，不教胡马度阴山。"] },
+  { id: "p15", stage: "primary", title: "芙蓉楼送辛渐", author: "[唐] 王昌龄", lines: ["寒雨连江夜入吴，平明送客楚山孤。", "洛阳亲友如相问，一片冰心在玉壶。"] },
+  { id: "p16", stage: "primary", title: "鹿柴", author: "[唐] 王维", lines: ["空山不见人，但闻人语响。", "返景入深林，复照青苔上。"] },
+  { id: "p17", stage: "primary", title: "九月九日忆山东兄弟", author: "[唐] 王维", lines: ["独在异乡为异客，每逢佳节倍思亲。", "遥知兄弟登高处，遍插茱萸少一人。"] },
+  { id: "p18", stage: "primary", title: "送元二使安西", author: "[唐] 王维", lines: ["渭城朝雨浥轻尘，客舍青青柳色新。", "劝君更尽一杯酒，西出阳关无故人。"] },
+  { id: "p19", stage: "primary", title: "山行", author: "[唐] 杜牧", lines: ["远上寒山石径斜，白云生处有人家。", "停车坐爱枫林晚，霜叶红于二月花。"] },
+  { id: "p20", stage: "primary", title: "清明", author: "[唐] 杜牧", lines: ["清明时节雨纷纷，路上行人欲断魂。", "借问酒家何处有，牧童遥指杏花村。"] },
+  { id: "p21", stage: "primary", title: "江南春", author: "[唐] 杜牧", lines: ["千里莺啼绿映红，水村山郭酒旗风。", "南朝四百八十寺，多少楼台烟雨中。"] },
+  { id: "p22", stage: "primary", title: "枫桥夜泊", author: "[唐] 张继", lines: ["月落乌啼霜满天，江枫渔火对愁眠。", "姑苏城外寒山寺，夜半钟声到客船。"] },
+  { id: "p23", stage: "primary", title: "游子吟", author: "[唐] 孟郊", lines: ["慈母手中线，游子身上衣。", "临行密密缝，意恐迟迟归。", "谁言寸草心，报得三春晖。"] },
+  { id: "p24", stage: "primary", title: "元日", author: "[宋] 王安石", lines: ["爆竹声中一岁除，春风送暖入屠苏。", "千门万户曈曈日，总把新桃换旧符。"] },
+  { id: "p25", stage: "primary", title: "泊船瓜洲", author: "[宋] 王安石", lines: ["京口瓜洲一水间，钟山只隔数重山。", "春风又绿江南岸，明月何时照我还。"] },
+  { id: "p26", stage: "primary", title: "题西林壁", author: "[宋] 苏轼", lines: ["横看成岭侧成峰，远近高低各不同。", "不识庐山真面目，只缘身在此山中。"] },
+  { id: "p27", stage: "primary", title: "饮湖上初晴后雨", author: "[宋] 苏轼", lines: ["水光潋滟晴方好，山色空蒙雨亦奇。", "欲把西湖比西子，淡妆浓抹总相宜。"] },
+  { id: "p28", stage: "primary", title: "小池", author: "[宋] 杨万里", lines: ["泉眼无声惜细流，树阴照水爱晴柔。", "小荷才露尖尖角，早有蜻蜓立上头。"] },
+  { id: "p29", stage: "primary", title: "示儿", author: "[宋] 陆游", lines: ["死去元知万事空，但悲不见九州同。", "王师北定中原日，家祭无忘告乃翁。"] },
+  { id: "p30", stage: "primary", title: "石灰吟", author: "[明] 于谦", lines: ["千锤万凿出深山，烈火焚烧若等闲。", "粉骨碎身浑不怕，要留清白在人间。"] },
+
+  // 初中必背 24 首
+  { id: "m01", stage: "middle", title: "观沧海（节选）", author: "[汉] 曹操", lines: ["东临碣石，以观沧海。", "水何澹澹，山岛竦峙。", "日月之行，若出其中。", "星汉灿烂，若出其里。"] },
+  { id: "m02", stage: "middle", title: "次北固山下", author: "[唐] 王湾", lines: ["客路青山外，行舟绿水前。", "潮平两岸阔，风正一帆悬。", "海日生残夜，江春入旧年。", "乡书何处达，归雁洛阳边。"] },
+  { id: "m03", stage: "middle", title: "闻王昌龄左迁龙标遥有此寄", author: "[唐] 李白", lines: ["杨花落尽子规啼，闻道龙标过五溪。", "我寄愁心与明月，随君直到夜郎西。"] },
+  { id: "m04", stage: "middle", title: "天净沙·秋思", author: "[元] 马致远", lines: ["枯藤老树昏鸦，小桥流水人家。", "古道西风瘦马，夕阳西下，断肠人在天涯。"] },
+  { id: "m05", stage: "middle", title: "望岳", author: "[唐] 杜甫", lines: ["岱宗夫如何，齐鲁青未了。", "造化钟神秀，阴阳割昏晓。", "荡胸生曾云，决眦入归鸟。", "会当凌绝顶，一览众山小。"] },
+  { id: "m06", stage: "middle", title: "登飞来峰", author: "[宋] 王安石", lines: ["飞来山上千寻塔，闻说鸡鸣见日升。", "不畏浮云遮望眼，自缘身在最高层。"] },
+  { id: "m07", stage: "middle", title: "游山西村", author: "[宋] 陆游", lines: ["莫笑农家腊酒浑，丰年留客足鸡豚。", "山重水复疑无路，柳暗花明又一村。"] },
+  { id: "m08", stage: "middle", title: "己亥杂诗（其五）", author: "[清] 龚自珍", lines: ["浩荡离愁白日斜，吟鞭东指即天涯。", "落红不是无情物，化作春泥更护花。"] },
+  { id: "m09", stage: "middle", title: "黄鹤楼", author: "[唐] 崔颢", lines: ["昔人已乘黄鹤去，此地空余黄鹤楼。", "黄鹤一去不复返，白云千载空悠悠。", "晴川历历汉阳树，芳草萋萋鹦鹉洲。", "日暮乡关何处是，烟波江上使人愁。"] },
+  { id: "m10", stage: "middle", title: "使至塞上", author: "[唐] 王维", lines: ["单车欲问边，属国过居延。", "征蓬出汉塞，归雁入胡天。", "大漠孤烟直，长河落日圆。", "萧关逢候骑，都护在燕然。"] },
+  { id: "m11", stage: "middle", title: "钱塘湖春行", author: "[唐] 白居易", lines: ["孤山寺北贾亭西，水面初平云脚低。", "几处早莺争暖树，谁家新燕啄春泥。", "乱花渐欲迷人眼，浅草才能没马蹄。", "最爱湖东行不足，绿杨阴里白沙堤。"] },
+  { id: "m12", stage: "middle", title: "饮酒（其五）", author: "[晋] 陶渊明", lines: ["结庐在人境，而无车马喧。", "问君何能尔，心远地自偏。", "采菊东篱下，悠然见南山。", "山气日夕佳，飞鸟相与还。"] },
+  { id: "m13", stage: "middle", title: "春望", author: "[唐] 杜甫", lines: ["国破山河在，城春草木深。", "感时花溅泪，恨别鸟惊心。", "烽火连三月，家书抵万金。", "白头搔更短，浑欲不胜簪。"] },
+  { id: "m14", stage: "middle", title: "赤壁", author: "[唐] 杜牧", lines: ["折戟沉沙铁未销，自将磨洗认前朝。", "东风不与周郎便，铜雀春深锁二乔。"] },
+  { id: "m15", stage: "middle", title: "浣溪沙", author: "[宋] 晏殊", lines: ["一曲新词酒一杯，去年天气旧亭台。", "无可奈何花落去，似曾相识燕归来。"] },
+  { id: "m16", stage: "middle", title: "送杜少府之任蜀州", author: "[唐] 王勃", lines: ["城阙辅三秦，风烟望五津。", "与君离别意，同是宦游人。", "海内存知己，天涯若比邻。", "无为在岐路，儿女共沾巾。"] },
+  { id: "m17", stage: "middle", title: "酬乐天扬州初逢席上见赠", author: "[唐] 刘禹锡", lines: ["巴山楚水凄凉地，二十三年弃置身。", "怀旧空吟闻笛赋，到乡翻似烂柯人。", "沉舟侧畔千帆过，病树前头万木春。", "今日听君歌一曲，暂凭杯酒长精神。"] },
+  { id: "m18", stage: "middle", title: "水调歌头（节选）", author: "[宋] 苏轼", lines: ["人有悲欢离合，月有阴晴圆缺。", "但愿人长久，千里共婵娟。"] },
+  { id: "m19", stage: "middle", title: "无题", author: "[唐] 李商隐", lines: ["相见时难别亦难，东风无力百花残。", "春蚕到死丝方尽，蜡炬成灰泪始干。"] },
+  { id: "m20", stage: "middle", title: "过零丁洋", author: "[宋] 文天祥", lines: ["辛苦遭逢起一经，干戈寥落四周星。", "山河破碎风飘絮，身世浮沉雨打萍。", "惶恐滩头说惶恐，零丁洋里叹零丁。", "人生自古谁无死，留取丹心照汗青。"] },
+  { id: "m21", stage: "middle", title: "破阵子·为陈同甫赋壮词以寄之（节选）", author: "[宋] 辛弃疾", lines: ["醉里挑灯看剑，梦回吹角连营。", "了却君王天下事，赢得生前身后名。"] },
+  { id: "m22", stage: "middle", title: "行路难（其一·节选）", author: "[唐] 李白", lines: ["停杯投箸不能食，拔剑四顾心茫然。", "长风破浪会有时，直挂云帆济沧海。"] },
+  { id: "m23", stage: "middle", title: "白雪歌送武判官归京（节选）", author: "[唐] 岑参", lines: ["忽如一夜春风来，千树万树梨花开。", "山回路转不见君，雪上空留马行处。"] },
+  { id: "m24", stage: "middle", title: "泊秦淮", author: "[唐] 杜牧", lines: ["烟笼寒水月笼沙，夜泊秦淮近酒家。", "商女不知亡国恨，隔江犹唱后庭花。"] }
+];
+
+let state = {
+  poems: BUILTIN_POEMS.slice(),
+  selectedIds: new Set(["p01", "p03", "p06", "p19", "p26", "m02"]),
+  stage: "all",
+  mode: "next",
+  layout: "tzg",
+  viewFilter: "all",
+  randomSeed: 1
+};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function getFilteredPoems() {
+  const kw = document.getElementById("searchPoem").value.trim().toLowerCase();
+  return state.poems.filter(p => {
+    if (state.stage !== "all" && p.stage !== state.stage) return false;
+    if (!kw) return true;
+    return p.title.toLowerCase().includes(kw) || p.author.toLowerCase().includes(kw) || p.lines.join("").toLowerCase().includes(kw);
+  });
+}
+
+function renderPoemChecklist() {
+  const box = document.getElementById("poemChecklist");
+  const list = getFilteredPoems();
+  box.innerHTML = list.map(p => `
+    <label class="poem-opt">
+      <input type="checkbox" ${state.selectedIds.has(p.id) ? "checked" : ""} onchange="togglePoem('${p.id}', this.checked)">
+      <span>${escapeHtml(p.title)}</span>
+      <span class="meta-sm">${escapeHtml(p.author)}</span>
+    </label>
+  `).join("") || `<div style="padding:12px;text-align:center;color:#999;font-size:12px;">未找到匹配的诗词</div>`;
+  document.getElementById("selectedBadge").textContent = `已选 ${state.selectedIds.size} 首`;
+}
+
+function togglePoem(id, checked) {
+  if (checked) state.selectedIds.add(id);
+  else state.selectedIds.delete(id);
+  document.getElementById("selectedBadge").textContent = `已选 ${state.selectedIds.size} 首`;
+  renderSheets();
+}
+
+function setStage(stage) {
+  state.stage = stage;
+  document.querySelectorAll("#stageGroup .chip").forEach(c => c.classList.toggle("active", c.dataset.stage === stage));
+  renderPoemChecklist();
+}
+
+function selectAllVisible(flag) {
+  getFilteredPoems().forEach(p => {
+    if (flag) state.selectedIds.add(p.id);
+    else state.selectedIds.delete(p.id);
+  });
+  renderPoemChecklist();
+  renderSheets();
+  showToast(flag ? "已勾选当前列表全部诗词" : "已清空当前列表勾选");
+}
+
+function randomPickPoems() {
+  const pool = getFilteredPoems();
+  if (!pool.length) { showToast("当前列表为空"); return; }
+  const shuffled = pool.slice().sort(() => Math.random() - 0.5);
+  state.selectedIds = new Set(shuffled.slice(0, 6).map(p => p.id));
+  state.randomSeed = Math.floor(Math.random() * 100000);
+  renderPoemChecklist();
+  renderSheets();
+  showToast(`已随机抽取 ${state.selectedIds.size} 首诗词`);
+}
+
+function addCustomPoem() {
+  const rawTitle = document.getElementById("customTitle").value.trim();
+  const rawBody = document.getElementById("customBody").value.trim();
+  if (!rawTitle || !rawBody) {
+    showToast("请先填写篇名与诗词正文");
+    return;
+  }
+  const parts = rawTitle.split(/[·\-]/).map(s => s.trim());
+  const title = parts[0] || rawTitle;
+  const author = parts[1] || "自定义";
+  const lines = rawBody.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const id = "custom_" + Date.now();
+  state.poems.unshift({ id, stage: "custom", title, author, lines });
+  state.selectedIds.add(id);
+  document.getElementById("customTitle").value = "";
+  document.getElementById("customBody").value = "";
+  state.stage = "all";
+  document.querySelectorAll("#stageGroup .chip").forEach(c => c.classList.toggle("active", c.dataset.stage === "all"));
+  renderPoemChecklist();
+  renderSheets();
+  showToast(`已添加自定义诗词《${title}》`);
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  state.randomSeed = Math.floor(Math.random() * 100000);
+  document.querySelectorAll("#modeGroup .chip").forEach(c => c.classList.toggle("active", c.dataset.mode === mode));
+  renderSheets();
+}
+
+function setLayout(layout) {
+  state.layout = layout;
+  document.querySelectorAll("#layoutGroup .chip").forEach(c => c.classList.toggle("active", c.dataset.layout === layout));
+  renderSheets();
+}
+
+function setViewFilter(filter) {
+  state.viewFilter = filter;
+  ["all", "quiz", "answer"].forEach(k => {
+    const el = document.getElementById("tab" + k.charAt(0).toUpperCase() + k.slice(1));
+    if (el) {
+      el.classList.toggle("btn-primary", filter === k);
+      el.classList.toggle("btn-outline", filter !== k);
+    }
+  });
+  document.querySelectorAll(".a4-page").forEach(p => {
+    const isAns = p.dataset.type === "answer";
+    if (filter === "all") p.style.display = "";
+    else if (filter === "quiz") p.style.display = isAns ? "none" : "";
+    else p.style.display = isAns ? "" : "none";
+  });
+}
+
+function splitClause(line) {
+  // Split a couplet line into clauses while keeping punctuation
+  const matches = line.match(/[^，。？！、；：]+[，。？！、；：]?/g);
+  return matches || [line];
+}
+
+function isClauseBlanked(poemIdx, lineIdx, clauseIdx, totalClauses) {
+  if (state.mode === "full") return true;
+  if (state.mode === "next") return clauseIdx % 2 === 1;
+  if (state.mode === "prev") return clauseIdx % 2 === 0;
+  // deterministic pseudo-random per seed so quiz and answer match 100%
+  const hash = (poemIdx * 31 + lineIdx * 17 + clauseIdx * 13 + state.randomSeed) % 2;
+  if (totalClauses === 2) {
+    const pairPick = (poemIdx * 31 + lineIdx * 17 + state.randomSeed) % 2;
+    return clauseIdx === pairPick;
+  }
+  return hash === 0;
+}
+
+function renderPoemContent(poem, poemIdx, isAnswer) {
+  const isTzg = state.layout === "tzg";
+  if (isTzg) {
+    let html = `<div class="tzg-lines">`;
+    poem.lines.forEach((line, lIdx) => {
+      const clauses = splitClause(line);
+      html += `<div class="tzg-row">`;
+      clauses.forEach((cl, cIdx) => {
+        const blank = isClauseBlanked(poemIdx, lIdx, cIdx, clauses.length);
+        for (const ch of cl) {
+          if (/[，。？！、；：]/.test(ch)) {
+            html += `<span class="tzg-punct">${ch}</span>`;
+          } else {
+            if (blank) {
+              html += `<span class="tzg-cell">${isAnswer ? `<span class="tzg-char ans">${escapeHtml(ch)}</span>` : ""}</span>`;
+            } else {
+              html += `<span class="tzg-cell"><span class="tzg-char">${escapeHtml(ch)}</span></span>`;
+            }
+          }
+        }
+      });
+      html += `</div>`;
+    });
+    html += `</div>`;
+    return html;
+  } else {
+    let html = `<div class="line-rows">`;
+    poem.lines.forEach((line, lIdx) => {
+      const clauses = splitClause(line);
+      let rowHtml = "";
+      clauses.forEach((cl, cIdx) => {
+        const blank = isClauseBlanked(poemIdx, lIdx, cIdx, clauses.length);
+        const m = cl.match(/^([^，。？！、；：]+)([，。？！、；：]?)$/);
+        const text = m ? m[1] : cl;
+        const punct = m ? m[2] : "";
+        if (blank) {
+          const widthPx = Math.max(90, text.length * 22);
+          rowHtml += `<span class="blank-underline" style="min-width:${widthPx}px;">${isAnswer ? escapeHtml(text) : "&nbsp;"}</span>${escapeHtml(punct)}`;
+        } else {
+          rowHtml += `${escapeHtml(text)}${escapeHtml(punct)}`;
+        }
+      });
+      html += `<div class="line-row">${rowHtml}</div>`;
+    });
+    html += `</div>`;
+    return html;
+  }
+}
+
+function buildPage(poemsChunk, startIdx, pageNum, totalPages, isAnswer) {
+  const title = escapeHtml(document.getElementById("sheetTitle").value || "古诗词默写纸");
+  const showAuthor = document.getElementById("optAuthor").checked;
+  const showMeta = document.getElementById("optMeta").checked;
+  const modeNames = { next: "填下句", prev: "填上句", random: "随机挖空", full: "整篇默写" };
+
+  let cards = "";
+  poemsChunk.forEach((p, i) => {
+    const globalIdx = startIdx + i;
+    cards += `
+      <div class="poem-card">
+        <div class="poem-head">
+          <span class="poem-num">${globalIdx + 1}</span>
+          <span class="poem-name">《${escapeHtml(p.title)}》</span>
+          ${showAuthor ? `<span class="poem-author">${escapeHtml(p.author)}</span>` : ""}
+        </div>
+        ${renderPoemContent(p, globalIdx, isAnswer)}
+      </div>
+    `;
+  });
+
+  return `
+    <div class="a4-page" data-type="${isAnswer ? "answer" : "quiz"}">
+      <div class="sheet-header">
+        <div class="sheet-title-row">
+          <div class="sheet-title">${title}</div>
+          <div class="sheet-tag ${isAnswer ? "answer-tag" : ""}">${isAnswer ? "参考答案" : modeNames[state.mode]}</div>
+        </div>
+        ${showMeta && !isAnswer ? `
+        <div class="sheet-meta">
+          <span>班级：<span class="meta-line"></span></span>
+          <span>姓名：<span class="meta-line"></span></span>
+          <span>日期：<span class="meta-line"></span></span>
+          <span>得分：<span class="meta-line short"></span></span>
+        </div>` : `<div class="sheet-meta"><span>本页共 ${poemsChunk.length} 首诗词 · 红字部分为对应默写答案</span></div>`}
+      </div>
+      ${cards}
+      <div class="sheet-footer">
+        <span>古诗词默写纸 A4 生成器</span>
+        <span>${isAnswer ? "答案页" : "默写纸"} 第 ${pageNum} / ${totalPages} 页</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderSheets() {
+  const container = document.getElementById("sheetContainer");
+  const chosen = state.poems.filter(p => state.selectedIds.has(p.id));
+  const includeAnswer = document.getElementById("optAnswer").checked;
+
+  if (!chosen.length) {
+    container.innerHTML = `<div class="a4-page" style="display:flex;align-items:center;justify-content:center;color:#777;font-family:-apple-system,sans-serif;">请在左侧勾选要默写的古诗词，或添加自定义诗词</div>`;
+    document.getElementById("previewStats").innerHTML = "尚未选择诗词";
+    return;
+  }
+
+  // Paginate by estimated line budget per A4 page
+  const maxLinesPerPage = state.layout === "tzg" ? 16 : 18;
+  const pages = [];
+  let current = [];
+  let lineCount = 0;
+  chosen.forEach(p => {
+    const cost = p.lines.length + 1.4;
+    if (current.length > 0 && lineCount + cost > maxLinesPerPage) {
+      pages.push(current);
+      current = [p];
+      lineCount = cost;
+    } else {
+      current.push(p);
+      lineCount += cost;
+    }
+  });
+  if (current.length) pages.push(current);
+
+  let html = "";
+  let offset = 0;
+  pages.forEach((chunk, idx) => {
+    html += buildPage(chunk, offset, idx + 1, pages.length, false);
+    offset += chunk.length;
+  });
+  if (includeAnswer) {
+    offset = 0;
+    pages.forEach((chunk, idx) => {
+      html += buildPage(chunk, offset, idx + 1, pages.length, true);
+      offset += chunk.length;
+    });
+  }
+  container.innerHTML = html;
+
+  const totalPages = pages.length * (includeAnswer ? 2 : 1);
+  document.getElementById("previewStats").innerHTML =
+    `已选 <strong>${chosen.length}</strong> 首 · 默写纸 <strong>${pages.length}</strong> 页` +
+    (includeAnswer ? ` + 答案页 <strong>${pages.length}</strong> 页（共 ${totalPages} 页 A4）` : `（共 ${totalPages} 页 A4）`);
+  setViewFilter(state.viewFilter);
+}
+
+function printMode(which) {
+  const pages = document.querySelectorAll(".a4-page");
+  if (!pages.length) { showToast("没有可打印的内容"); return; }
+  pages.forEach(p => {
+    const isAns = p.dataset.type === "answer";
+    if (which === "quiz" && isAns) p.classList.add("hidden-print");
+    else p.classList.remove("hidden-print");
+  });
+  window.print();
+  setTimeout(() => {
+    pages.forEach(p => p.classList.remove("hidden-print"));
+  }, 500);
+}
+
+renderPoemChecklist();
+renderSheets();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

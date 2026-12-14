@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>字幕 SRT / VTT / ASS 批处理工具箱</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --radius: 12px;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4f46e5 100%);
+    color: #fff;
+    padding: 20px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 4px 16px rgba(30, 27, 75, 0.2);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: rgba(255,255,255,0.16);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; letter-spacing: 0.5px;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .brand h1 { font-size: 20px; font-weight: 700; }
+  .brand p { font-size: 12px; opacity: 0.82; margin-top: 2px; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 16px; border-radius: 8px; border: 1px solid transparent;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.18s ease; font-family: inherit;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.25); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.24); }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #059669; }
+  .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+  .btn-danger:hover { background: #fee2e2; }
+  .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+  .container { max-width: 1320px; margin: 0 auto; padding: 20px 24px 40px; }
+
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px; margin-bottom: 18px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); }
+  .stat-value { font-size: 20px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .stat-value.accent { color: var(--primary); }
+
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    background: var(--surface); padding: 8px; border-radius: var(--radius);
+    border: 1px solid var(--border); margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .tab-btn {
+    flex: 1; min-width: 150px; padding: 10px 14px; border: none;
+    background: transparent; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600; color: var(--text-muted);
+    transition: all 0.18s ease; font-family: inherit;
+  }
+  .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+  .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(79,70,229,0.28); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+    box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .card-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 99px;
+    font-size: 11px; font-weight: 600; background: var(--primary-soft); color: var(--primary);
+  }
+
+  .dropzone {
+    border: 2px dashed #cbd5e1; border-radius: 10px; padding: 20px;
+    text-align: center; background: var(--surface-alt); cursor: pointer;
+    transition: all 0.18s ease; margin-bottom: 12px;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--primary); background: var(--primary-soft);
+  }
+  .dropzone p { font-size: 13px; color: var(--text-muted); }
+  .dropzone strong { color: var(--primary); }
+
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 13px; color: var(--text);
+    background: #fff; font-family: inherit; transition: border-color 0.15s;
+  }
+  textarea {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    resize: vertical; min-height: 240px; line-height: 1.55;
+  }
+  textarea:focus, input:focus, select:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+  }
+
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+  .checkbox-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 14px; }
+  .checkbox-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; user-select: none; }
+  .checkbox-item input { width: auto; accent-color: var(--primary); }
+
+  .nudge-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .cue-table-wrap { max-height: 310px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: var(--surface-alt); position: sticky; top: 0; font-weight: 700; color: var(--text-muted); }
+  td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; color: #334155; }
+  tr:hover td { background: #f8fafc; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  #toast-container {
+    position: fixed; right: 20px; bottom: 20px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 500; box-shadow: 0 10px 25px rgba(15,23,42,0.22);
+    border-left: 4px solid var(--primary);
+    animation: slideIn 0.22s ease forwards;
+  }
+  .toast.success { border-left-color: var(--success); }
+  .toast.warning { border-left-color: var(--warning); }
+  .toast.error { border-left-color: var(--danger); }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">SUB</div>
+    <div>
+      <h1>字幕 SRT / VTT / ASS 批处理工具箱</h1>
+      <p>本地离线处理 · 格式互转 · 时间轴平移变速 · 双语合并拆分 · 标签清洗提取文稿</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" id="btnLoadSample">载入内置示例 SRT</button>
+    <button class="btn btn-ghost" id="btnResetOriginal">恢复原始输入</button>
+    <button class="btn btn-ghost" id="btnClearAll">清空工作区</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">识别源格式</div>
+      <div class="stat-value accent" id="statFormat">未载入</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">字幕总条数</div>
+      <div class="stat-value" id="statCount">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">总时间跨度</div>
+      <div class="stat-value" id="statDuration">00:00:00</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">纯文本总字数</div>
+      <div class="stat-value" id="statChars">0</div>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="convert">1. 格式互转 (SRT/VTT/ASS)</button>
+    <button class="tab-btn" data-tab="timing">2. 时间轴平移与变速</button>
+    <button class="tab-btn" data-tab="bilingual">3. 双语字幕合并 / 拆分</button>
+    <button class="tab-btn" data-tab="clean">4. 标签清洗与纯文稿提取</button>
+  </div>
+
+  <!-- PANEL 1: CONVERT -->
+  <section class="panel active" id="panel-convert">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">源字幕输入 <span class="badge" id="srcFileBadge">直接粘贴或拖入文件</span></div>
+          <div class="toolbar">
+            <button class="btn btn-outline btn-sm" id="btnPickMain">选择文件</button>
+            <input type="file" id="fileMain" accept=".srt,.vtt,.ass,.ssa,.txt" hidden>
+          </div>
+        </div>
+        <div class="dropzone" id="dropMain">
+          <p>将 <strong>.srt / .vtt / .ass</strong> 文件拖拽到此处，或点击上方按钮选择</p>
+        </div>
+        <textarea id="inputRaw" placeholder="在此粘贴 SRT / VTT / ASS 字幕内容，或点击右上角“载入内置示例 SRT”立即体验..."></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">目标格式导出</div>
+          <div class="toolbar">
+            <select id="targetFormat" style="width:auto;min-width:130px;">
+              <option value="srt">SRT (.srt)</option>
+              <option value="vtt">WebVTT (.vtt)</option>
+              <option value="ass">ASS (.ass)</option>
+            </select>
+            <button class="btn btn-outline btn-sm" id="btnCopyConvert">复制结果</button>
+            <button class="btn btn-primary btn-sm" id="btnDownloadConvert">一键下载</button>
+          </div>
+        </div>
+
+        <div id="assStyleOptions" style="display:none; margin-bottom:12px; padding:12px; background:var(--surface-alt); border-radius:8px; border:1px solid var(--border);">
+          <div class="form-row">
+            <div class="field">
+              <label>ASS 字体名称</label>
+              <input type="text" id="assFont" value="Microsoft YaHei">
+            </div>
+            <div class="field">
+              <label>字号 (PlayRes 1080p)</label>
+              <input type="number" id="assFontSize" value="54" min="16" max="120">
+            </div>
+            <div class="field">
+              <label>主色 (Hex)</label>
+              <input type="text" id="assColor" value="#FFFFFF">
+            </div>
+            <div class="field">
+              <label>描边色 (Hex)</label>
+              <input type="text" id="assOutline" value="#000000">
+            </div>
+          </div>
+        </div>
+
+        <textarea id="outputConvert" readonly placeholder="转换后的字幕内容将实时显示在这里..."></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">解析时间轴预览（当前工作区字幕）</div>
+        <span class="badge" id="previewCountBadge">共 0 条</span>
+      </div>
+      <div class="cue-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:52px;">#</th>
+              <th style="width:130px;">开始时间</th>
+              <th style="width:130px;">结束时间</th>
+              <th style="width:90px;">时长</th>
+              <th>字幕内容</th>
+            </tr>
+          </thead>
+          <tbody id="cueTableBody">
+            <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">暂无字幕数据，请导入文件或点击“载入内置示例 SRT”</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 2: TIMING -->
+  <section class="panel" id="panel-timing">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">全局时间轴平移与变速缩放</div>
+          <span class="badge">毫秒级精度</span>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>整体平移偏移量 (毫秒 ms，正数延后 / 负数提前)</label>
+            <input type="number" id="shiftMs" value="0" step="100">
+          </div>
+          <div class="field">
+            <label>速度倍率缩放 (如 1.0427 / 0.959 / 1.25)</label>
+            <input type="number" id="speedRatio" value="1.0000" step="0.001" min="0.1" max="10">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>快捷微调平移</label>
+          <div class="nudge-group">
+            <button class="btn btn-outline btn-sm nudge-btn" data-delta="-5000">-5s</button>
+            <button class="btn btn-outline btn-sm nudge-btn" data-delta="-1000">-1s</button>
+            <button class="btn btn-outline btn-sm nudge-btn" data-delta="-500">-500ms</button>
+            <button class="btn btn-outline btn-sm nudge-btn" data-delta="-100">-100ms</button>
+            <button class="btn btn-outline btn-sm nudge-btn" data-delta="100">+100ms</button>
+            <button class="btn btn-outline btn-sm nudge-btn" data-delta="500">+500ms</button>
+            <button class="btn btn-outline btn-sm nudge-btn" data-delta="1000">+1s</button>
+            <button class="btn btn-outline btn-sm nudge-btn" data-delta="5000">+5s</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>常用帧率换算预设</label>
+          <div class="nudge-group">
+            <button class="btn btn-outline btn-sm ratio-btn" data-ratio="1.0000">1.0000 (原速)</button>
+            <button class="btn btn-outline btn-sm ratio-btn" data-ratio="0.95904">25fps → 23.976fps</button>
+            <button class="btn btn-outline btn-sm ratio-btn" data-ratio="1.04271">23.976fps → 25fps</button>
+            <button class="btn btn-outline btn-sm ratio-btn" data-ratio="0.8000">1.25倍速加快 (×0.8)</button>
+            <button class="btn btn-outline btn-sm ratio-btn" data-ratio="1.2500">0.8倍速放慢 (×1.25)</button>
+          </div>
+        </div>
+        <div class="checkbox-row">
+          <label class="checkbox-item">
+            <input type="checkbox" id="clampZero" checked>
+            负时间戳自动归零保护
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="anchorFirst">
+            以第一条字幕开始时间为缩放锚点
+          </label>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-primary" id="btnApplyTiming">应用到当前工作区</button>
+          <button class="btn btn-success" id="btnDownloadTiming">直接下载调整后字幕</button>
+          <button class="btn btn-outline" id="btnResetTiming">重置参数</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">调整前后对比预览（前 15 条）</div>
+          <span class="badge" id="timingSummaryBadge">未修改</span>
+        </div>
+        <div class="cue-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>原时间轴</th>
+                <th>调整后时间轴</th>
+                <th>文本摘要</th>
+              </tr>
+            </thead>
+            <tbody id="timingDiffBody">
+              <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px;">请先载入字幕</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 3: BILINGUAL -->
+  <section class="panel" id="panel-bilingual">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">双语字幕合并（将两份单语字幕合并为双语字幕）</div>
+        <div class="toolbar">
+          <button class="btn btn-outline btn-sm" id="btnLoadBiSample">载入中英双语示例</button>
+          <button class="btn btn-primary btn-sm" id="btnMergeBi">执行合并</button>
+          <button class="btn btn-success btn-sm" id="btnDownloadMerged">下载合并结果</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>匹配方式</label>
+          <select id="mergeMode">
+            <option value="time">按时间轴就近匹配（推荐）</option>
+            <option value="index">按字幕序号逐条一一对应</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>时间匹配容差 (ms)</label>
+          <input type="number" id="mergeTolerance" value="800" min="50" max="5000" step="50">
+        </div>
+        <div class="field">
+          <label>上下行顺序</label>
+          <select id="mergeOrder">
+            <option value="ab">主字幕在上 / 副字幕在下</option>
+            <option value="ba">副字幕在上 / 主字幕在下</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>合并导出格式</label>
+          <select id="mergeOutFormat">
+            <option value="srt">SRT (.srt)</option>
+            <option value="vtt">WebVTT (.vtt)</option>
+            <option value="ass">ASS (.ass)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <div class="toolbar" style="justify-content:space-between;margin-bottom:6px;">
+            <strong style="font-size:13px;">主语言字幕 (轨道 A)</strong>
+            <button class="btn btn-outline btn-sm" id="btnPickTrackA">上传文件 A</button>
+            <input type="file" id="fileTrackA" accept=".srt,.vtt,.ass,.ssa" hidden>
+          </div>
+          <textarea id="trackAInput" style="min-height:170px;" placeholder="粘贴主语言字幕（如中文）..."></textarea>
+        </div>
+        <div>
+          <div class="toolbar" style="justify-content:space-between;margin-bottom:6px;">
+            <strong style="font-size:13px;">副语言字幕 (轨道 B)</strong>
+            <button class="btn btn-outline btn-sm" id="btnPickTrackB">上传文件 B</button>
+            <input type="file" id="fileTrackB" accept=".srt,.vtt,.ass,.ssa" hidden>
+          </div>
+          <textarea id="trackBInput" style="min-height:170px;" placeholder="粘贴副语言字幕（如英文）..."></textarea>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label style="display:block;font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">合并结果预览</label>
+        <textarea id="mergedOutput" readonly style="min-height:160px;" placeholder="点击“执行合并”后在此查看结果..."></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">双语字幕拆分（将当前工作区中的双行双语字幕拆分为两份独立文件）</div>
+        <div class="toolbar">
+          <button class="btn btn-primary btn-sm" id="btnSplitBi">拆分当前工作区字幕</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="toolbar" style="justify-content:space-between;margin-bottom:6px;">
+            <strong style="font-size:13px;">上行轨道（第一行）</strong>
+            <button class="btn btn-outline btn-sm" id="btnDownloadSplitTop">下载上行 SRT</button>
+          </div>
+          <textarea id="splitTopOutput" readonly style="min-height:170px;" placeholder="拆分后的第一行字幕..."></textarea>
+        </div>
+        <div>
+          <div class="toolbar" style="justify-content:space-between;margin-bottom:6px;">
+            <strong style="font-size:13px;">下行轨道（第二行及后续）</strong>
+            <button class="btn btn-outline btn-sm" id="btnDownloadSplitBottom">下载下行 SRT</button>
+          </div>
+          <textarea id="splitBottomOutput" readonly style="min-height:170px;" placeholder="拆分后的第二行字幕..."></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 4: CLEAN & TRANSCRIPT -->
+  <section class="panel" id="panel-clean">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">清洗规则与导出选项</div>
+          <span class="badge">去除 ASS/HTML/VTT 特效标签</span>
+        </div>
+        <div class="checkbox-row" style="flex-direction:column;gap:10px;">
+          <label class="checkbox-item">
+            <input type="checkbox" id="optStripAss" checked>
+            清除 ASS 特效标签（如 {\an8}、{\fs20}、{\c&H...}、\N 转换行）
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="optStripHtml" checked>
+            清除 HTML / WebVTT 标签（如 &lt;b&gt;、&lt;i&gt;、&lt;font&gt;、&lt;c.color&gt;）
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="optStripBrackets">
+            移除音效/旁白括号标注（如 [音乐]、(掌声)、【笑声】）
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="optDedupLines" checked>
+            自动合并连续重复行与多余空行
+          </label>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>纯文稿排版方式</label>
+            <select id="transcriptMode">
+              <option value="lines">每条字幕单独成行</option>
+              <option value="timestamped">带 [MM:SS] 时间戳逐行输出</option>
+              <option value="paragraph">自动合并为连续段落文稿</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>清洗后保留时间轴导出格式</label>
+            <select id="cleanSubFormat">
+              <option value="srt">SRT (.srt)</option>
+              <option value="vtt">WebVTT (.vtt)</option>
+              <option value="ass">ASS (.ass)</option>
+            </select>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-primary" id="btnRunClean">立即清洗并提取文稿</button>
+          <button class="btn btn-outline" id="btnApplyCleanToWorkspace">写回当前工作区</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">清洗后纯文稿输出 (.txt)</div>
+          <div class="toolbar">
+            <button class="btn btn-outline btn-sm" id="btnCopyTranscript">复制纯文稿</button>
+            <button class="btn btn-success btn-sm" id="btnDownloadTranscript">下载 TXT 文稿</button>
+            <button class="btn btn-primary btn-sm" id="btnDownloadCleanSub">下载纯净字幕</button>
+          </div>
+        </div>
+        <textarea id="transcriptOutput" readonly style="min-height:270px;" placeholder="清洗后的纯净文稿将显示在这里..."></textarea>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const SAMPLE_SRT = `1
+00:00:01,200 --> 00:00:04,350
+{\\an8}<b>欢迎使用字幕批处理工具箱！</b>
+Welcome to the Subtitle Batch Toolbox!
+
+2
+00:00:04,800 --> 00:00:08,100
+<font color="#FFD700">支持 SRT、WebVTT 与 ASS 格式一键互转。</font>
+Supports one-click conversion across SRT, WebVTT and ASS.
+
+3
+00:00:08,600 --> 00:00:12,400
+[轻快音乐] 你可以在本地浏览器中直接完成时间轴平移与变速。
+[Upbeat music] Shift timestamps and scale speed right in your browser.
+
+4
+00:00:13,000 --> 00:00:16,800
+<i>还能快速合并或拆分双语字幕，提升剪辑效率。</i>
+Also merge or split bilingual tracks to boost editing speed.
+
+5
+00:00:17,400 --> 00:00:21,200
+{\\fs22}需要整理逐字稿？切换到标签清洗即可提取纯净文本。
+Need a clean transcript? Switch to Clean tab to strip all tags.
+
+6
+00:00:21,800 --> 00:00:25,500
+所有数据均在本地处理，无需上传，安全高效。
+All processing stays local on your device, fast and private.`;
+
+  const SAMPLE_CN = `1
+00:00:01,000 --> 00:00:03,800
+大家好，欢迎来到今天的效率工具分享。
+
+2
+00:00:04,200 --> 00:00:07,600
+处理视频字幕时，经常会遇到格式不兼容的问题。
+
+3
+00:00:08,100 --> 00:00:11,900
+使用这款离线工具箱，三秒就能完成批量转换。
+
+4
+00:00:12,500 --> 00:00:16,000
+现在让我们一起看看双语字幕合并的效果吧。`;
+
+  const SAMPLE_EN = `1
+00:00:01,150 --> 00:00:03,900
+Hello everyone, welcome to today's productivity tool showcase.
+
+2
+00:00:04,300 --> 00:00:07,750
+When editing video subtitles, format mismatch is a common headache.
+
+3
+00:00:08,200 --> 00:00:12,000
+With this offline toolbox, batch conversion takes just seconds.
+
+4
+00:00:12,600 --> 00:00:16,100
+Now let's take a look at bilingual subtitle merging in action.`;
+
+  let state = {
+    originalRaw: '',
+    currentFormat: '未知',
+    cues: [],
+    filename: 'subtitle',
+    lastMergedCues: [],
+    lastSplitTop: [],
+    lastSplitBottom: [],
+    lastCleanedCues: []
+  };
+
+  const $ = id => document.getElementById(id);
+
+  function showToast(msg, type = 'info') {
+    const box = $('toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s';
+      setTimeout(() => el.remove(), 260);
+    }, 2800);
+  }
+
+  function pad(n, w = 2) {
+    return String(Math.max(0, Math.floor(n))).padStart(w, '0');
+  }
+
+  function parseTimeToMs(str) {
+    if (!str) return 0;
+    const s = str.trim().replace(',', '.');
+    const parts = s.split(':');
+    let h = 0, m = 0, sec = 0;
+    if (parts.length === 3) {
+      h = parseInt(parts[0], 10) || 0;
+      m = parseInt(parts[1], 10) || 0;
+      sec = parseFloat(parts[2]) || 0;
+    } else if (parts.length === 2) {
+      m = parseInt(parts[0], 10) || 0;
+      sec = parseFloat(parts[1]) || 0;
+    } else {
+      sec = parseFloat(parts[0]) || 0;
+    }
+    return Math.round((h * 3600 + m * 60 + sec) * 1000);
+  }
+
+  function formatMsSrt(ms) {
+    const safe = Math.max(0, Math.round(ms));
+    const h = Math.floor(safe / 3600000);
+    const m = Math.floor((safe % 3600000) / 60000);
+    const s = Math.floor((safe % 60000) / 1000);
+    const mi = safe % 1000;
+    return `${pad(h)}:${pad(m)}:${pad(s)},${pad(mi, 3)}`;
+  }
+
+  function formatMsVtt(ms) {
+    return formatMsSrt(ms).replace(',', '.');
+  }
+
+  function formatMsAss(ms) {
+    const safe = Math.max(0, Math.round(ms));
+    const h = Math.floor(safe / 3600000);
+    const m = Math.floor((safe % 3600000) / 60000);
+    const s = Math.floor((safe % 60000) / 1000);
+    const cs = Math.floor((safe % 1000) / 10);
+    return `${h}:${pad(m)}:${pad(s)}.${pad(cs)}`;
+  }
+
+  function formatDurationShort(ms) {
+    const safe = Math.max(0, Math.round(ms));
+    const h = Math.floor(safe / 3600000);
+    const m = Math.floor((safe % 3600000) / 60000);
+    const s = Math.floor((safe % 60000) / 1000);
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function detectAndParse(raw) {
+    const text = (raw || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+    if (!text) return { format: '未载入', cues: [] };
+
+    if (/^\[Script Info\]/im.test(text) || /^Dialogue:/im.test(text)) {
+      return { format: 'ASS', cues: parseAss(text) };
+    }
+    if (/^WEBVTT/i.test(text)) {
+      return { format: 'VTT', cues: parseSrtOrVtt(text, true) };
+    }
+    return { format: 'SRT', cues: parseSrtOrVtt(text, false) };
+  }
+
+  function parseSrtOrVtt(text, isVtt) {
+    const blocks = text.split(/\n{2,}/);
+    const cues = [];
+    for (const block of blocks) {
+      const lines = block.split('\n').map(l => l.trimEnd());
+      if (!lines.length) continue;
+      if (isVtt && (/^WEBVTT/i.test(lines[0]) || /^NOTE\b/i.test(lines[0]) || /^STYLE\b/i.test(lines[0]))) {
+        continue;
+      }
+      let timeLineIdx = -1;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].includes('-->')) { timeLineIdx = i; break; }
+      }
+      if (timeLineIdx === -1) continue;
+      const timeLine = lines[timeLineIdx];
+      const match = timeLine.match(/(\d{1,2}:)?\d{1,2}:\d{2}[.,]\d{1,3}\s*-->\s*(\d{1,2}:)?\d{1,2}:\d{2}[.,]\d{1,3}/);
+      if (!match) continue;
+      const [startStr, endStr] = match[0].split('-->').map(s => s.trim());
+      const content = lines.slice(timeLineIdx + 1).join('\n').trim();
+      cues.push({
+        startMs: parseTimeToMs(startStr),
+        endMs: parseTimeToMs(endStr),
+        text: content
+      });
+    }
+    return cues;
+  }
+
+  function parseAss(text) {
+    const lines = text.split('\n');
+    const cues = [];
+    for (const line of lines) {
+      if (!/^Dialogue:/i.test(line)) continue;
+      const body = line.replace(/^Dialogue:\s*/i, '');
+      const parts = body.split(',');
+      if (parts.length < 10) continue;
+      const startMs = parseTimeToMs(parts[1]);
+      const endMs = parseTimeToMs(parts[2]);
+      const rawText = parts.slice(9).join(',').replace(/\\N/g, '\n').replace(/\\n/g, '\n').trim();
+      cues.push({ startMs, endMs, text: rawText });
+    }
+    return cues;
+  }
+
+  function hexToAssColor(hex) {
+    const clean = (hex || '#FFFFFF').replace('#', '').trim();
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '&H00FFFFFF';
+    const r = clean.slice(0, 2);
+    const g = clean.slice(2, 4);
+    const b = clean.slice(4, 6);
+    return `&H00${b}${g}${r}`.toUpperCase();
+  }
+
+  function serializeCues(cues, format) {
+    if (!cues.length) return '';
+    if (format === 'srt') {
+      return cues.map((c, idx) =>
+        `${idx + 1}\n${formatMsSrt(c.startMs)} --> ${formatMsSrt(c.endMs)}\n${c.text}`
+      ).join('\n\n') + '\n';
+    }
+    if (format === 'vtt') {
+      return 'WEBVTT\n\n' + cues.map((c, idx) =>
+        `${idx + 1}\n${formatMsVtt(c.startMs)} --> ${formatMsVtt(c.endMs)}\n${c.text}`
+      ).join('\n\n') + '\n';
+    }
+    if (format === 'ass') {
+      const font = ($('assFont').value || 'Microsoft YaHei').trim();
+      const size = parseInt($('assFontSize').value, 10) || 54;
+      const primary = hexToAssColor($('assColor').value);
+      const outline = hexToAssColor($('assOutline').value);
+      const header = [
+        '[Script Info]',
+        'Title: Exported by Subtitle Batch Toolbox',
+        'ScriptType: v4.00+',
+        'PlayResX: 1920',
+        'PlayResY: 1080',
+        'ScaledBorderAndShadow: yes',
+        '',
+        '[V4+ Styles]',
+        'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+        `Style: Default,${font},${size},${primary},&H000000FF,${outline},&H80000000,0,0,0,0,100,100,0,0,1,2.5,1,2,30,30,36,1`,
+        '',
+        '[Events]',
+        'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
+      ].join('\n');
+      const events = cues.map(c => {
+        const t = c.text.replace(/\n/g, '\\N');
+        return `Dialogue: 0,${formatMsAss(c.startMs)},${formatMsAss(c.endMs)},Default,,0,0,0,,${t}`;
+      }).join('\n');
+      return header + '\n' + events + '\n';
+    }
+    return '';
+  }
+
+  function cleanText(text, opts) {
+    let t = text || '';
+    if (opts.stripAss) {
+      t = t.replace(/\{\\[^}]*\}/g, '').replace(/\\N/g, '\n').replace(/\\n/g, '\n').replace(/\\h/g, ' ');
+    }
+    if (opts.stripHtml) {
+      t = t.replace(/<\/?[^>]+(>|$)/g, '');
+    }
+    if (opts.stripBrackets) {
+      t = t.replace(/\[[^\]]*\]/g, '').replace(/【[^】]*】/g, '').replace(/\([^)]*\)/g, '').replace(/（[^）]*）/g, '');
+    }
+    t = t.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
+    return t.trim();
+  }
+
+  function downloadText(content, filename) {
+    if (!content) {
+      showToast('当前没有可下载的内容', 'warning');
+      return;
+    }
+    const blob = new Blob(['\uFEFF' + content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('已开始下载：' + filename, 'success');
+  }
+
+  async function copyText(content) {
+    if (!content) {
+      showToast('没有可复制的内容', 'warning');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(content);
+      showToast('已复制到剪贴板', 'success');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = content;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('已复制到剪贴板', 'success');
+    }
+  }
+
+  function updateStatsAndViews() {
+    const cues = state.cues;
+    $('statFormat').textContent = state.currentFormat;
+    $('statCount').textContent = cues.length;
+    const maxEnd = cues.length ? Math.max(...cues.map(c => c.endMs)) : 0;
+    $('statDuration').textContent = formatDurationShort(maxEnd);
+    const pureChars = cues.reduce((sum, c) => sum + cleanText(c.text, { stripAss: true, stripHtml: true, stripBrackets: false }).replace(/\s+/g, '').length, 0);
+    $('statChars').textContent = pureChars;
+
+    $('previewCountBadge').textContent = `共 ${cues.length} 条`;
+    const fmt = $('targetFormat').value;
+    $('assStyleOptions').style.display = fmt === 'ass' ? 'block' : 'none';
+    $('outputConvert').value = serializeCues(cues, fmt);
+
+    const tbody = $('cueTableBody');
+    if (!cues.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">暂无字幕数据，请导入文件或点击“载入内置示例 SRT”</td></tr>';
+    } else {
+      tbody.innerHTML = cues.slice(0, 200).map((c, idx) => {
+        const dur = ((c.endMs - c.startMs) / 1000).toFixed(2) + 's';
+        const esc = c.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td class="mono">${formatMsSrt(c.startMs)}</td>
+          <td class="mono">${formatMsSrt(c.endMs)}</td>
+          <td class="mono">${dur}</td>
+          <td>${esc}</td>
+        </tr>`;
+      }).join('');
+    }
+    renderTimingDiff();
+  }
+
+  function computeShiftedCues() {
+    const shift = parseFloat($('shiftMs').value) || 0;
+    const ratio = parseFloat($('speedRatio').value) || 1;
+    const clampZero = $('clampZero').checked;
+    const anchorFirst = $('anchorFirst').checked;
+    const anchor = (anchorFirst && state.cues.length) ? state.cues[0].startMs : 0;
+
+    return state.cues.map(c => {
+      let s = Math.round((c.startMs - anchor) * ratio + anchor + shift);
+      let e = Math.round((c.endMs - anchor) * ratio + anchor + shift);
+      if (clampZero) {
+        if (s < 0) s = 0;
+        if (e <= s) e = s + 200;
+      }
+      return { startMs: s, endMs: e, text: c.text };
+    });
+  }
+
+  function renderTimingDiff() {
+    const tbody = $('timingDiffBody');
+    if (!state.cues.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px;">请先载入字幕</td></tr>';
+      $('timingSummaryBadge').textContent = '未载入';
+      return;
+    }
+    const shift = parseFloat($('shiftMs').value) || 0;
+    const ratio = parseFloat($('speedRatio').value) || 1;
+    $('timingSummaryBadge').textContent = `平移 ${shift >= 0 ? '+' : ''}${shift}ms · 倍率 ×${ratio}`;
+    const next = computeShiftedCues();
+    tbody.innerHTML = state.cues.slice(0, 15).map((c, idx) => {
+      const n = next[idx];
+      const brief = c.text.replace(/\n/g, ' ').slice(0, 36).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td class="mono">${formatMsSrt(c.startMs)} → ${formatMsSrt(c.endMs)}</td>
+        <td class="mono" style="color:var(--primary);font-weight:600;">${formatMsSrt(n.startMs)} → ${formatMsSrt(n.endMs)}</td>
+        <td>${brief}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function loadRawIntoWorkspace(raw, name, saveAsOriginal = true) {
+    $('inputRaw').value = raw;
+    if (saveAsOriginal) state.originalRaw = raw;
+    if (name) {
+      state.filename = name.replace(/\.[^.]+$/, '');
+      $('srcFileBadge').textContent = name;
+    }
+    const parsed = detectAndParse(raw);
+    state.currentFormat = parsed.format;
+    state.cues = parsed.cues;
+    updateStatsAndViews();
+  }
+
+  function readFileInput(file, callback) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => callback(String(e.target.result || ''), file.name);
+    reader.readAsText(file, 'utf-8');
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Header buttons
+  $('btnLoadSample').addEventListener('click', () => {
+    loadRawIntoWorkspace(SAMPLE_SRT, '内置示例字幕.srt', true);
+    showToast('已载入内置示例字幕（6条双语+特效标签）', 'success');
+  });
+
+  $('btnResetOriginal').addEventListener('click', () => {
+    if (!state.originalRaw) {
+      showToast('暂无可恢复的原始输入', 'warning');
+      return;
+    }
+    loadRawIntoWorkspace(state.originalRaw, state.filename + '.srt', false);
+    showToast('已恢复到最初载入的字幕状态', 'success');
+  });
+
+  $('btnClearAll').addEventListener('click', () => {
+    state.originalRaw = '';
+    state.cues = [];
+    state.currentFormat = '未载入';
+    $('inputRaw').value = '';
+    $('outputConvert').value = '';
+    $('srcFileBadge').textContent = '直接粘贴或拖入文件';
+    updateStatsAndViews();
+    showToast('已清空工作区');
+  });
+
+  // Main file input & drag/drop
+  $('btnPickMain').addEventListener('click', () => $('fileMain').click());
+  $('fileMain').addEventListener('change', e => {
+    readFileInput(e.target.files[0], (text, name) => {
+      loadRawIntoWorkspace(text, name, true);
+      showToast(`已导入 ${name}（共 ${state.cues.length} 条字幕）`, 'success');
+    });
+    e.target.value = '';
+  });
+
+  const dropMain = $('dropMain');
+  dropMain.addEventListener('click', () => $('fileMain').click());
+  dropMain.addEventListener('dragover', e => { e.preventDefault(); dropMain.classList.add('dragover'); });
+  dropMain.addEventListener('dragleave', () => dropMain.classList.remove('dragover'));
+  dropMain.addEventListener('drop', e => {
+    e.preventDefault();
+    dropMain.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    readFileInput(file, (text, name) => {
+      loadRawIntoWorkspace(text, name, true);
+      showToast(`已导入 ${name}（共 ${state.cues.length} 条字幕）`, 'success');
+    });
+  });
+
+  $('inputRaw').addEventListener('input', () => {
+    const raw = $('inputRaw').value;
+    if (!state.originalRaw && raw.trim()) state.originalRaw = raw;
+    const parsed = detectAndParse(raw);
+    state.currentFormat = parsed.format;
+    state.cues = parsed.cues;
+    updateStatsAndViews();
+  });
+
+  ['targetFormat', 'assFont', 'assFontSize', 'assColor', 'assOutline'].forEach(id => {
+    $(id).addEventListener('input', updateStatsAndViews);
+    $(id).addEventListener('change', updateStatsAndViews);
+  });
+
+  $('btnCopyConvert').addEventListener('click', () => copyText($('outputConvert').value));
+  $('btnDownloadConvert').addEventListener('click', () => {
+    const ext = $('targetFormat').value;
+    downloadText($('outputConvert').value, `${state.filename}_converted.${ext}`);
+  });
+
+  // Timing controls
+  ['shiftMs', 'speedRatio', 'clampZero', 'anchorFirst'].forEach(id => {
+    $(id).addEventListener('input', renderTimingDiff);
+    $(id).addEventListener('change', renderTimingDiff);
+  });
+
+  document.querySelectorAll('.nudge-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cur = parseFloat($('shiftMs').value) || 0;
+      $('shiftMs').value = cur + parseInt(btn.dataset.delta, 10);
+      renderTimingDiff();
+    });
+  });
+
+  document.querySelectorAll('.ratio-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('speedRatio').value = btn.dataset.ratio;
+      renderTimingDiff();
+    });
+  });
+
+  $('btnResetTiming').addEventListener('click', () => {
+    $('shiftMs').value = 0;
+    $('speedRatio').value = '1.0000';
+    renderTimingDiff();
+    showToast('已重置时间轴调整参数');
+  });
+
+  $('btnApplyTiming').addEventListener('click', () => {
+    if (!state.cues.length) { showToast('请先载入字幕', 'warning'); return; }
+    state.cues = computeShiftedCues();
+    $('inputRaw').value = serializeCues(state.cues, 'srt');
+    $('shiftMs').value = 0;
+    $('speedRatio').value = '1.0000';
+    updateStatsAndViews();
+    showToast('时间轴调整已应用到当前工作区', 'success');
+  });
+
+  $('btnDownloadTiming').addEventListener('click', () => {
+    if (!state.cues.length) { showToast('请先载入字幕', 'warning'); return; }
+    const shifted = computeShiftedCues();
+    const ext = $('targetFormat').value;
+    downloadText(serializeCues(shifted, ext), `${state.filename}_shifted.${ext}`);
+  });
+
+  // Bilingual merge & split
+  $('btnLoadBiSample').addEventListener('click', () => {
+    $('trackAInput').value = SAMPLE_CN;
+    $('trackBInput').value = SAMPLE_EN;
+    showToast('已载入中英双语示例轨道', 'success');
+  });
+
+  $('btnPickTrackA').addEventListener('click', () => $('fileTrackA').click());
+  $('fileTrackA').addEventListener('change', e => {
+    readFileInput(e.target.files[0], (text, name) => {
+      $('trackAInput').value = text;
+      showToast('已载入轨道 A：' + name, 'success');
+    });
+    e.target.value = '';
+  });
+
+  $('btnPickTrackB').addEventListener('click', () => $('fileTrackB').click());
+  $('fileTrackB').addEventListener('change', e => {
+    readFileInput(e.target.files[0], (text, name) => {
+      $('trackBInput').value = text;
+      showToast('已载入轨道 B：' + name, 'success');
+    });
+    e.target.value = '';
+  });
+
+  $('btnMergeBi').addEventListener('click', () => {
+    const aCues = detectAndParse($('trackAInput').value).cues;
+    const bCues = detectAndParse($('trackBInput').value).cues;
+    if (!aCues.length || !bCues.length) {
+      showToast('请同时提供轨道 A 和轨道 B 的字幕内容', 'warning');
+      return;
+    }
+    const mode = $('mergeMode').value;
+    const tol = parseInt($('mergeTolerance').value, 10) || 800;
+    const order = $('mergeOrder').value;
+    const merged = [];
+
+    if (mode === 'index') {
+      const len = Math.max(aCues.length, bCues.length);
+      for (let i = 0; i < len; i++) {
+        const a = aCues[i];
+        const b = bCues[i];
+        const base = a || b;
+        const lines = order === 'ab'
+          ? [a ? a.text : '', b ? b.text : '']
+          : [b ? b.text : '', a ? a.text : ''];
+        merged.push({
+          startMs: base.startMs,
+          endMs: base.endMs,
+          text: lines.filter(Boolean).join('\n')
+        });
+      }
+    } else {
+      const usedB = new Set();
+      for (const a of aCues) {
+        let bestIdx = -1;
+        let bestDist = Infinity;
+        for (let j = 0; j < bCues.length; j++) {
+          if (usedB.has(j)) continue;
+          const dist = Math.abs(bCues[j].startMs - a.startMs);
+          if (dist <= tol && dist < bestDist) {
+            bestDist = dist;
+            bestIdx = j;
+          }
+        }
+        let bText = '';
+        if (bestIdx !== -1) {
+          usedB.add(bestIdx);
+          bText = bCues[bestIdx].text;
+        }
+        const lines = order === 'ab' ? [a.text, bText] : [bText, a.text];
+        merged.push({
+          startMs: a.startMs,
+          endMs: a.endMs,
+          text: lines.filter(Boolean).join('\n')
+        });
+      }
+    }
+    state.lastMergedCues = merged;
+    const outFmt = $('mergeOutFormat').value;
+    $('mergedOutput').value = serializeCues(merged, outFmt);
+    showToast(`双语合并完成，共生成 ${merged.length} 条字幕`, 'success');
+  });
+
+  $('btnDownloadMerged').addEventListener('click', () => {
+    const out = $('mergedOutput').value;
+    const ext = $('mergeOutFormat').value;
+    downloadText(out, `${state.filename}_bilingual.${ext}`);
+  });
+
+  $('btnSplitBi').addEventListener('click', () => {
+    if (!state.cues.length) {
+      showToast('当前工作区无字幕，请先载入双语字幕或示例', 'warning');
+      return;
+    }
+    const topCues = [];
+    const bottomCues = [];
+    for (const c of state.cues) {
+      const lines = c.text.split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines[0]) {
+        topCues.push({ startMs: c.startMs, endMs: c.endMs, text: lines[0] });
+      }
+      if (lines.length > 1) {
+        bottomCues.push({ startMs: c.startMs, endMs: c.endMs, text: lines.slice(1).join('\n') });
+      }
+    }
+    state.lastSplitTop = topCues;
+    state.lastSplitBottom = bottomCues;
+    $('splitTopOutput').value = serializeCues(topCues, 'srt');
+    $('splitBottomOutput').value = serializeCues(bottomCues, 'srt');
+    showToast(`拆分完成：上行 ${topCues.length} 条，下行 ${bottomCues.length} 条`, 'success');
+  });
+
+  $('btnDownloadSplitTop').addEventListener('click', () => {
+    downloadText($('splitTopOutput').value, `${state.filename}_track_top.srt`);
+  });
+  $('btnDownloadSplitBottom').addEventListener('click', () => {
+    downloadText($('splitBottomOutput').value, `${state.filename}_track_bottom.srt`);
+  });
+
+  // Clean & transcript
+  function runClean() {
+    if (!state.cues.length) {
+      showToast('请先在“格式互转”页载入字幕或点击载入示例', 'warning');
+      return;
+    }
+    const opts = {
+      stripAss: $('optStripAss').checked,
+      stripHtml: $('optStripHtml').checked,
+      stripBrackets: $('optStripBrackets').checked,
+      dedup: $('optDedupLines').checked
+    };
+    const cleaned = [];
+    let prevText = '';
+    for (const c of state.cues) {
+      const t = cleanText(c.text, opts);
+      if (!t) continue;
+      if (opts.dedup && t === prevText) continue;
+      prevText = t;
+      cleaned.push({ startMs: c.startMs, endMs: c.endMs, text: t });
+    }
+    state.lastCleanedCues = cleaned;
+
+    const mode = $('transcriptMode').value;
+    let transcript = '';
+    if (mode === 'lines') {
+      transcript = cleaned.map(c => c.text).join('\n');
+    } else if (mode === 'timestamped') {
+      transcript = cleaned.map(c => {
+        const totalSec = Math.floor(c.startMs / 1000);
+        const mm = pad(Math.floor(totalSec / 60));
+        const ss = pad(totalSec % 60);
+        return `[${mm}:${ss}] ${c.text.replace(/\n/g, ' ')}`;
+      }).join('\n');
+    } else {
+      transcript = cleaned.map(c => c.text.replace(/\n/g, ' ')).join(' ');
+    }
+    $('transcriptOutput').value = transcript;
+    showToast(`清洗完成，提取 ${cleaned.length} 条纯净字幕`, 'success');
+  }
+
+  $('btnRunClean').addEventListener('click', runClean);
+  $('btnApplyCleanToWorkspace').addEventListener('click', () => {
+    if (!state.lastCleanedCues.length) runClean();
+    if (!state.lastCleanedCues.length) return;
+    state.cues = state.lastCleanedCues.slice();
+    $('inputRaw').value = serializeCues(state.cues, 'srt');
+    updateStatsAndViews();
+    showToast('清洗结果已写回工作区', 'success');
+  });
+  $('btnCopyTranscript').addEventListener('click', () => copyText($('transcriptOutput').value));
+  $('btnDownloadTranscript').addEventListener('click', () => {
+    downloadText($('transcriptOutput').value, `${state.filename}_transcript.txt`);
+  });
+  $('btnDownloadCleanSub').addEventListener('click', () => {
+    if (!state.lastCleanedCues.length) runClean();
+    if (!state.lastCleanedCues.length) return;
+    const ext = $('cleanSubFormat').value;
+    downloadText(serializeCues(state.lastCleanedCues, ext), `${state.filename}_clean.${ext}`);
+  });
+
+  // Auto-load sample on first open for immediate usability
+  loadRawIntoWorkspace(SAMPLE_SRT, '内置示例字幕.srt', true);
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

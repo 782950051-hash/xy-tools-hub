@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工牌桌签与姓名牌A4批量排版器</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: #0f172a;
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+  .brand h1 { font-size: 17px; font-weight: 600; }
+  .brand p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+  }
+  .btn-secondary:hover { background: #334155; }
+  .btn-light {
+    background: #f8fafc;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+  }
+  .btn-light:hover { background: #e2e8f0; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 20px;
+    padding: 20px;
+    flex: 1;
+    max-width: 1600px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .sidebar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: fit-content;
+    position: sticky;
+    top: 76px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .control-group {
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 14px;
+  }
+  .control-group:last-child { border-bottom: none; padding-bottom: 0; }
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  input[type="text"], textarea, select {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 150px;
+    line-height: 1.55;
+    font-family: "SFMono-Regular", Consolas, "Microsoft YaHei", monospace;
+    font-size: 12.5px;
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .layout-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .layout-opt {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.15s;
+    background: #fff;
+  }
+  .layout-opt:hover { border-color: #93c5fd; background: #f8fafc; }
+  .layout-opt.active {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+  .layout-opt strong { font-size: 13px; display: block; color: #0f172a; }
+  .layout-opt span { font-size: 11px; color: #64748b; }
+  .layout-tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: #e2e8f0;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .layout-opt.active .layout-tag {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .theme-btn {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #1e293b;
+  }
+  .theme-btn.active {
+    border-color: var(--primary);
+    background: #eff6ff;
+    font-weight: 600;
+  }
+  .swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.15);
+  }
+  .logo-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .logo-preview {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    border: 1px dashed #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #f8fafc;
+    font-size: 11px;
+    color: #94a3b8;
+    flex-shrink: 0;
+  }
+  .logo-preview img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #334155;
+    margin-top: 8px;
+  }
+  .toggle-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .file-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .hint {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 6px;
+    line-height: 1.45;
+  }
+
+  /* Preview Canvas Area */
+  .preview-area {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+  .preview-bar {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .stats {
+    font-size: 13px;
+    color: #334155;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .stats strong { color: var(--primary); }
+
+  .pages-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+    width: 100%;
+    padding-bottom: 40px;
+  }
+
+  /* A4 Sheet */
+  .a4-page {
+    width: 210mm;
+    height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+    position: relative;
+    overflow: hidden;
+    padding: 10mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transform-origin: top center;
+  }
+  .a4-page.landscape {
+    width: 297mm;
+    height: 210mm;
+  }
+  .page-num-label {
+    position: absolute;
+    bottom: 3mm;
+    right: 6mm;
+    font-size: 10px;
+    color: #94a3b8;
+  }
+
+  /* Theme variables applied on .pages-wrapper */
+  .theme-navy {
+    --t-primary: #1e3a8a;
+    --t-secondary: #2563eb;
+    --t-accent: #dbeafe;
+    --t-text: #0f172a;
+    --t-sub: #475569;
+    --t-gold: #d97706;
+  }
+  .theme-gold {
+    --t-primary: #18181b;
+    --t-secondary: #b45309;
+    --t-accent: #fef3c7;
+    --t-text: #18181b;
+    --t-sub: #52525b;
+    --t-gold: #d97706;
+  }
+  .theme-red {
+    --t-primary: #991b1b;
+    --t-secondary: #dc2626;
+    --t-accent: #fee2e2;
+    --t-text: #1c1917;
+    --t-sub: #57534e;
+    --t-gold: #ca8a04;
+  }
+  .theme-emerald {
+    --t-primary: #065f46;
+    --t-secondary: #059669;
+    --t-accent: #d1fae5;
+    --t-text: #0f172a;
+    --t-sub: #475569;
+    --t-gold: #0d9488;
+  }
+
+  /* Crop marks helper */
+  .has-crops .crop-box {
+    border: 0.35mm dashed #cbd5e1;
+    position: relative;
+  }
+  .crop-box {
+    position: relative;
+  }
+
+  /* Layout 1: 会议双面对折桌签 (1 per A4 portrait, 190mm x 260mm folded at 130mm) */
+  .tent-card {
+    width: 190mm;
+    height: 260mm;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+  }
+  .tent-half {
+    flex: 1;
+    height: 130mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    padding: 10mm 14mm;
+    border-left: 3mm solid var(--t-primary);
+    border-right: 3mm solid var(--t-primary);
+  }
+  .tent-half.flipped {
+    transform: rotate(180deg);
+  }
+  .tent-fold-line {
+    height: 0;
+    border-top: 0.5mm dashed #94a3b8;
+    position: relative;
+  }
+  .tent-fold-label {
+    position: absolute;
+    top: -3.2mm;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    padding: 0 6px;
+    font-size: 9px;
+    color: #94a3b8;
+    letter-spacing: 1px;
+  }
+  .tent-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 0.6mm solid var(--t-primary);
+    padding-bottom: 4mm;
+  }
+  .tent-event {
+    font-size: 14pt;
+    font-weight: 600;
+    color: var(--t-primary);
+    letter-spacing: 1px;
+  }
+  .tent-logo {
+    height: 12mm;
+    max-width: 40mm;
+    object-fit: contain;
+  }
+  .tent-body {
+    text-align: center;
+    margin: auto 0;
+  }
+  .tent-name {
+    font-size: 56pt;
+    font-weight: 800;
+    color: var(--t-text);
+    letter-spacing: 8px;
+    line-height: 1.15;
+  }
+  .tent-meta {
+    margin-top: 5mm;
+    font-size: 18pt;
+    color: var(--t-sub);
+    font-weight: 500;
+    letter-spacing: 2px;
+  }
+  .tent-footer {
+    height: 5mm;
+    background: linear-gradient(90deg, var(--t-primary), var(--t-secondary));
+    border-radius: 2px;
+  }
+
+  /* Layout 2: 挂绳胸牌工牌 (6 per A4 portrait: 2 cols x 3 rows, 88mm x 86mm or 85mm x 54mm -> 8 per page 2x4) */
+  .badge-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 90mm);
+    grid-template-rows: repeat(3, 88mm);
+    gap: 4mm;
+    align-content: center;
+    justify-content: center;
+  }
+  .badge-card {
+    width: 90mm;
+    height: 88mm;
+    background: #fff;
+    border-radius: 3mm;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 0.4mm solid #e2e8f0;
+  }
+  .badge-top {
+    background: var(--t-primary);
+    color: #fff;
+    padding: 4.5mm 5mm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 18mm;
+    position: relative;
+  }
+  .badge-hole {
+    width: 14mm;
+    height: 3mm;
+    background: rgba(255,255,255,0.85);
+    border-radius: 99px;
+    position: absolute;
+    top: 2mm;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .badge-top-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 3mm;
+    gap: 6px;
+  }
+  .badge-event {
+    font-size: 10pt;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+  }
+  .badge-logo {
+    height: 9mm;
+    max-width: 24mm;
+    object-fit: contain;
+    background: rgba(255,255,255,0.92);
+    padding: 1mm;
+    border-radius: 1.5mm;
+  }
+  .badge-mid {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4mm 5mm;
+    text-align: center;
+  }
+  .badge-name {
+    font-size: 26pt;
+    font-weight: 800;
+    color: var(--t-text);
+    letter-spacing: 3px;
+  }
+  .badge-dept {
+    margin-top: 2.5mm;
+    font-size: 11pt;
+    color: var(--t-primary);
+    background: var(--t-accent);
+    padding: 1.2mm 4mm;
+    border-radius: 99px;
+    font-weight: 600;
+  }
+  .badge-role {
+    margin-top: 2mm;
+    font-size: 10pt;
+    color: var(--t-sub);
+  }
+  .badge-bottom {
+    background: #f8fafc;
+    border-top: 0.3mm solid #e2e8f0;
+    padding: 2.5mm 5mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 8.5pt;
+    color: #64748b;
+  }
+  .badge-bar {
+    height: 2mm;
+    background: linear-gradient(90deg, var(--t-primary), var(--t-secondary));
+  }
+
+  /* Layout 3: 席位卡 (4 per A4 portrait: 2 cols x 2 rows, each 92mm x 134mm folded in half -> 92mm x 67mm per side) */
+  .seat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 92mm);
+    grid-template-rows: repeat(2, 134mm);
+    gap: 5mm;
+    align-content: center;
+    justify-content: center;
+  }
+  .seat-card {
+    width: 92mm;
+    height: 134mm;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+  }
+  .seat-half {
+    flex: 1;
+    height: 67mm;
+    padding: 5mm 6mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-top: 2.5mm solid var(--t-primary);
+    border-bottom: 1mm solid var(--t-secondary);
+    position: relative;
+  }
+  .seat-half.flipped {
+    transform: rotate(180deg);
+  }
+  .seat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9pt;
+    color: var(--t-primary);
+    font-weight: 600;
+  }
+  .seat-logo {
+    height: 7mm;
+    max-width: 22mm;
+    object-fit: contain;
+  }
+  .seat-center {
+    text-align: center;
+    margin: auto 0;
+  }
+  .seat-name {
+    font-size: 26pt;
+    font-weight: 800;
+    color: var(--t-text);
+    letter-spacing: 3px;
+  }
+  .seat-sub {
+    margin-top: 2mm;
+    font-size: 10pt;
+    color: var(--t-sub);
+  }
+  .seat-tag {
+    text-align: center;
+    font-size: 9.5pt;
+    color: #fff;
+    background: var(--t-primary);
+    padding: 1mm 3.5mm;
+    border-radius: 3px;
+    align-self: center;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 999;
+  }
+  .toast {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+    animation: fadeInUp 0.2s ease;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive zoom for smaller screens */
+  @media (max-width: 1200px) {
+    .workspace { grid-template-columns: 320px 1fr; }
+    .a4-page { zoom: 0.78; }
+  }
+  @media (max-width: 960px) {
+    .workspace { grid-template-columns: 1fr; }
+    .sidebar { position: static; max-height: none; }
+    .a4-page { zoom: 0.65; }
+  }
+
+  /* Print styles */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    body { background: #fff !important; }
+    header, .sidebar, .preview-bar, .toast-container, .page-num-label {
+      display: none !important;
+    }
+    .workspace {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      max-width: none !important;
+    }
+    .preview-area, .pages-wrapper {
+      display: block !important;
+      padding: 0 !important;
+      gap: 0 !important;
+    }
+    .a4-page {
+      zoom: 1 !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">A4</div>
+    <div>
+      <h1>工牌桌签与姓名牌A4批量排版器</h1>
+      <p>纯本地离线运行 · 支持批量粘贴与CSV导入 · A4标准直接打印</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-secondary" id="btnDownloadTpl">下载CSV模板</button>
+    <button class="btn-secondary" id="btnLoadDemo">恢复示例名单</button>
+    <button class="btn-primary" id="btnPrint">A4 批量打印 / 存PDF</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="control-group">
+      <div class="section-title">1. 选择排版样式</div>
+      <div class="layout-cards" id="layoutList">
+        <div class="layout-opt active" data-layout="tent">
+          <div>
+            <strong>会议双面对折桌签</strong>
+            <span>上下对称180度旋转，对折即立</span>
+          </div>
+          <span class="layout-tag">1张/页</span>
+        </div>
+        <div class="layout-opt" data-layout="badge">
+          <div>
+            <strong>挂绳胸牌工牌</strong>
+            <span>含挂绳孔位标识，标准胸牌尺寸</span>
+          </div>
+          <span class="layout-tag">6张/页</span>
+        </div>
+        <div class="layout-opt" data-layout="seat">
+          <div>
+            <strong>宴会/会议席位卡</strong>
+            <span>双面小对折卡，支持桌号与席位号</span>
+          </div>
+          <span class="layout-tag">4张/页</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-title">2. 商务配色主题</div>
+      <div class="theme-grid" id="themeList">
+        <button class="theme-btn active" data-theme="theme-navy">
+          <span class="swatch" style="background:#1e3a8a"></span>商务深蓝
+        </button>
+        <button class="theme-btn" data-theme="theme-gold">
+          <span class="swatch" style="background:#b45309"></span>尊贵金黑
+        </button>
+        <button class="theme-btn" data-theme="theme-red">
+          <span class="swatch" style="background:#991b1b"></span>政务正红
+        </button>
+        <button class="theme-btn" data-theme="theme-emerald">
+          <span class="swatch" style="background:#065f46"></span>清新墨绿
+        </button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-title">3. 活动标题与企业Logo</div>
+      <label class="field-label" for="eventTitle">顶部活动/企业名称</label>
+      <input type="text" id="eventTitle" value="2026 年度创新峰会暨合作伙伴大会">
+      <div style="margin-top:10px;">
+        <label class="field-label">本地 Logo 上传（仅在本地浏览器渲染）</label>
+        <div class="logo-box">
+          <div class="logo-preview" id="logoPreview">无Logo</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <label class="btn-light btn-sm" style="cursor:pointer;display:inline-block;">
+              选择图片
+              <input type="file" id="logoInput" accept="image/*" style="display:none;">
+            </label>
+            <button class="btn-light btn-sm" id="btnClearLogo">清除</button>
+          </div>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <span>显示裁切线与对折虚线</span>
+        <input type="checkbox" id="chkCrops" checked>
+      </div>
+      <div class="toggle-row">
+        <span>姓名大字号加粗放大</span>
+        <input type="checkbox" id="chkLargeName">
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-title">
+        <span>4. 批量名单录入</span>
+        <span id="countBadge" style="font-weight:500;color:#2563eb;">0 人</span>
+      </div>
+      <label class="field-label" for="namesInput">每行一人，用逗号或制表符分隔：姓名, 单位/部门, 职位/席位</label>
+      <textarea id="namesInput" spellcheck="false"></textarea>
+      <div class="file-actions">
+        <label class="btn-light btn-sm" style="cursor:pointer;display:inline-block;">
+          导入 CSV / TXT 文件
+          <input type="file" id="csvInput" accept=".csv,.txt" style="display:none;">
+        </label>
+        <button class="btn-light btn-sm" id="btnClearNames">清空名单</button>
+      </div>
+      <p class="hint">提示：可直接从 Excel 复制多列数据粘贴到上方输入框，系统自动识别制表符与中英文逗号。</p>
+    </div>
+  </aside>
+
+  <main class="preview-area">
+    <div class="preview-bar">
+      <div class="stats">
+        <span>当前模式：<strong id="statMode">会议双面对折桌签</strong></span>
+        <span>名单人数：<strong id="statPeople">0</strong></span>
+        <span>预计打印：<strong id="statPages">0</strong> 页 A4</span>
+      </div>
+      <div style="font-size:12px;color:#64748b;">
+        打印设置建议：纸张选 A4 纵向 · 边距选“无” · 勾选“背景图形”
+      </div>
+    </div>
+    <div class="pages-wrapper theme-navy has-crops" id="pagesWrapper"></div>
+  </main>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+(function() {
+  const DEMO_DATA = [
+    "陈明远, 星辰科技有限公司, 首席执行官 / VIP-A01",
+    "林婉清, 华东研究院, 院长 / VIP-A02",
+    "张志强, 远景资本, 合伙人 / VIP-A03",
+    "周雨桐, 启航数字传媒, 市场总监 / A区-05",
+    "王建国, 智造工业集团, 技术副总裁 / A区-06",
+    "赵思琪, 云帆软件, 产品负责人 / B区-01",
+    "刘浩然, 锦程律师事务所, 高级顾问 / B区-02",
+    "孙悦然, 新锐设计实验室, 创意总监 / B区-03"
+  ].join("\n");
+
+  const state = {
+    layout: "tent",
+    theme: "theme-navy",
+    eventTitle: "2026 年度创新峰会暨合作伙伴大会",
+    logoDataUrl: "",
+    showCrops: true,
+    largeName: false,
+    rawText: DEMO_DATA
+  };
+
+  const layoutNames = {
+    tent: "会议双面对折桌签",
+    badge: "挂绳胸牌工牌",
+    seat: "宴会/会议席位卡"
+  };
+
+  const els = {
+    layoutList: document.getElementById("layoutList"),
+    themeList: document.getElementById("themeList"),
+    eventTitle: document.getElementById("eventTitle"),
+    logoInput: document.getElementById("logoInput"),
+    logoPreview: document.getElementById("logoPreview"),
+    btnClearLogo: document.getElementById("btnClearLogo"),
+    chkCrops: document.getElementById("chkCrops"),
+    chkLargeName: document.getElementById("chkLargeName"),
+    namesInput: document.getElementById("namesInput"),
+    csvInput: document.getElementById("csvInput"),
+    btnClearNames: document.getElementById("btnClearNames"),
+    btnLoadDemo: document.getElementById("btnLoadDemo"),
+    btnDownloadTpl: document.getElementById("btnDownloadTpl"),
+    btnPrint: document.getElementById("btnPrint"),
+    pagesWrapper: document.getElementById("pagesWrapper"),
+    countBadge: document.getElementById("countBadge"),
+    statMode: document.getElementById("statMode"),
+    statPeople: document.getElementById("statPeople"),
+    statPages: document.getElementById("statPages"),
+    toastContainer: document.getElementById("toastContainer")
+  };
+
+  function showToast(msg) {
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = msg;
+    els.toastContainer.appendChild(t);
+    setTimeout(() => {
+      t.style.opacity = "0";
+      t.style.transition = "opacity 0.25s";
+      setTimeout(() => t.remove(), 260);
+    }, 2600);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function parsePeople(text) {
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const result = [];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      // Skip common CSV header row
+      if (i === 0 && /^(姓名|name)[,\t，]/i.test(line)) continue;
+      let parts;
+      if (line.includes("\t")) {
+        parts = line.split("\t");
+      } else {
+        parts = line.split(/[,，]/);
+      }
+      const name = (parts[0] || "").trim().replace(/^"|"$/g, "");
+      const dept = (parts[1] || "").trim().replace(/^"|"$/g, "");
+      const role = (parts[2] || "").trim().replace(/^"|"$/g, "");
+      if (name) {
+        result.push({ name, dept, role });
+      }
+    }
+    return result;
+  }
+
+  function renderLogo(cls) {
+    if (!state.logoDataUrl) return "";
+    return `<img class="${cls}" src="${state.logoDataUrl}" alt="Logo">`;
+  }
+
+  function renderTentHalf(p, flipped) {
+    const nameSize = state.largeName ? "64pt" : (p.name.length > 4 ? "44pt" : "56pt");
+    const metaParts = [p.dept, p.role].filter(Boolean).join(" · ");
+    return `
+      <div class="tent-half ${flipped ? "flipped" : ""}">
+        <div class="tent-header">
+          <div class="tent-event">${escapeHtml(state.eventTitle)}</div>
+          ${renderLogo("tent-logo")}
+        </div>
+        <div class="tent-body">
+          <div class="tent-name" style="font-size:${nameSize}">${escapeHtml(p.name)}</div>
+          ${metaParts ? `<div class="tent-meta">${escapeHtml(metaParts)}</div>` : ""}
+        </div>
+        <div class="tent-footer"></div>
+      </div>
+    `;
+  }
+
+  function renderTentPage(p, idx) {
+    return `
+      <div class="a4-page">
+        <div class="tent-card crop-box">
+          ${renderTentHalf(p, true)}
+          <div class="tent-fold-line">
+            ${state.showCrops ? '<span class="tent-fold-label">沿此虚线对折</span>' : ""}
+          </div>
+          ${renderTentHalf(p, false)}
+        </div>
+        <div class="page-num-label">第 ${idx + 1} 页</div>
+      </div>
+    `;
+  }
+
+  function renderBadgeCard(p, num) {
+    const nameSize = state.largeName ? "30pt" : (p.name.length > 4 ? "20pt" : "26pt");
+    return `
+      <div class="badge-card crop-box">
+        <div class="badge-top">
+          <div class="badge-hole"></div>
+          <div class="badge-top-content">
+            <div class="badge-event">${escapeHtml(state.eventTitle)}</div>
+            ${renderLogo("badge-logo")}
+          </div>
+        </div>
+        <div class="badge-mid">
+          <div class="badge-name" style="font-size:${nameSize}">${escapeHtml(p.name)}</div>
+          ${p.dept ? `<div class="badge-dept">${escapeHtml(p.dept)}</div>` : ""}
+          ${p.role ? `<div class="badge-role">${escapeHtml(p.role)}</div>` : ""}
+        </div>
+        <div class="badge-bottom">
+          <span>参会证 / 工作牌</span>
+          <span>NO.${String(num).padStart(3, "0")}</span>
+        </div>
+        <div class="badge-bar"></div>
+      </div>
+    `;
+  }
+
+  function renderSeatHalf(p, flipped) {
+    const nameSize = state.largeName ? "30pt" : (p.name.length > 4 ? "20pt" : "26pt");
+    return `
+      <div class="seat-half ${flipped ? "flipped" : ""}">
+        <div class="seat-top">
+          <span>${escapeHtml(state.eventTitle)}</span>
+          ${renderLogo("seat-logo")}
+        </div>
+        <div class="seat-center">
+          <div class="seat-name" style="font-size:${nameSize}">${escapeHtml(p.name)}</div>
+          ${p.dept ? `<div class="seat-sub">${escapeHtml(p.dept)}</div>` : ""}
+        </div>
+        ${p.role ? `<div class="seat-tag">${escapeHtml(p.role)}</div>` : `<div style="height:5mm"></div>`}
+      </div>
+    `;
+  }
+
+  function renderSeatCard(p) {
+    return `
+      <div class="seat-card crop-box">
+        ${renderSeatHalf(p, true)}
+        <div class="tent-fold-line"></div>
+        ${renderSeatHalf(p, false)}
+      </div>
+    `;
+  }
+
+  function render() {
+    const people = parsePeople(state.rawText);
+    els.countBadge.textContent = people.length + " 人";
+    els.statMode.textContent = layoutNames[state.layout];
+    els.statPeople.textContent = people.length;
+
+    els.pagesWrapper.className = "pages-wrapper " + state.theme + (state.showCrops ? " has-crops" : "");
+
+    if (people.length === 0) {
+      els.statPages.textContent = "0";
+      els.pagesWrapper.innerHTML = `
+        <div style="background:#fff;border:1px dashed #cbd5e1;border-radius:12px;padding:48px 32px;text-align:center;color:#64748b;width:100%;max-width:600px;">
+          <div style="font-size:16px;font-weight:600;color:#334155;margin-bottom:8px;">暂无名单数据</div>
+          <div style="font-size:13px;">请在左侧输入或粘贴名单，或点击右上角“恢复示例名单”。</div>
+        </div>
+      `;
+      return;
+    }
+
+    let html = "";
+    let pageCount = 0;
+
+    if (state.layout === "tent") {
+      pageCount = people.length;
+      html = people.map((p, i) => renderTentPage(p, i)).join("");
+    } else if (state.layout === "badge") {
+      const perPage = 6;
+      pageCount = Math.ceil(people.length / perPage);
+      for (let i = 0; i < pageCount; i++) {
+        const slice = people.slice(i * perPage, (i + 1) * perPage);
+        html += `
+          <div class="a4-page">
+            <div class="badge-grid">
+              ${slice.map((p, j) => renderBadgeCard(p, i * perPage + j + 1)).join("")}
+            </div>
+            <div class="page-num-label">第 ${i + 1} 页</div>
+          </div>
+        `;
+      }
+    } else if (state.layout === "seat") {
+      const perPage = 4;
+      pageCount = Math.ceil(people.length / perPage);
+      for (let i = 0; i < pageCount; i++) {
+        const slice = people.slice(i * perPage, (i + 1) * perPage);
+        html += `
+          <div class="a4-page">
+            <div class="seat-grid">
+              ${slice.map(p => renderSeatCard(p)).join("")}
+            </div>
+            <div class="page-num-label">第 ${i + 1} 页</div>
+          </div>
+        `;
+      }
+    }
+
+    els.statPages.textContent = pageCount;
+    els.pagesWrapper.innerHTML = html;
+  }
+
+  // Event listeners
+  els.layoutList.addEventListener("click", (e) => {
+    const opt = e.target.closest(".layout-opt");
+    if (!opt) return;
+    els.layoutList.querySelectorAll(".layout-opt").forEach(el => el.classList.remove("active"));
+    opt.classList.add("active");
+    state.layout = opt.dataset.layout;
+    render();
+    showToast("已切换为：" + layoutNames[state.layout]);
+  });
+
+  els.themeList.addEventListener("click", (e) => {
+    const btn = e.target.closest(".theme-btn");
+    if (!btn) return;
+    els.themeList.querySelectorAll(".theme-btn").forEach(el => el.classList.remove("active"));
+    btn.classList.add("active");
+    state.theme = btn.dataset.theme;
+    render();
+  });
+
+  els.eventTitle.addEventListener("input", () => {
+    state.eventTitle = els.eventTitle.value;
+    render();
+  });
+
+  els.chkCrops.addEventListener("change", () => {
+    state.showCrops = els.chkCrops.checked;
+    render();
+  });
+
+  els.chkLargeName.addEventListener("change", () => {
+    state.largeName = els.chkLargeName.checked;
+    render();
+  });
+
+  els.namesInput.addEventListener("input", () => {
+    state.rawText = els.namesInput.value;
+    render();
+  });
+
+  els.logoInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.logoDataUrl = reader.result;
+      els.logoPreview.innerHTML = `<img src="${state.logoDataUrl}" alt="Logo">`;
+      render();
+      showToast("Logo 已加载到所有卡片");
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  });
+
+  els.btnClearLogo.addEventListener("click", () => {
+    state.logoDataUrl = "";
+    els.logoPreview.textContent = "无Logo";
+    render();
+    showToast("已清除 Logo");
+  });
+
+  els.csvInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.rawText = reader.result;
+      els.namesInput.value = state.rawText;
+      render();
+      showToast("成功导入文件：" + file.name);
+    };
+    reader.readAsText(file, "UTF-8");
+    e.target.value = "";
+  });
+
+  els.btnClearNames.addEventListener("click", () => {
+    state.rawText = "";
+    els.namesInput.value = "";
+    render();
+    showToast("已清空名单");
+  });
+
+  els.btnLoadDemo.addEventListener("click", () => {
+    state.rawText = DEMO_DATA;
+    els.namesInput.value = DEMO_DATA;
+    render();
+    showToast("已恢复 8 位示例名单");
+  });
+
+  els.btnDownloadTpl.addEventListener("click", () => {
+    const csvContent = "\uFEFF姓名,单位/部门,职位/席位\n" + DEMO_DATA.replace(/, /g, ",");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "参会人员名单模板.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("已导出 CSV 模板文件");
+  });
+
+  els.btnPrint.addEventListener("click", () => {
+    const people = parsePeople(state.rawText);
+    if (people.length === 0) {
+      showToast("请先录入至少一条名单再打印");
+      return;
+    }
+    window.print();
+  });
+
+  // Init
+  els.namesInput.value = DEMO_DATA;
+  render();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

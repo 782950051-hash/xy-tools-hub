@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>田字格 / 米字格 / 拼音 / 英文练字帖 A4 无限生成器</title>
+<style>
+  :root {
+    --ui-bg: #f1f5f9;
+    --ui-panel: #ffffff;
+    --ui-border: #e2e8f0;
+    --ui-primary: #1e40af;
+    --ui-primary-hover: #1d4ed8;
+    --ui-text: #0f172a;
+    --ui-muted: #64748b;
+    --ui-radius: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ===== Left Control Sidebar ===== */
+  .sidebar {
+    width: 360px;
+    min-width: 360px;
+    background: var(--ui-panel);
+    border-right: 1px solid var(--ui-border);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    padding: 18px 18px 28px;
+    box-shadow: 2px 0 12px rgba(15, 23, 42, 0.04);
+    z-index: 10;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--ui-border);
+  }
+  .brand h1 {
+    font-size: 17px;
+    margin: 0;
+    color: #0f172a;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .brand-badge {
+    font-size: 11px;
+    background: #eff6ff;
+    color: var(--ui-primary);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .section {
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--ui-border);
+  }
+  .section:last-of-type {
+    border-bottom: none;
+  }
+  .section-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    margin: 0 0 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-hint {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--ui-muted);
+  }
+
+  /* Grid Type Selector Buttons */
+  .grid-type-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .grid-btn {
+    border: 1.5px solid var(--ui-border);
+    background: #f8fafc;
+    color: #334155;
+    padding: 8px 6px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .grid-btn:hover {
+    border-color: #93c5fd;
+    background: #eff6ff;
+  }
+  .grid-btn.active {
+    border-color: var(--ui-primary);
+    background: var(--ui-primary);
+    color: #ffffff;
+  }
+
+  /* Presets */
+  .preset-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .preset-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover {
+    border-color: var(--ui-primary);
+    color: var(--ui-primary);
+    background: #eff6ff;
+  }
+
+  textarea, input[type="text"], select {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--ui-text);
+    background: #ffffff;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  textarea:focus, input[type="text"]:focus, select:focus {
+    border-color: var(--ui-primary);
+    box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.1);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 82px;
+    line-height: 1.5;
+  }
+
+  /* Pinyin Editor Box */
+  .pinyin-editor-wrap {
+    margin-top: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px;
+    display: none;
+  }
+  .pinyin-editor-wrap.visible {
+    display: block;
+  }
+  .pinyin-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 130px;
+    overflow-y: auto;
+    margin-top: 6px;
+  }
+  .pinyin-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 3px 4px;
+    width: 56px;
+  }
+  .pinyin-chip input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px dashed #cbd5e1;
+    border-radius: 0;
+    padding: 1px 2px;
+    font-size: 11px;
+    text-align: center;
+    color: #0f172a;
+    background: transparent;
+  }
+  .pinyin-chip input:focus {
+    box-shadow: none;
+    border-bottom-color: var(--ui-primary);
+  }
+  .pinyin-chip span {
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 2px;
+    font-family: "KaiTi", "STKaiti", "Kaiti SC", serif;
+  }
+
+  /* Form controls */
+  .control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+  .control-row:last-child {
+    margin-bottom: 0;
+  }
+  .control-row label {
+    font-size: 12.5px;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .control-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--ui-primary);
+  }
+  .val-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ui-primary);
+    min-width: 38px;
+    text-align: right;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Color Swatches */
+  .color-group {
+    display: flex;
+    gap: 8px;
+  }
+  .color-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1.5px solid var(--ui-border);
+    background: #fff;
+    padding: 6px 4px;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .color-btn.active {
+    border-color: var(--ui-primary);
+    background: #eff6ff;
+    font-weight: 600;
+  }
+  .color-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Toggle Switch */
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #334155;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .check-row input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--ui-primary);
+    cursor: pointer;
+  }
+
+  /* Action Buttons */
+  .action-bar {
+    position: sticky;
+    bottom: 0;
+    background: var(--ui-panel);
+    padding-top: 12px;
+    border-top: 1px solid var(--ui-border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .btn-print {
+    width: 100%;
+    background: var(--ui-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 16px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(30, 64, 175, 0.25);
+    transition: background 0.15s;
+  }
+  .btn-print:hover {
+    background: var(--ui-primary-hover);
+  }
+  .page-stats {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--ui-muted);
+  }
+
+  /* ===== Right Preview Workspace ===== */
+  .workspace {
+    flex: 1;
+    padding: 24px 28px 48px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .preview-toolbar {
+    width: 210mm;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #475569;
+    background: #ffffff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+  }
+
+  /* ===== A4 Sheet Styling ===== */
+  .a4-page {
+    width: 210mm;
+    height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
+    padding: 12mm 14mm 11mm;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 3.5mm;
+    margin-bottom: 4mm;
+    border-bottom: 1.5px solid var(--grid-color, #2e7d32);
+    flex-shrink: 0;
+  }
+  .sheet-title {
+    font-size: 19pt;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: 2px;
+    line-height: 1.2;
+    font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
+  }
+  .sheet-meta {
+    display: flex;
+    gap: 14px;
+    font-size: 10pt;
+    color: #374151;
+    font-family: "KaiTi", "STKaiti", "Kaiti SC", "Microsoft YaHei", serif;
+  }
+  .meta-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+  }
+  .meta-line {
+    display: inline-block;
+    min-width: 58px;
+    border-bottom: 1px solid #6b7280;
+    text-align: center;
+    padding: 0 4px;
+    color: #111827;
+  }
+
+  .sheet-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--row-gap, 3.2mm);
+    overflow: hidden;
+  }
+
+  .sheet-footer {
+    margin-top: auto;
+    padding-top: 2mm;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5pt;
+    color: #9ca3af;
+    flex-shrink: 0;
+  }
+
+  /* Grid Row & Cell */
+  .grid-row {
+    display: flex;
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  /* Chinese / Number Cell */
+  .char-cell {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .char-cell + .char-cell {
+    margin-left: -1px; /* collapse shared border cleanly */
+  }
+  .cell-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .cell-char {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* Pinyin Box above Tianzige */
+  .pinyin-cell-wrap {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .pinyin-cell-wrap + .pinyin-cell-wrap {
+    margin-left: -1px;
+  }
+  .pinyin-top {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pinyin-text {
+    position: relative;
+    z-index: 2;
+    font-family: "Helvetica Neue", "Arial", "Segoe UI", sans-serif;
+    line-height: 1;
+    letter-spacing: 0.2px;
+    transform: translateY(-0.5px);
+    user-select: none;
+  }
+  .pinyin-bottom {
+    position: relative;
+    width: 100%;
+    margin-top: -1px;
+  }
+
+  /* English 4-line Row */
+  .eng-row {
+    position: relative;
+    width: 100%;
+    height: var(--eng-row-h, 15.5mm);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+  .eng-text-layer {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 3mm;
+    gap: 5.5mm;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .eng-token {
+    line-height: 1;
+    transform: translateY(0.8mm);
+    user-select: none;
+  }
+
+  /* Font Stacks */
+  .font-kai {
+    font-family: "KaiTi", "STKaiti", "Kaiti SC", "BiauKai", "DFKai-SB", "Noto Serif SC", "Songti SC", serif;
+  }
+  .font-song {
+    font-family: "SimSun", "STSong", "Songti SC", "Noto Serif SC", serif;
+  }
+  .font-hei {
+    font-family: "PingFang SC", "Microsoft YaHei", "SimHei", "Heiti SC", sans-serif;
+  }
+  .font-eng-hand {
+    font-family: "Comic Sans MS", "Chalkboard SE", "Segoe Print", "Bradley Hand", "Trebuchet MS", sans-serif;
+  }
+  .font-eng-print {
+    font-family: "Century Gothic", "Trebuchet MS", "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif;
+  }
+  .font-num {
+    font-family: "Comic Sans MS", "Trebuchet MS", "Arial Rounded MT Bold", "PingFang SC", sans-serif;
+  }
+
+  /* ===== Print / PDF Rules ===== */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  @media print {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      display: block !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .sidebar,
+    .preview-toolbar {
+      display: none !important;
+    }
+    .workspace {
+      padding: 0 !important;
+      margin: 0 !important;
+      gap: 0 !important;
+      display: block !important;
+      overflow: visible !important;
+    }
+    .a4-page {
+      margin: 0 !important;
+      box-shadow: none !important;
+      page-break-after: always;
+      break-after: page;
+    }
+    .a4-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Sidebar Controls ===== -->
+<aside class="sidebar">
+  <div class="brand">
+    <h1>练字帖 A4 无限生成器</h1>
+    <span class="brand-badge">离线矢量打印版</span>
+  </div>
+
+  <!-- 1. Grid Type -->
+  <div class="section">
+    <div class="section-title">1. 选择字帖格型 <span class="section-hint">5种矢量格型</span></div>
+    <div class="grid-type-group" id="gridTypeGroup">
+      <button class="grid-btn active" data-type="tian">田字格</button>
+      <button class="grid-btn" data-type="mi">米字格</button>
+      <button class="grid-btn" data-type="pinyin">拼音田字格</button>
+      <button class="grid-btn" data-type="english">英文四线三格</button>
+      <button class="grid-btn" data-type="number">数字描红格</button>
+    </div>
+  </div>
+
+  <!-- 2. Presets -->
+  <div class="section">
+    <div class="section-title">2. 内置范例一键填充 <span class="section-hint">点击即用</span></div>
+    <div class="preset-group">
+      <button class="preset-btn" data-preset="poem">必背古诗《静夜思/春晓》</button>
+      <button class="preset-btn" data-preset="grade1">一年级高频生字</button>
+      <button class="preset-btn" data-preset="alphabet">26个英文字母大小写</button>
+      <button class="preset-btn" data-preset="words">小学高频英文单词</button>
+      <button class="preset-btn" data-preset="numbers">数字 0-9 描红</button>
+    </div>
+  </div>
+
+  <!-- 3. Custom Content -->
+  <div class="section">
+    <div class="section-title">
+      3. 自定义练字内容
+      <span class="section-hint" id="contentHint">支持任意汉字/标点</span>
+    </div>
+    <textarea id="contentInput" placeholder="在此输入想要练习的汉字、古诗、英文或数字..."></textarea>
+
+    <!-- Pinyin manual editor (only visible in pinyin mode) -->
+    <div class="pinyin-editor-wrap" id="pinyinEditorWrap">
+      <div class="section-title" style="margin-bottom:4px;">
+        逐字拼音校对 <span class="section-hint">多音字/生僻字可直接修改</span>
+      </div>
+      <div class="pinyin-chips" id="pinyinChips"></div>
+    </div>
+  </div>
+
+  <!-- 4. Layout & Tracing Controls -->
+  <div class="section">
+    <div class="section-title">4. 排版与描红设置</div>
+
+    <div class="control-row">
+      <label for="layoutMode">排版方式</label>
+      <select id="layoutMode">
+        <option value="row-repeat">整行同字（逐字精练）</option>
+        <option value="flow">顺序连写（古诗/段落）</option>
+      </select>
+    </div>
+
+    <div class="control-row" id="colsRow">
+      <label for="colsPerRow">每行格数</label>
+      <input type="range" id="colsPerRow" min="8" max="14" step="1" value="12">
+      <span class="val-badge" id="colsVal">12格</span>
+    </div>
+
+    <div class="control-row" id="traceCountRow">
+      <label for="traceCount">每行描红数</label>
+      <input type="range" id="traceCount" min="0" max="14" step="1" value="6">
+      <span class="val-badge" id="traceVal">6格</span>
+    </div>
+
+    <div class="control-row" id="flowRepeatRow" style="display:none;">
+      <label for="flowRepeat">全文重复次数</label>
+      <input type="range" id="flowRepeat" min="1" max="5" step="1" value="2">
+      <span class="val-badge" id="flowRepeatVal">2遍</span>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="firstBlack" checked>
+      <span>首字黑色示范 + 其余淡色描红</span>
+    </label>
+
+    <div class="control-row">
+      <label for="traceOpacity">描红透明度</label>
+      <input type="range" id="traceOpacity" min="12" max="65" step="1" value="28">
+      <span class="val-badge" id="opacityVal">28%</span>
+    </div>
+
+    <div class="control-row">
+      <label for="fontSelect">字体风格</label>
+      <select id="fontSelect">
+        <option value="font-kai">楷体（推荐练字）</option>
+        <option value="font-song">宋体（经典印刷）</option>
+        <option value="font-hei">黑体（清晰醒目）</option>
+        <option value="font-eng-hand">英文手写体</option>
+        <option value="font-eng-print">英文规范印刷体</option>
+      </select>
+    </div>
+
+    <div class="control-row">
+      <label for="fontScale">字号大小</label>
+      <input type="range" id="fontScale" min="60" max="92" step="2" value="76">
+      <span class="val-badge" id="fontScaleVal">76%</span>
+    </div>
+  </div>
+
+  <!-- 5. Grid Color -->
+  <div class="section">
+    <div class="section-title">5. 格子线条颜色</div>
+    <div class="color-group" id="colorGroup">
+      <button class="color-btn active" data-color="#2e7d32">
+        <span class="color-dot" style="background:#2e7d32"></span>经典绿
+      </button>
+      <button class="color-btn" data-color="#c62828">
+        <span class="color-dot" style="background:#c62828"></span>朱砂红
+      </button>
+      <button class="color-btn" data-color="#78909c">
+        <span class="color-dot" style="background:#78909c"></span>浅灰
+      </button>
+    </div>
+  </div>
+
+  <!-- 6. Header Info -->
+  <div class="section">
+    <div class="section-title">6. 字帖抬头设置 <span class="section-hint">留空则打印手写下划线</span></div>
+    <label class="check-row">
+      <input type="checkbox" id="showHeader" checked>
+      <span>显示字帖抬头（标题/姓名/班级/日期）</span>
+    </label>
+    <div style="margin-bottom:8px;">
+      <input type="text" id="sheetTitle" value="小学生每日练字帖" placeholder="字帖主标题">
+    </div>
+    <div class="two-col" style="margin-bottom:8px;">
+      <input type="text" id="metaName" value="" placeholder="姓名（可留空）">
+      <input type="text" id="metaClass" value="" placeholder="班级（可留空）">
+    </div>
+    <div>
+      <input type="text" id="metaDate" value="" placeholder="日期（可留空，如 2025年9月1日）">
+    </div>
+  </div>
+
+  <!-- Print Button -->
+  <div class="action-bar">
+    <button class="btn-print" id="btnPrint">一键打印 / 导出 A4 PDF</button>
+    <div class="page-stats" id="pageStats">当前共 1 页 A4 · 打印时请关闭页眉页脚并勾选背景图形</div>
+  </div>
+</aside>
+
+<!-- ===== Right Live A4 Preview ===== -->
+<main class="workspace">
+  <div class="preview-toolbar">
+    <span><strong>实时 A4 矢量预览</strong>（所见即所得，多页自动分页不截断行）</span>
+    <span id="toolbarInfo">纸张：A4 纵向 (210 × 297 mm)</span>
+  </div>
+  <div id="pagesContainer"></div>
+</main>
+
+<script>
+(function() {
+  "use strict";
+
+  // =========================================================================
+  // Built-in Elementary School Chinese Character -> Pinyin Dictionary (with tones)
+  // Covers sample poems, Grade 1-3 high-frequency characters & common words
+  // =========================================================================
+  const PINYIN_DICT = {
+    // 静夜思 & 春晓 & 常见古诗字
+    "静":"jìng","夜":"yè","思":"sī","床":"chuáng","前":"qián","明":"míng","月":"yuè","光":"guāng",
+    "疑":"yí","是":"shì","地":"dì","上":"shàng","霜":"shuāng","举":"jǔ","头":"tóu","望":"wàng",
+    "低":"dī","故":"gù","乡":"xiāng","春":"chūn","晓":"xiǎo","眠":"mián","不":"bù","觉":"jué",
+    "处":"chù","闻":"wén","啼":"tí","鸟":"niǎo","来":"lái","风":"fēng","雨":"yǔ","声":"shēng",
+    "花":"huā","落":"luò","知":"zhī","多":"duō","少":"shǎo","李":"lǐ","白":"bái","孟":"mèng",
+    "浩":"hào","然":"rán","咏":"yǒng","鹅":"é","曲":"qū","项":"xiàng","向":"xiàng","天":"tiān",
+    "歌":"gē","毛":"máo","浮":"fú","绿":"lǜ","水":"shuǐ","红":"hóng","掌":"zhǎng","拨":"bō",
+    "清":"qīng","波":"bō","锄":"chú","禾":"hé","日":"rì","当":"dāng","午":"wǔ","汗":"hàn",
+    "滴":"dī","下":"xià","土":"tǔ","谁":"shuí","盘":"pán","中":"zhōng","餐":"cān","粒":"lì",
+    "皆":"jiē","辛":"xīn","苦":"kǔ","登":"dēng","鹳":"guàn","雀":"què","楼":"lóu","依":"yī",
+    "山":"shān","尽":"jìn","黄":"huáng","河":"hé","入":"rù","海":"hǎi","流":"liú","欲":"yù",
+    "穷":"qióng","千":"qiān","里":"lǐ","目":"mù","更":"gèng","一":"yī","层":"céng","江":"jiāng",
+    "雪":"xuě","绝":"jué","万":"wàn","径":"jìng","人":"rén","踪":"zōng","灭":"miè","孤":"gū",
+    "舟":"zhōu","蓑":"suō","笠":"lì","翁":"wēng","独":"dú","钓":"diào","寒":"hán",
+    // 一年级及小学高频生字
+    "二":"èr","三":"sān","四":"sì","五":"wǔ","六":"liù","七":"qī","八":"bā","九":"jiǔ","十":"shí",
+    "口":"kǒu","耳":"ěr","手":"shǒu","足":"zú","站":"zhàn","坐":"zuò","火":"huǒ","田":"tián",
+    "云":"yún","虫":"chóng","爸":"bà","妈":"mā","大":"dà","小":"xiǎo","马":"mǎ","画":"huà",
+    "打":"dǎ","棋":"qí","鸡":"jī","字":"zì","词":"cí","语":"yǔ","句":"jù","子":"zǐ","桌":"zhuō",
+    "纸":"zhǐ","文":"wén","数":"shù","学":"xué","音":"yīn","乐":"lè","妹":"mèi","奶":"nǎi",
+    "皮":"pí","桥":"qiáo","台":"tái","儿":"ér","草":"cǎo","家":"jiā","车":"chē","羊":"yáng",
+    "走":"zǒu","也":"yě","秋":"qiū","气":"qì","了":"le","树":"shù","叶":"yè","片":"piàn",
+    "飞":"fēi","会":"huì","个":"gè","的":"de","船":"chuán","两":"liǎng","在":"zài","看":"kàn",
+    "见":"jiàn","闪":"shǎn","星":"xīng","江":"jiāng","南":"nán","可":"kě","采":"cǎi","莲":"lián",
+    "鱼":"yú","东":"dōng","西":"xī","北":"běi","尖":"jiān","说":"shuō","青":"qīng","蛙":"wā",
+    "夏":"xià","弯":"wān","就":"jiù","冬":"dōng","男":"nán","女":"nǚ","开":"kāi","关":"guān",
+    "正":"zhèng","反":"fǎn","远":"yuǎn","有":"yǒu","色":"sè","近":"jìn","听":"tīng","无":"wú",
+    "去":"qù","还":"hái","黄":"huáng","牛":"niú","只":"zhī","猫":"māo","边":"biān","鸭":"yā",
+    "苹":"píng","果":"guǒ","杏":"xìng","桃":"táo","书":"shū","包":"bāo","尺":"chǐ","作":"zuò",
+    "业":"yè","本":"běn","笔":"bǐ","刀":"dāo","课":"kè","早":"zǎo","校":"xiào","尘":"chén",
+    "从":"cóng","众":"zhòng","双":"shuāng","木":"mù","林":"lín","森":"sēn","条":"tiáo","心":"xīn",
+    "升":"shēng","国":"guó","旗":"qí","五":"wǔ","立":"lì","影":"yǐng","后":"hòu","黑":"hēi",
+    "狗":"gǒu","左":"zuǒ","右":"yòu","它":"tā","好":"hǎo","朋":"péng","友":"yǒu","比":"bǐ",
+    "尾":"wěi","巴":"bā","谁":"shuí","长":"cháng","短":"duǎn","把":"bǎ","伞":"sǎn","兔":"tù",
+    "最":"zuì","公":"gōng","写":"xiě","诗":"shī","点":"diǎn","要":"yào","过":"guò","给":"gěi",
+    "串":"chuàn","们":"men","以":"yǐ","成":"chéng","彩":"cǎi","半":"bàn","空":"kōng","问":"wèn",
+    "到":"dào","方":"fāng","没":"méi","睡":"shuì","那":"nà","海":"hǎi","真":"zhēn","老":"lǎo",
+    "师":"shī","吗":"ma","同":"tóng","什":"shén","才":"cái","亮":"liàng","时":"shí","候":"hòu",
+    "自":"zì","己":"jǐ","很":"hěn","穿":"chuān","衣":"yī","服":"fú","快":"kuài","蓝":"lán",
+    "又":"yòu","笑":"xiào","着":"zhe","和":"hé","贝":"bèi","娃":"wá","挂":"guà","活":"huó",
+    "金":"jīn","哥":"gē","姐":"jiě","弟":"dì","叔":"shū","爷":"yé","群":"qún","竹":"zhú",
+    "牙":"yá","用":"yòng","几":"jǐ","步":"bù","为":"wèi","参":"cān","加":"jiā","洞":"dòng",
+    "乌":"wū","鸦":"yā","找":"zhǎo","办":"bàn","旁":"páng","许":"xǔ","法":"fǎ","放":"fàng",
+    "进":"jìn","高":"gāo","住":"zhù","孩":"hái","玩":"wán","吧":"ba","发":"fā","芽":"yá",
+    "爬":"pá","呀":"ya","久":"jiǔ","回":"huí","全":"quán","变":"biàn","工":"gōng","厂":"chǎng",
+    "医":"yī","院":"yuàn","生":"shēng","我":"wǒ","你":"nǐ","他":"tā","她":"tā","这":"zhè",
+    "爱":"ài","中":"zhōng","华":"huá","民":"mín","族":"zú","新":"xīn","年":"nián","乐":"lè",
+    "阳":"yáng","太":"tài","每":"měi","练":"liàn","习":"xí","认":"rèn","工":"gōng","整":"zhěng",
+    "漂":"piào","努":"nǔ","力":"lì","向":"xiàng","善":"shàn","美":"měi","德":"dé","智":"zhì",
+    "体":"tǐ","劳":"láo","读":"dú","万":"wàn","卷":"juàn","行":"xíng","路":"lù","惜":"xī",
+    "寸":"cùn","阴":"yīn","勤":"qín","奋":"fèn","专":"zhuān","致":"zhì","志":"zhì","诚":"chéng",
+    "信":"xìn","礼":"lǐ","貌":"mào","团":"tuán","结":"jié","互":"hù","助":"zhù","平":"píng",
+    "安":"ān","健":"jiàn","康":"kāng","幸":"xìng","福":"fú","甜":"tián","蜜":"mì","温":"wēn",
+    "暖":"nuǎn","阳":"yáng","春":"chūn","风":"fēng","细":"xì","润":"rùn","物":"wù","无":"wú"
+  };
+
+  // Custom per-character pinyin overrides edited by user
+  const customPinyin = {};
+
+  // =========================================================================
+  // Built-in 5 Presets
+  // =========================================================================
+  const PRESETS = {
+    poem: {
+      type: "mi",
+      layoutMode: "flow",
+      colsPerRow: 10,
+      traceCount: 6,
+      flowRepeat: 2,
+      font: "font-kai",
+      title: "小学必背古诗描红帖",
+      content: "静夜思\n床前明月光，疑是地上霜。\n举头望明月，低头思故乡。\n春晓\n春眠不觉晓，处处闻啼鸟。\n夜来风雨声，花落知多少。"
+    },
+    grade1: {
+      type: "pinyin",
+      layoutMode: "row-repeat",
+      colsPerRow: 10,
+      traceCount: 5,
+      flowRepeat: 1,
+      font: "font-kai",
+      title: "一年级高频生字拼音练字帖",
+      content: "天地人你我他山水火木禾土大小多少上下左右日月明"
+    },
+    alphabet: {
+      type: "english",
+      layoutMode: "row-repeat",
+      colsPerRow: 10,
+      traceCount: 5,
+      flowRepeat: 1,
+      font: "font-eng-hand",
+      title: "26个英文字母大小写规范字帖",
+      content: "Aa Bb Cc Dd\nEe Ff Gg Hh\nIi Jj Kk Ll\nMm Nn Oo Pp\nQq Rr Ss Tt\nUu Vv Ww Xx\nYy Zz"
+    },
+    words: {
+      type: "english",
+      layoutMode: "row-repeat",
+      colsPerRow: 10,
+      traceCount: 4,
+      flowRepeat: 1,
+      font: "font-eng-hand",
+      title: "小学高频英文单词描红字帖",
+      content: "apple\nbook\ncat\ndog\negg\nfish\ngood\nhappy\nmorning\nschool\nfriend\nfamily"
+    },
+    numbers: {
+      type: "number",
+      layoutMode: "row-repeat",
+      colsPerRow: 14,
+      traceCount: 7,
+      flowRepeat: 1,
+      font: "font-num",
+      title: "数字 0-9 规范描红字帖",
+      content: "0123456789"
+    }
+  };
+
+  // =========================================================================
+  // Application State
+  // =========================================================================
+  const state = {
+    gridType: "tian",
+    content: "天地人你我他山水火木禾土大小多少",
+    layoutMode: "row-repeat",
+    colsPerRow: 12,
+    traceCount: 6,
+    flowRepeat: 2,
+    firstBlack: true,
+    traceOpacity: 0.28,
+    fontClass: "font-kai",
+    fontScale: 76,
+    gridColor: "#2e7d32",
+    showHeader: true,
+    sheetTitle: "小学生每日练字帖",
+    metaName: "",
+    metaClass: "",
+    metaDate: ""
+  };
+
+  // DOM References
+  const el = {
+    gridTypeGroup: document.getElementById("gridTypeGroup"),
+    contentInput: document.getElementById("contentInput"),
+    contentHint: document.getElementById("contentHint"),
+    pinyinEditorWrap: document.getElementById("pinyinEditorWrap"),
+    pinyinChips: document.getElementById("pinyinChips"),
+    layoutMode: document.getElementById("layoutMode"),
+    colsPerRow: document.getElementById("colsPerRow"),
+    colsVal: document.getElementById("colsVal"),
+    colsRow: document.getElementById("colsRow"),
+    traceCount: document.getElementById("traceCount"),
+    traceVal: document.getElementById("traceVal"),
+    traceCountRow: document.getElementById("traceCountRow"),
+    flowRepeat: document.getElementById("flowRepeat"),
+    flowRepeatVal: document.getElementById("flowRepeatVal"),
+    flowRepeatRow: document.getElementById("flowRepeatRow"),
+    firstBlack: document.getElementById("firstBlack"),
+    traceOpacity: document.getElementById("traceOpacity"),
+    opacityVal: document.getElementById("opacityVal"),
+    fontSelect: document.getElementById("fontSelect"),
+    fontScale: document.getElementById("fontScale"),
+    fontScaleVal: document.getElementById("fontScaleVal"),
+    colorGroup: document.getElementById("colorGroup"),
+    showHeader: document.getElementById("showHeader"),
+    sheetTitle: document.getElementById("sheetTitle"),
+    metaName: document.getElementById("metaName"),
+    metaClass: document.getElementById("metaClass"),
+    metaDate: document.getElementById("metaDate"),
+    btnPrint: document.getElementById("btnPrint"),
+    pageStats: document.getElementById("pageStats"),
+    toolbarInfo: document.getElementById("toolbarInfo"),
+    pagesContainer: document.getElementById("pagesContainer")
+  };
+
+  // =========================================================================
+  // SVG Vector Grid Generators (Razor-Sharp Print)
+  // =========================================================================
+  function svgTian(color) {
+    return `<svg class="cell-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect x="0.75" y="0.75" width="98.5" height="98.5" fill="none" stroke="${color}" stroke-width="1.5"/>
+      <line x1="50" y1="1" x2="50" y2="99" stroke="${color}" stroke-width="0.9" stroke-dasharray="3.5,3.5" opacity="0.65"/>
+      <line x1="1" y1="50" x2="99" y2="50" stroke="${color}" stroke-width="0.9" stroke-dasharray="3.5,3.5" opacity="0.65"/>
+    </svg>`;
+  }
+
+  function svgMi(color) {
+    return `<svg class="cell-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect x="0.75" y="0.75" width="98.5" height="98.5" fill="none" stroke="${color}" stroke-width="1.5"/>
+      <line x1="50" y1="1" x2="50" y2="99" stroke="${color}" stroke-width="0.9" stroke-dasharray="3.5,3.5" opacity="0.65"/>
+      <line x1="1" y1="50" x2="99" y2="50" stroke="${color}" stroke-width="0.9" stroke-dasharray="3.5,3.5" opacity="0.65"/>
+      <line x1="1" y1="1" x2="99" y2="99" stroke="${color}" stroke-width="0.8" stroke-dasharray="3.5,3.5" opacity="0.5"/>
+      <line x1="99" y1="1" x2="1" y2="99" stroke="${color}" stroke-width="0.8" stroke-dasharray="3.5,3.5" opacity="0.5"/>
+    </svg>`;
+  }
+
+  function svgPinyinTop(color) {
+    return `<svg class="cell-svg" viewBox="0 0 100 44" preserveAspectRatio="none">
+      <rect x="0.75" y="0.75" width="98.5" height="42.5" fill="none" stroke="${color}" stroke-width="1.3"/>
+      <line x1="1" y1="15" x2="99" y2="15" stroke="${color}" stroke-width="0.8" stroke-dasharray="3,3" opacity="0.7"/>
+      <line x1="1" y1="29" x2="99" y2="29" stroke="${color}" stroke-width="0.8" stroke-dasharray="3,3" opacity="0.7"/>
+    </svg>`;
+  }
+
+  function svgNumberCell(color) {
+    return `<svg class="cell-svg" viewBox="0 0 64 100" preserveAspectRatio="none">
+      <rect x="0.75" y="0.75" width="62.5" height="98.5" fill="none" stroke="${color}" stroke-width="1.4"/>
+      <line x1="32" y1="1" x2="32" y2="99" stroke="${color}" stroke-width="0.85" stroke-dasharray="3,3" opacity="0.55"/>
+      <line x1="1" y1="50" x2="63" y2="50" stroke="${color}" stroke-width="0.85" stroke-dasharray="3,3" opacity="0.65"/>
+    </svg>`;
+  }
+
+  function svgEnglishRow(color) {
+    return `<svg class="cell-svg" viewBox="0 0 1000 60" preserveAspectRatio="none">
+      <line x1="0" y1="4" x2="1000" y2="4" stroke="${color}" stroke-width="1.1" opacity="0.75"/>
+      <line x1="0" y1="22" x2="1000" y2="22" stroke="${color}" stroke-width="0.9" stroke-dasharray="5,4" opacity="0.8"/>
+      <line x1="0" y1="40" x2="1000" y2="40" stroke="${color}" stroke-width="1.25" opacity="0.95"/>
+      <line x1="0" y1="56" x2="1000" y2="56" stroke="${color}" stroke-width="1.1" opacity="0.75"/>
+    </svg>`;
+  }
+
+  // =========================================================================
+  // Helpers
+  // =========================================================================
+  function getPinyin(ch) {
+    if (customPinyin[ch] !== undefined) return customPinyin[ch];
+    if (PINYIN_DICT[ch]) return PINYIN_DICT[ch];
+    return "";
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function extractUniqueChars(text) {
+    const seen = new Set();
+    const list = [];
+    for (const ch of text) {
+      if (/\s/.test(ch)) continue;
+      if (!seen.has(ch)) {
+        seen.add(ch);
+        list.push(ch);
+      }
+    }
+    return list;
+  }
+
+  function syncPinyinEditor() {
+    if (state.gridType !== "pinyin") {
+      el.pinyinEditorWrap.classList.remove("visible");
+      return;
+    }
+    el.pinyinEditorWrap.classList.add("visible");
+    const chars = extractUniqueChars(state.content).slice(0, 60);
+    el.pinyinChips.innerHTML = "";
+    chars.forEach(ch => {
+      const chip = document.createElement("div");
+      chip.className = "pinyin-chip";
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = getPinyin(ch);
+      inp.placeholder = "拼音";
+      inp.addEventListener("input", (e) => {
+        customPinyin[ch] = e.target.value;
+        renderPages();
+      });
+      const sp = document.createElement("span");
+      sp.textContent = ch;
+      chip.appendChild(inp);
+      chip.appendChild(sp);
+      el.pinyinChips.appendChild(chip);
+    });
+  }
+
+  function updateControlsVisibility() {
+    const isEng = state.gridType === "english";
+    const isFlow = state.layoutMode === "flow";
+
+    el.colsRow.style.display = isEng ? "none" : "flex";
+    el.traceCountRow.style.display = (!isFlow) ? "flex" : "none";
+    el.flowRepeatRow.style.display = (isFlow) ? "flex" : "none";
+
+    if (isEng) {
+      el.contentHint.textContent = "每行一个单词或字母组";
+      el.traceCount.max = 10;
+      if (state.traceCount > 10) {
+        state.traceCount = 5;
+        el.traceCount.value = 5;
+      }
+      el.traceVal.textContent = state.traceCount + "次";
+    } else {
+      el.contentHint.textContent = state.gridType === "number" ? "输入数字 0-9 或算式" : "支持任意汉字与标点";
+      el.traceCount.max = state.colsPerRow;
+      if (state.traceCount > state.colsPerRow) {
+        state.traceCount = state.colsPerRow;
+        el.traceCount.value = state.colsPerRow;
+      }
+      el.traceVal.textContent = state.traceCount + "格";
+    }
+
+    el.colsVal.textContent = state.colsPerRow + "格";
+    el.flowRepeatVal.textContent = state.flowRepeat + "遍";
+    el.opacityVal.textContent = Math.round(state.traceOpacity * 100) + "%";
+    el.fontScaleVal.textContent = state.fontScale + "%";
+  }
+
+  // =========================================================================
+  // Build Logical Rows for Rendering & Exact Pagination
+  // =========================================================================
+  function buildRows() {
+    const raw = (state.content || "").trim();
+    const rows = [];
+
+    if (state.gridType === "english") {
+      // Split by newline; each non-empty line is a practice row (or tokens)
+      const lines = raw ? raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : ["Aa Bb Cc Dd"];
+      if (state.layoutMode === "row-repeat") {
+        lines.forEach(line => {
+          const items = [];
+          const count = Math.max(1, state.traceCount + (state.firstBlack ? 1 : 0));
+          for (let i = 0; i < count; i++) {
+            items.push({
+              text: line,
+              isDemo: state.firstBlack && i === 0,
+              isTrace: !(state.firstBlack && i === 0)
+            });
+          }
+          rows.push({ kind: "english", items });
+        });
+      } else {
+        // Sequential flow repeated N times
+        for (let rep = 0; rep < state.flowRepeat; rep++) {
+          lines.forEach(line => {
+            rows.push({
+              kind: "english",
+              items: [{ text: line, isDemo: state.firstBlack && rep === 0, isTrace: !(state.firstBlack && rep === 0) }]
+            });
+          });
+        }
+      }
+      return rows;
+    }
+
+    // Chinese (tian / mi / pinyin) or Number grid
+    const cols = state.colsPerRow;
+    if (state.layoutMode === "row-repeat") {
+      const chars = raw ? Array.from(raw).filter(ch => !/\s/.test(ch)) : ["永"];
+      chars.forEach(ch => {
+        const cells = [];
+        for (let c = 0; c < cols; c++) {
+          if (state.firstBlack && c === 0) {
+            cells.push({ ch, mode: "demo" });
+          } else if (c < (state.firstBlack ? 1 + state.traceCount : state.traceCount)) {
+            cells.push({ ch, mode: "trace" });
+          } else {
+            cells.push({ ch: "", mode: "blank" });
+          }
+        }
+        rows.push({ kind: state.gridType, cells });
+      });
+    } else {
+      // Sequential flow mode: respect line breaks (ideal for poems!)
+      const paragraphs = raw ? raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : ["床前明月光，疑是地上霜。"];
+      for (let rep = 0; rep < state.flowRepeat; rep++) {
+        const isFirstRep = (rep === 0 && state.firstBlack);
+        paragraphs.forEach(p => {
+          const chars = Array.from(p).filter(ch => !/\s/.test(ch));
+          for (let i = 0; i < chars.length; i += cols) {
+            const slice = chars.slice(i, i + cols);
+            const cells = [];
+            for (let c = 0; c < cols; c++) {
+              if (c < slice.length) {
+                cells.push({ ch: slice[c], mode: isFirstRep ? "demo" : "trace" });
+              } else {
+                cells.push({ ch: "", mode: "blank" });
+              }
+            }
+            rows.push({ kind: state.gridType, cells });
+          }
+        });
+      }
+    }
+
+    return rows;
+  }
+
+  // =========================================================================
+  // Compute Exact Row Height (mm) & Rows Per A4 Page (Zero Row Splits!)
+  // =========================================================================
+  function getLayoutMetrics() {
+    // A4 inner usable width = 210 - 28 = 182mm
+    // A4 inner usable height = 297 - 23 = 274mm
+    const usableW = 182;
+    const usableH = 274;
+    const headerH = state.showHeader ? 16.5 : 0; // mm on page 1
+    const footerH = 7; // mm on every page
+    const cols = state.colsPerRow;
+
+    let cellW, cellH, pinyinH = 0, rowGap, rowTotalH;
+
+    if (state.gridType === "english") {
+      rowGap = 3.2;
+      rowTotalH = 15.2;
+      cellW = usableW;
+      cellH = 15.2;
+    } else if (state.gridType === "number") {
+      cellW = usableW / cols;
+      cellH = Math.min(cellW * 1.48, 22);
+      rowGap = 3.0;
+      rowTotalH = cellH;
+    } else if (state.gridType === "pinyin") {
+      cellW = usableW / cols;
+      cellH = cellW;
+      pinyinH = cellW * 0.44;
+      rowGap = 3.2;
+      rowTotalH = cellH + pinyinH;
+    } else {
+      // tian / mi
+      cellW = usableW / cols;
+      cellH = cellW;
+      rowGap = 2.8;
+      rowTotalH = cellH;
+    }
+
+    const availPage1 = usableH - headerH - footerH;
+    const availPageN = usableH - footerH;
+
+    const rowsPage1 = Math.max(1, Math.floor((availPage1 + rowGap) / (rowTotalH + rowGap)));
+    const rowsPageN = Math.max(1, Math.floor((availPageN + rowGap) / (rowTotalH + rowGap)));
+
+    return { cellW, cellH, pinyinH, rowGap, rowTotalH, rowsPage1, rowsPageN };
+  }
+
+  // =========================================================================
+  // Render Row HTML
+  // =========================================================================
+  function renderRowHtml(row, m) {
+    const color = state.gridColor;
+    const op = state.traceOpacity;
+    const fontCls = state.gridType === "number" ? "font-num" : state.fontClass;
+
+    if (row.kind === "english") {
+      const fontSizeMm = (m.cellH * 0.62 * (state.fontScale / 76)).toFixed(2);
+      const tokensHtml = row.items.map(it => {
+        const style = it.isDemo
+          ? `color:#111827;opacity:1;`
+          : `color:#111827;opacity:${op};`;
+        return `<span class="eng-token ${fontCls}" style="font-size:${fontSizeMm}mm;${style}">${escapeHtml(it.text)}</span>`;
+      }).join("");
+      return `<div class="eng-row" style="height:${m.cellH}mm;">
+        ${svgEnglishRow(color)}
+        <div class="eng-text-layer">${tokensHtml}</div>
+      </div>`;
+    }
+
+    if (row.kind === "pinyin") {
+      const charFontMm = (m.cellH * (state.fontScale / 100)).toFixed(2);
+      const pyFontMm = (m.pinyinH * 0.56).toFixed(2);
+      const cellsHtml = row.cells.map(cell => {
+        const py = cell.ch ? getPinyin(cell.ch) : "";
+        const charStyle = cell.mode === "demo"
+          ? `color:#111827;opacity:1;`
+          : cell.mode === "trace"
+            ? `color:#111827;opacity:${op};`
+            : `opacity:0;`;
+        const pyStyle = cell.mode === "demo"
+          ? `color:#1f2937;opacity:1;`
+          : cell.mode === "trace"
+            ? `color:#1f2937;opacity:${Math.min(0.85, op + 0.15)};`
+            : `opacity:0;`;
+
+        return `<div class="pinyin-cell-wrap" style="width:${m.cellW.toFixed(3)}mm;">
+          <div class="pinyin-top" style="height:${m.pinyinH.toFixed(3)}mm;">
+            ${svgPinyinTop(color)}
+            <span class="pinyin-text" style="font-size:${pyFontMm}mm;${pyStyle}">${escapeHtml(py)}</span>
+          </div>
+          <div class="pinyin-bottom" style="height:${m.cellH.toFixed(3)}mm;">
+            ${svgTian(color)}
+            <span class="cell-char ${fontCls}" style="font-size:${charFontMm}mm;${charStyle}">${escapeHtml(cell.ch)}</span>
+          </div>
+        </div>`;
+      }).join("");
+      return `<div class="grid-row">${cellsHtml}</div>`;
+    }
+
+    // tian / mi / number
+    const svgFn = row.kind === "mi" ? svgMi : (row.kind === "number" ? svgNumberCell : svgTian);
+    const charFontMm = (Math.min(m.cellW, m.cellH) * (state.fontScale / 100)).toFixed(2);
+
+    const cellsHtml = row.cells.map(cell => {
+      const charStyle = cell.mode === "demo"
+        ? `color:#111827;opacity:1;`
+        : cell.mode === "trace"
+          ? `color:#111827;opacity:${op};`
+          : `opacity:0;`;
+      return `<div class="char-cell" style="width:${m.cellW.toFixed(3)}mm;height:${m.cellH.toFixed(3)}mm;">
+        ${svgFn(color)}
+        <span class="cell-char ${fontCls}" style="font-size:${charFontMm}mm;${charStyle}">${escapeHtml(cell.ch)}</span>
+      </div>`;
+    }).join("");
+
+    return `<div class="grid-row">${cellsHtml}</div>`;
+  }
+
+  function renderHeaderHtml() {
+    if (!state.showHeader) return "";
+    const title = escapeHtml(state.sheetTitle || "每日练字帖");
+    const name = escapeHtml(state.metaName);
+    const cls = escapeHtml(state.metaClass);
+    const dt = escapeHtml(state.metaDate);
+    return `<div class="sheet-header" style="--grid-color:${state.gridColor};">
+      <div class="sheet-title">${title}</div>
+      <div class="sheet-meta">
+        <span class="meta-item">班级：<span class="meta-line">${cls || "&nbsp;"}</span></span>
+        <span class="meta-item">姓名：<span class="meta-line">${name || "&nbsp;"}</span></span>
+        <span class="meta-item">日期：<span class="meta-line" style="min-width:74px;">${dt || "&nbsp;"}</span></span>
+      </div>
+    </div>`;
+  }
+
+  // =========================================================================
+  // Master Render Function (Paginates into Clean A4 Pages)
+  // =========================================================================
+  function renderPages() {
+    updateControlsVisibility();
+    const rows = buildRows();
+    const m = getLayoutMetrics();
+
+    // Pad with blank practice rows if fewer than 1 full page?
+    // Keep at least 1 page cleanly filled with user rows, and fill remaining lines on the last page ONLY if user has < 1 page?
+    // Better: render user rows + optionally fill remaining blank rows on the last page so A4 looks complete and ready to write!
+    const pages = [];
+    let idx = 0;
+    while (idx < rows.length || pages.length === 0) {
+      const limit = pages.length === 0 ? m.rowsPage1 : m.rowsPageN;
+      const chunk = rows.slice(idx, idx + limit);
+      idx += limit;
+      pages.push(chunk);
+    }
+
+    // Fill remaining rows on the last page with blank practice grids so there's no awkward empty half-page!
+    const lastLimit = pages.length === 1 ? m.rowsPage1 : m.rowsPageN;
+    const lastChunk = pages[pages.length - 1];
+    while (lastChunk.length < lastLimit) {
+      if (state.gridType === "english") {
+        lastChunk.push({ kind: "english", items: [] });
+      } else {
+        const blankCells = Array.from({ length: state.colsPerRow }, () => ({ ch: "", mode: "blank" }));
+        lastChunk.push({ kind: state.gridType, cells: blankCells });
+      }
+    }
+
+    const totalPages = pages.length;
+    const html = pages.map((pageRows, pIdx) => {
+      const header = pIdx === 0 ? renderHeaderHtml() : "";
+      const rowsHtml = pageRows.map(r => renderRowHtml(r, m)).join("");
+      return `<section class="a4-page">
+        ${header}
+        <div class="sheet-body" style="--row-gap:${m.rowGap}mm;">
+          ${rowsHtml}
+        </div>
+        <div class="sheet-footer">
+          <span>${escapeHtml(state.sheetTitle || "A4 练字帖")}</span>
+          <span>第 ${pIdx + 1} 页 / 共 ${totalPages} 页</span>
+        </div>
+      </section>`;
+    }).join("");
+
+    el.pagesContainer.innerHTML = html;
+    el.pageStats.textContent = `当前共 ${totalPages} 页 A4 · 打印时请关闭页眉页脚并勾选背景图形`;
+    el.toolbarInfo.textContent = `A4 纵向 (210 × 297 mm) · 共 ${totalPages} 页 · 每页 ${pages.length === 1 ? m.rowsPage1 : m.rowsPageN} 行`;
+  }
+
+  // =========================================================================
+  // Event Listeners
+  // =========================================================================
+  el.gridTypeGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest(".grid-btn");
+    if (!btn) return;
+    state.gridType = btn.dataset.type;
+    el.gridTypeGroup.querySelectorAll(".grid-btn").forEach(b => b.classList.toggle("active", b === btn));
+
+    // Auto-select sensible font for English / Chinese
+    if (state.gridType === "english" && !state.fontClass.startsWith("font-eng")) {
+      state.fontClass = "font-eng-hand";
+      el.fontSelect.value = state.fontClass;
+    } else if (state.gridType !== "english" && state.fontClass.startsWith("font-eng")) {
+      state.fontClass = "font-kai";
+      el.fontSelect.value = state.fontClass;
+    }
+
+    syncPinyinEditor();
+    renderPages();
+  });
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      state.gridType = p.type;
+      state.layoutMode = p.layoutMode;
+      state.colsPerRow = p.colsPerRow;
+      state.traceCount = p.traceCount;
+      state.flowRepeat = p.flowRepeat;
+      state.fontClass = p.font;
+      state.sheetTitle = p.title;
+      state.content = p.content;
+
+      // Sync UI inputs
+      el.gridTypeGroup.querySelectorAll(".grid-btn").forEach(b => b.classList.toggle("active", b.dataset.type === state.gridType));
+      el.layoutMode.value = state.layoutMode;
+      el.colsPerRow.value = state.colsPerRow;
+      el.traceCount.value = state.traceCount;
+      el.flowRepeat.value = state.flowRepeat;
+      el.fontSelect.value = state.fontClass;
+      el.sheetTitle.value = state.sheetTitle;
+      el.contentInput.value = state.content;
+
+      syncPinyinEditor();
+      renderPages();
+    });
+  });
+
+  el.contentInput.addEventListener("input", () => {
+    state.content = el.contentInput.value;
+    syncPinyinEditor();
+    renderPages();
+  });
+
+  el.layoutMode.addEventListener("change", () => {
+    state.layoutMode = el.layoutMode.value;
+    renderPages();
+  });
+
+  el.colsPerRow.addEventListener("input", () => {
+    state.colsPerRow = parseInt(el.colsPerRow.value, 10);
+    renderPages();
+  });
+
+  el.traceCount.addEventListener("input", () => {
+    state.traceCount = parseInt(el.traceCount.value, 10);
+    renderPages();
+  });
+
+  el.flowRepeat.addEventListener("input", () => {
+    state.flowRepeat = parseInt(el.flowRepeat.value, 10);
+    renderPages();
+  });
+
+  el.firstBlack.addEventListener("change", () => {
+    state.firstBlack = el.firstBlack.checked;
+    renderPages();
+  });
+
+  el.traceOpacity.addEventListener("input", () => {
+    state.traceOpacity = parseInt(el.traceOpacity.value, 10) / 100;
+    renderPages();
+  });
+
+  el.fontSelect.addEventListener("change", () => {
+    state.fontClass = el.fontSelect.value;
+    renderPages();
+  });
+
+  el.fontScale.addEventListener("input", () => {
+    state.fontScale = parseInt(el.fontScale.value, 10);
+    renderPages();
+  });
+
+  el.colorGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest(".color-btn");
+    if (!btn) return;
+    state.gridColor = btn.dataset.color;
+    el.colorGroup.querySelectorAll(".color-btn").forEach(b => b.classList.toggle("active", b === btn));
+    renderPages();
+  });
+
+  el.showHeader.addEventListener("change", () => {
+    state.showHeader = el.showHeader.checked;
+    renderPages();
+  });
+
+  el.sheetTitle.addEventListener("input", () => {
+    state.sheetTitle = el.sheetTitle.value;
+    renderPages();
+  });
+  el.metaName.addEventListener("input", () => {
+    state.metaName = el.metaName.value;
+    renderPages();
+  });
+  el.metaClass.addEventListener("input", () => {
+    state.metaClass = el.metaClass.value;
+    renderPages();
+  });
+  el.metaDate.addEventListener("input", () => {
+    state.metaDate = el.metaDate.value;
+    renderPages();
+  });
+
+  el.btnPrint.addEventListener("click", () => {
+    window.print();
+  });
+
+  // Initial load
+  el.contentInput.value = state.content;
+  syncPinyinEditor();
+  renderPages();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

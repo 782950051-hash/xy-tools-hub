@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>婚宴拖拽排座与备婚看板</title>
+<style>
+:root {
+  --bg: #fdf8f6;
+  --surface: #ffffff;
+  --surface-2: #faf1ee;
+  --primary: #b85d6f;
+  --primary-dark: #944455;
+  --primary-light: #f6e4e8;
+  --gold: #c69c6d;
+  --gold-light: #f9f3eb;
+  --text: #2f2527;
+  --muted: #7a6b6e;
+  --border: #ebdadd;
+  --success: #3d8b6c;
+  --warn: #d4882f;
+  --danger: #c94a4a;
+  --radius: 12px;
+  --shadow: 0 4px 16px rgba(148, 68, 85, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: linear-gradient(135deg, #a64d60 0%, #c6727f 60%, #d49b82 100%);
+  color: #fff;
+  padding: 18px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: 0 4px 18px rgba(166, 77, 96, 0.22);
+}
+.brand h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+.brand p { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+.header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-light { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+.btn-light:hover { background: rgba(255,255,255,0.32); }
+.btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+.btn-outline:hover { background: var(--primary-light); }
+.btn-danger { background: #fff; color: var(--danger); border: 1px solid #f0c9c9; }
+.btn-danger:hover { background: #fdf0f0; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.container { max-width: 1440px; margin: 0 auto; padding: 18px 20px 40px; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.kpi-label { font-size: 12px; color: var(--muted); }
+.kpi-val { font-size: 24px; font-weight: 700; color: var(--primary-dark); margin-top: 4px; }
+.kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+.tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.seating-layout {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .seating-layout { grid-template-columns: 1fr; }
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+.panel-title { font-size: 15px; font-weight: 700; color: var(--text); }
+
+.filter-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.input, select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  background: #fff;
+  color: var(--text);
+}
+.input:focus, select:focus { outline: none; border-color: var(--primary); }
+.filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.drop-zone {
+  min-height: 120px;
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  background: var(--bg);
+  transition: background 0.15s, border-color 0.15s;
+}
+.drop-zone.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.guest-list { display: flex; flex-direction: column; gap: 7px; max-height: 560px; overflow-y: auto; }
+.guest-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: grab;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.guest-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.07); }
+.guest-card.dragging { opacity: 0.45; }
+.guest-card.side-bride { border-left-color: #d46a84; }
+.guest-card.side-groom { border-left-color: #4f7cac; }
+.guest-card.side-both { border-left-color: #c69c6d; }
+.guest-main { flex: 1; min-width: 0; }
+.guest-name { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.guest-meta { font-size: 11px; color: var(--muted); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 4px; }
+.tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--primary-dark);
+}
+.tag-vip { background: #fdf0d5; color: #9c6514; }
+.tag-veg { background: #e3f4ea; color: #2b7554; }
+.tag-halal { background: #e6f0fb; color: #2e5f99; }
+.tag-kid { background: #f3e8ff; color: #6e3fa3; }
+.tag-elder { background: #fce8e8; color: #a63d3d; }
+.guest-ops { display: flex; gap: 4px; }
+.icon-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--primary-dark); }
+
+.tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 14px;
+}
+.table-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.table-card.vip-table { border-color: var(--gold); background: linear-gradient(180deg, #fffdf9 0%, #fff 40%); }
+.table-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.table-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.table-note { font-size: 11px; color: var(--muted); }
+.cap-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--primary-dark);
+  white-space: nowrap;
+}
+.cap-badge.full { background: #e3f4ea; color: #2b7554; }
+.cap-badge.over { background: #fce8e8; color: var(--danger); }
+.cap-bar { height: 5px; background: #f1e6e8; border-radius: 999px; overflow: hidden; }
+.cap-bar-fill { height: 100%; background: var(--primary); transition: width 0.2s; }
+.cap-bar-fill.over { background: var(--danger); }
+.table-seats { min-height: 130px; display: flex; flex-direction: column; gap: 6px; }
+.empty-hint {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 28px 8px;
+}
+
+/* Timeline checklist */
+.timeline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.progress-wrap {
+  flex: 1;
+  min-width: 220px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.progress-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+.progress-track { height: 8px; background: #f3e4e7; border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--gold)); transition: width 0.25s; }
+
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 14px;
+}
+.stage-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.stage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--surface-2);
+}
+.stage-title { font-size: 14px; font-weight: 700; color: var(--primary-dark); }
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 6px;
+  border-radius: 8px;
+  transition: background 0.12s;
+}
+.task-item:hover { background: var(--bg); }
+.task-item input[type="checkbox"] { margin-top: 3px; accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+.task-text { flex: 1; font-size: 13px; }
+.task-text.done { text-decoration: line-through; color: var(--muted); }
+.task-owner { font-size: 11px; color: var(--muted); display: block; margin-top: 1px; }
+
+/* Modal */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(35, 20, 24, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-box {
+  background: #fff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.2);
+}
+.modal-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.tag-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* Toast */
+.toast-wrap {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  background: #2f2527;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  animation: fadeIn 0.2s ease;
+}
+.toast.ok { background: var(--success); }
+.toast.warn { background: var(--warn); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+@media print {
+  header .header-actions, .tabs, .filter-bar, .guest-ops, .no-print { display: none !important; }
+  body { background: #fff; }
+  header { background: #fff; color: #000; border-bottom: 2px solid #b85d6f; box-shadow: none; padding: 10px 0; }
+  .seating-layout { grid-template-columns: 1fr; }
+  .tables-grid { grid-template-columns: repeat(2, 1fr); }
+  .panel, .table-card, .stage-card, .kpi-card { box-shadow: none; break-inside: avoid; }
+  .tab-panel { display: block !important; margin-bottom: 20px; }
+  @page { size: A4 portrait; margin: 12mm; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>婚宴拖拽排座与备婚看板</h1>
+    <p>纯本地离线运行 · 自动保存至浏览器 · 支持拖拽排座、忌口标记与A4打印</p>
+  </div>
+  <div class="header-actions no-print">
+    <button class="btn btn-light" onclick="openGuestModal()">+ 新增宾客</button>
+    <button class="btn btn-light" onclick="openTableModal()">+ 新增餐桌</button>
+    <button class="btn btn-light" onclick="exportJSON()">导出JSON备份</button>
+    <label class="btn btn-light" style="cursor:pointer;">
+      导入备份<input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    </label>
+    <button class="btn btn-light" onclick="window.print()">A4打印排座表</button>
+    <button class="btn btn-light" onclick="resetDemo()">恢复示例</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="tabs no-print">
+    <button class="tab-btn active" data-tab="seating" onclick="switchTab('seating')">婚宴拖拽排座</button>
+    <button class="tab-btn" data-tab="timeline" onclick="switchTab('timeline')">备婚时间轴清单</button>
+  </div>
+
+  <!-- Tab 1: Seating -->
+  <div id="tab-seating" class="tab-panel active">
+    <div class="seating-layout">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">待排座宾客池 (<span id="unassignedCount">0</span>人)</div>
+          <button class="btn btn-outline btn-sm no-print" onclick="openGuestModal()">+ 添加</button>
+        </div>
+        <div class="filter-bar no-print">
+          <input type="text" class="input" id="searchInput" placeholder="搜索姓名、关系或备注..." oninput="renderAll()">
+          <div class="filter-row">
+            <select id="sideFilter" onchange="renderAll()">
+              <option value="all">全部来源方</option>
+              <option value="男方">男方亲友</option>
+              <option value="女方">女方亲友</option>
+              <option value="共同">共同好友</option>
+            </select>
+            <select id="tagFilter" onchange="renderAll()">
+              <option value="all">全部特殊标签</option>
+              <option value="VIP">VIP主宾</option>
+              <option value="素食">素食</option>
+              <option value="清真">清真</option>
+              <option value="儿童椅">需儿童椅</option>
+              <option value="长辈">长辈/行动不便</option>
+              <option value="过敏">过敏忌口</option>
+            </select>
+          </div>
+        </div>
+        <div class="drop-zone guest-list" id="unassignedZone" data-table-id="unassigned"
+             ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'unassigned')">
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-head" style="margin-bottom:10px;">
+          <div class="panel-title">宴会厅桌位布局（拖拽宾客卡片到对应餐桌）</div>
+          <button class="btn btn-primary btn-sm no-print" onclick="openTableModal()">+ 新增餐桌</button>
+        </div>
+        <div class="tables-grid" id="tablesGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Timeline -->
+  <div id="tab-timeline" class="tab-panel">
+    <div class="timeline-controls no-print">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span><strong>备婚总进度</strong></span>
+          <span id="progressText">0 / 0 (0%)</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+      <select id="stageSelect" style="width:170px;">
+        <option value="婚前6个月">婚前6个月</option>
+        <option value="婚前3个月">婚前3个月</option>
+        <option value="婚前1个月">婚前1个月</option>
+        <option value="婚前1周">婚前1周</option>
+        <option value="婚礼当天">婚礼当天</option>
+      </select>
+      <input type="text" class="input" id="newTaskTitle" placeholder="输入新增备婚事项..." style="width:240px;">
+      <input type="text" class="input" id="newTaskOwner" placeholder="负责人(如新郎/新娘)" style="width:150px;">
+      <button class="btn btn-primary" onclick="addTask()">+ 添加事项</button>
+    </div>
+    <div class="stage-grid" id="stageGrid"></div>
+  </div>
+</div>
+
+<!-- Guest Modal -->
+<div class="modal-mask" id="guestModal">
+  <div class="modal-box">
+    <div class="modal-title" id="guestModalTitle">新增宾客</div>
+    <input type="hidden" id="editGuestId">
+    <div class="form-group">
+      <label>宾客姓名 / 称呼 *</label>
+      <input type="text" class="input" id="gName" placeholder="如：林大伯一家、王晓明">
+    </div>
+    <div class="filter-row">
+      <div class="form-group">
+        <label>人数</label>
+        <input type="number" class="input" id="gCount" min="1" max="10" value="1">
+      </div>
+      <div class="form-group">
+        <label>亲友来源</label>
+        <select id="gSide">
+          <option value="男方">男方</option>
+          <option value="女方">女方</option>
+          <option value="共同">共同</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>关系与备注</label>
+      <input type="text" class="input" id="gNote" placeholder="如：大学室友、对海鲜过敏">
+    </div>
+    <div class="form-group">
+      <label>分配餐桌</label>
+      <select id="gTable"></select>
+    </div>
+    <div class="form-group">
+      <label>特殊标签（可多选）</label>
+      <div class="tag-checks" id="gTags">
+        <label class="tag-check"><input type="checkbox" value="VIP"> VIP主宾</label>
+        <label class="tag-check"><input type="checkbox" value="素食"> 素食</label>
+        <label class="tag-check"><input type="checkbox" value="清真"> 清真</label>
+        <label class="tag-check"><input type="checkbox" value="儿童椅"> 儿童椅</label>
+        <label class="tag-check"><input type="checkbox" value="长辈"> 长辈</label>
+        <label class="tag-check"><input type="checkbox" value="过敏"> 过敏忌口</label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('guestModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveGuest()">保存宾客</button>
+    </div>
+  </div>
+</div>
+
+<!-- Table Modal -->
+<div class="modal-mask" id="tableModal">
+  <div class="modal-box">
+    <div class="modal-title" id="tableModalTitle">新增餐桌</div>
+    <input type="hidden" id="editTableId">
+    <div class="form-group">
+      <label>餐桌名称 *</label>
+      <input type="text" class="input" id="tName" placeholder="如：7号桌 · 新娘闺蜜团">
+    </div>
+    <div class="filter-row">
+      <div class="form-group">
+        <label>标准座位数</label>
+        <input type="number" class="input" id="tCap" min="4" max="20" value="10">
+      </div>
+      <div class="form-group">
+        <label>是否为主桌/VIP桌</label>
+        <select id="tVip">
+          <option value="0">普通宾客桌</option>
+          <option value="1">主桌 / VIP桌</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>位置/区域说明</label>
+      <input type="text" class="input" id="tNote" placeholder="如：主舞台正前方左侧">
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('tableModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveTable()">保存餐桌</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const STORAGE_KEY = 'wedding_seating_board_v1';
+const STAGES = ['婚前6个月', '婚前3个月', '婚前1个月', '婚前1周', '婚礼当天'];
+
+function getDefaultData() {
+  return {
+    tables: [
+      { id: 't1', name: '主桌 · 双方至亲', cap: 10, vip: true, note: '主舞台正前方核心位' },
+      { id: 't2', name: '2号桌 · 男方长辈亲属', cap: 10, vip: false, note: '舞台左侧靠通道' },
+      { id: 't3', name: '3号桌 · 女方长辈亲属', cap: 10, vip: false, note: '舞台右侧靠通道' },
+      { id: 't4', name: '4号桌 · 大学同窗好友', cap: 10, vip: false, note: '中区靠近甜品台' },
+      { id: 't5', name: '5号桌 · 职场同事伙伴', cap: 10, vip: false, note: '中区右侧' },
+      { id: 't6', name: '6号桌 · 伴郎伴娘与发小', cap: 10, vip: false, note: '靠近灯光音响区' }
+    ],
+    guests: [
+      { id: 'g1', name: '男方父母', count: 2, side: '男方', note: '新郎父母', tags: ['VIP', '长辈'], tableId: 't1' },
+      { id: 'g2', name: '女方父母', count: 2, side: '女方', note: '新娘父母', tags: ['VIP', '长辈'], tableId: 't1' },
+      { id: 'g3', name: '男方爷爷奶奶', count: 2, side: '男方', note: '安排靠过道方便出入', tags: ['VIP', '长辈'], tableId: 't1' },
+      { id: 'g4', name: '女方外公外婆', count: 2, side: '女方', note: '低糖清淡饮食', tags: ['VIP', '长辈'], tableId: 't1' },
+      { id: 'g5', name: '证婚人陈教授夫妇', count: 2, side: '共同', note: '上台致辞嘉宾', tags: ['VIP'], tableId: 't1' },
+      { id: 'g6', name: '大伯一家', count: 3, side: '男方', note: '带5岁小朋友', tags: ['儿童椅'], tableId: 't2' },
+      { id: 'g7', name: '二姑妈夫妇', count: 2, side: '男方', note: '长期吃素', tags: ['素食', '长辈'], tableId: 't2' },
+      { id: 'g8', name: '表哥周明夫妇', count: 2, side: '男方', note: '负责接亲车队', tags: [], tableId: 't2' },
+      { id: 'g9', name: '舅舅一家', count: 3, side: '女方', note: '远道而来已订酒店', tags: ['长辈'], tableId: 't3' },
+      { id: 'g10', name: '小姨夫妇', count: 2, side: '女方', note: '对坚果过敏', tags: ['过敏'], tableId: 't3' },
+      { id: 'g11', name: '林思雨（闺蜜）', count: 1, side: '女方', note: '伴娘团成员', tags: [], tableId: 't6' },
+      { id: 'g12', name: '陆子昂（发小）', count: 2, side: '男方', note: '伴郎+家属', tags: [], tableId: 't6' },
+      { id: 'g13', name: '大学室友张磊夫妇', count: 2, side: '男方', note: '本科同宿舍', tags: [], tableId: 't4' },
+      { id: 'g14', name: '大学同学苏晴', count: 1, side: '女方', note: '回族需清真餐', tags: ['清真'], tableId: 't4' },
+      { id: 'g15', name: '研究生同学王浩', count: 2, side: '共同', note: '携伴侣出席', tags: [], tableId: 't4' },
+      { id: 'g16', name: '部门主管李总', count: 1, side: '男方', note: '公司领导', tags: ['VIP'], tableId: 't5' },
+      { id: 'g17', name: '产品组同事（3人）', count: 3, side: '女方', note: '一起拼车到场', tags: [], tableId: 't5' },
+      { id: 'g18', name: '设计组小赵', count: 1, side: '女方', note: '帮忙拍花絮', tags: [], tableId: 'unassigned' },
+      { id: 'g19', name: '高中班长刘洋一家', count: 3, side: '男方', note: '带2岁宝宝', tags: ['儿童椅'], tableId: 'unassigned' },
+      { id: 'g20', name: '摄影师朋友老陈', count: 1, side: '共同', note: '素食偏好', tags: ['素食'], tableId: 'unassigned' },
+      { id: 'g21', name: '表妹许安琪', count: 2, side: '女方', note: '负责签到台礼金', tags: [], tableId: 'unassigned' }
+    ],
+    tasks: [
+      { id: 'k1', stage: '婚前6个月', title: '确定婚期、预算总盘子与宾客大致桌数', owner: '双方共同', done: true },
+      { id: 'k2', stage: '婚前6个月', title: '考察并预订婚宴酒店（确认厅高、屏幕、停车券）', owner: '双方共同', done: true },
+      { id: 'k3', stage: '婚前6个月', title: '预订四大金刚（司仪、摄影、摄像、化妆）', owner: '新娘', done: true },
+      { id: 'k4', stage: '婚前3个月', title: '拍摄婚纱照并完成选片精修', owner: '双方共同', done: true },
+      { id: 'k5', stage: '婚前3个月', title: '定制/租赁婚纱礼服、秀禾服及新郎西装', owner: '双方共同', done: false },
+      { id: 'k6', stage: '婚前3个月', title: '确认婚庆布置方案与花艺主色调', owner: '新娘', done: false },
+      { id: 'k7', stage: '婚前1个月', title: '发出请柬并统计宾客出席人数与饮食忌口', owner: '双方共同', done: false },
+      { id: 'k8', stage: '婚前1个月', title: '完成婚宴拖拽排座并核对儿童椅/素食/清真需求', owner: '双方共同', done: false },
+      { id: 'k9', stage: '婚前1个月', title: '采购喜糖、伴手礼、烟酒茶水及晨袍道具', owner: '新郎', done: false },
+      { id: 'k10', stage: '婚前1周', title: '与司仪、督导、酒店对接最终流程表与音乐清单', owner: '双方共同', done: false },
+      { id: 'k11', stage: '婚前1周', title: '准备大中小红包、礼金簿、签到笔与备用应急包', owner: '伴娘/总管', done: false },
+      { id: 'k12', stage: '婚前1周', title: '打印A4桌位引导图并交付酒店与迎宾人员', owner: '新郎', done: false },
+      { id: 'k13', stage: '婚礼当天', title: '晨起妆造、接亲堵门游戏与敬茶仪式', owner: '摄影/督导', done: false },
+      { id: 'k14', stage: '婚礼当天', title: '彩排走位、迎宾签到与礼金核对入箱', owner: '总管/财务', done: false },
+      { id: 'k15', stage: '婚礼当天', title: '仪式开场、敬酒环节及酒店尾款结清', owner: '双方总管', done: false }
+    ]
+  };
+}
+
+let state = loadState();
+let dragGuestId = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.tables) && Array.isArray(parsed.guests) && Array.isArray(parsed.tasks)) {
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return getDefaultData();
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function toast(msg, type = '') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+}
+
+function tagClass(t) {
+  if (t === 'VIP') return 'tag-vip';
+  if (t === '素食') return 'tag-veg';
+  if (t === '清真') return 'tag-halal';
+  if (t === '儿童椅') return 'tag-kid';
+  if (t === '长辈' || t === '过敏') return 'tag-elder';
+  return '';
+}
+
+function sideClass(s) {
+  if (s === '女方') return 'side-bride';
+  if (s === '男方') return 'side-groom';
+  return 'side-both';
+}
+
+function guestMatchesFilter(g) {
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const side = document.getElementById('sideFilter').value;
+  const tag = document.getElementById('tagFilter').value;
+  if (side !== 'all' && g.side !== side) return false;
+  if (tag !== 'all' && !(g.tags || []).includes(tag)) return false;
+  if (q && !(g.name.toLowerCase().includes(q) || (g.note || '').toLowerCase().includes(q) || (g.tags || []).join(',').toLowerCase().includes(q))) {
+    return false;
+  }
+  return true;
+}
+
+function renderKPIs() {
+  const totalGuests = state.guests.reduce((s, g) => s + Number(g.count || 1), 0);
+  const seatedGuests = state.guests.filter(g => g.tableId !== 'unassigned').reduce((s, g) => s + Number(g.count || 1), 0);
+  const unseatedGuests = totalGuests - seatedGuests;
+  const totalCap = state.tables.reduce((s, t) => s + Number(t.cap || 10), 0);
+  const specialCount = state.guests.filter(g => (g.tags || []).some(t => ['素食', '清真', '儿童椅', '过敏'].includes(t))).length;
+  const doneTasks = state.tasks.filter(t => t.done).length;
+  const taskPct = state.tasks.length ? Math.round(doneTasks / state.tasks.length * 100) : 0;
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">宾客总人数</div><div class="kpi-val">${totalGuests} 人</div><div class="kpi-sub">共 ${state.guests.length} 组宾客</div></div>
+    <div class="kpi-card"><div class="kpi-label">已排座 / 待排座</div><div class="kpi-val">${seatedGuests} / ${unseatedGuests}</div><div class="kpi-sub">排座完成率 ${totalGuests ? Math.round(seatedGuests/totalGuests*100) : 0}%</div></div>
+    <div class="kpi-card"><div class="kpi-label">餐桌数 / 总座位</div><div class="kpi-val">${state.tables.length} 桌 / ${totalCap} 位</div><div class="kpi-sub">剩余空位 ${Math.max(0, totalCap - seatedGuests)} 个</div></div>
+    <div class="kpi-card"><div class="kpi-label">特殊饮食与儿童椅</div><div class="kpi-val">${specialCount} 组</div><div class="kpi-sub">素食/清真/过敏/儿童椅</div></div>
+    <div class="kpi-card"><div class="kpi-label">备婚清单进度</div><div class="kpi-val">${taskPct}%</div><div class="kpi-sub">已完成 ${doneTasks} / ${state.tasks.length} 项</div></div>
+  `;
+}
+
+function createGuestCardHTML(g) {
+  const tagsHTML = (g.tags || []).map(t => `<span class="tag ${tagClass(t)}">${escapeHTML(t)}</span>`).join('');
+  return `
+    <div class="guest-card ${sideClass(g.side)}" draggable="true"
+         ondragstart="onDragStart(event, '${g.id}')" ondragend="onDragEnd(event)">
+      <div class="guest-main">
+        <div class="guest-name">
+          <span>${escapeHTML(g.name)}</span>
+          <span class="tag">${g.count}人</span>
+          <span class="tag">${escapeHTML(g.side)}</span>
+        </div>
+        <div class="guest-meta">
+          ${tagsHTML}
+          ${g.note ? `<span>${escapeHTML(g.note)}</span>` : ''}
+        </div>
+      </div>
+      <div class="guest-ops no-print">
+        <button class="icon-btn" title="编辑" onclick="openGuestModal('${g.id}')">编辑</button>
+        <button class="icon-btn" title="删除" onclick="deleteGuest('${g.id}')">删</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderSeating() {
+  const unassigned = state.guests.filter(g => g.tableId === 'unassigned' && guestMatchesFilter(g));
+  const totalUnassignedPeople = state.guests.filter(g => g.tableId === 'unassigned').reduce((s, g) => s + Number(g.count || 1), 0);
+  document.getElementById('unassignedCount').textContent = totalUnassignedPeople;
+
+  const uZone = document.getElementById('unassignedZone');
+  uZone.innerHTML = unassigned.length
+    ? unassigned.map(createGuestCardHTML).join('')
+    : '<div class="empty-hint">暂无匹配的待排座宾客<br>可从右侧餐桌拖回此处</div>';
+
+  const grid = document.getElementById('tablesGrid');
+  grid.innerHTML = state.tables.map(t => {
+    const allAtTable = state.guests.filter(g => g.tableId === t.id);
+    const shownAtTable = allAtTable.filter(guestMatchesFilter);
+    const used = allAtTable.reduce((s, g) => s + Number(g.count || 1), 0);
+    const pct = Math.min(100, Math.round(used / (t.cap || 10) * 100));
+    const capCls = used > t.cap ? 'over' : (used === t.cap ? 'full' : '');
+    return `
+      <div class="table-card ${t.vip ? 'vip-table' : ''}">
+        <div class="table-head">
+          <div>
+            <div class="table-title">${escapeHTML(t.name)} ${t.vip ? '<span class="tag tag-vip">主桌</span>' : ''}</div>
+            <div class="table-note">${escapeHTML(t.note || '未填写位置说明')}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span class="cap-badge ${capCls}">${used} / ${t.cap}人</span>
+            <button class="icon-btn no-print" onclick="openTableModal('${t.id}')">改</button>
+            <button class="icon-btn no-print" onclick="deleteTable('${t.id}')">删</button>
+          </div>
+        </div>
+        <div class="cap-bar"><div class="cap-bar-fill ${used > t.cap ? 'over' : ''}" style="width:${pct}%"></div></div>
+        <div class="drop-zone table-seats" data-table-id="${t.id}"
+             ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, '${t.id}')">
+          ${shownAtTable.length ? shownAtTable.map(createGuestCardHTML).join('') : '<div class="empty-hint">将左侧宾客拖拽到此餐桌</div>'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTimeline() {
+  const doneCount = state.tasks.filter(t => t.done).length;
+  const total = state.tasks.length;
+  const pct = total ? Math.round(doneCount / total * 100) : 0;
+  document.getElementById('progressText').textContent = `${doneCount} / ${total} (${pct}%)`;
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const grid = document.getElementById('stageGrid');
+  grid.innerHTML = STAGES.map(stage => {
+    const items = state.tasks.filter(t => t.stage === stage);
+    const sDone = items.filter(t => t.done).length;
+    return `
+      <div class="stage-card">
+        <div class="stage-head">
+          <span class="stage-title">${stage}</span>
+          <span class="tag">${sDone}/${items.length} 完成</span>
+        </div>
+        <div>
+          ${items.length ? items.map(item => `
+            <div class="task-item">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTask('${item.id}')">
+              <div class="task-text ${item.done ? 'done' : ''}">
+                ${escapeHTML(item.title)}
+                <span class="task-owner">负责人：${escapeHTML(item.owner || '未指定')}</span>
+              </div>
+              <button class="icon-btn no-print" onclick="deleteTask('${item.id}')">删</button>
+            </div>
+          `).join('') : '<div class="empty-hint" style="padding:12px;">该阶段暂无事项</div>'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAll() {
+  renderKPIs();
+  renderSeating();
+  renderTimeline();
+}
+
+/* Drag & Drop */
+function onDragStart(e, guestId) {
+  dragGuestId = guestId;
+  e.dataTransfer.setData('text/plain', guestId);
+  e.currentTarget.classList.add('dragging');
+}
+function onDragEnd(e) {
+  e.currentTarget.classList.remove('dragging');
+  document.querySelectorAll('.drop-zone.drag-over').forEach(z => z.classList.remove('drag-over'));
+}
+function onDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+function onDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+function onDrop(e, targetTableId) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const gid = e.dataTransfer.getData('text/plain') || dragGuestId;
+  const g = state.guests.find(x => x.id === gid);
+  if (!g) return;
+  if (g.tableId === targetTableId) return;
+  g.tableId = targetTableId;
+  saveState();
+  renderAll();
+  if (targetTableId === 'unassigned') {
+    toast(`已将「${g.name}」移回待排座池`);
+  } else {
+    const t = state.tables.find(x => x.id === targetTableId);
+    const used = state.guests.filter(x => x.tableId === targetTableId).reduce((s, x) => s + Number(x.count || 1), 0);
+    if (t && used > t.cap) {
+      toast(`已排入「${t.name}」，注意当前人数(${used})超出标准座位(${t.cap})`, 'warn');
+    } else {
+      toast(`已将「${g.name}」安排至「${t ? t.name : ''}」`, 'ok');
+    }
+  }
+}
+
+/* Guest CRUD */
+function openGuestModal(id = '') {
+  const select = document.getElementById('gTable');
+  select.innerHTML = '<option value="unassigned">暂不排桌（放待排座池）</option>' +
+    state.tables.map(t => `<option value="${t.id}">${escapeHTML(t.name)}</option>`).join('');
+  document.getElementById('editGuestId').value = id;
+  document.querySelectorAll('#gTags input[type="checkbox"]').forEach(c => c.checked = false);
+
+  if (id) {
+    const g = state.guests.find(x => x.id === id);
+    if (!g) return;
+    document.getElementById('guestModalTitle').textContent = '编辑宾客信息';
+    document.getElementById('gName').value = g.name;
+    document.getElementById('gCount').value = g.count;
+    document.getElementById('gSide').value = g.side;
+    document.getElementById('gNote').value = g.note || '';
+    select.value = g.tableId || 'unassigned';
+    document.querySelectorAll('#gTags input[type="checkbox"]').forEach(c => {
+      c.checked = (g.tags || []).includes(c.value);
+    });
+  } else {
+    document.getElementById('guestModalTitle').textContent = '新增宾客';
+    document.getElementById('gName').value = '';
+    document.getElementById('gCount').value = 1;
+    document.getElementById('gSide').value = '男方';
+    document.getElementById('gNote').value = '';
+    select.value = 'unassigned';
+  }
+  document.getElementById('guestModal').classList.add('open');
+}
+
+function saveGuest() {
+  const name = document.getElementById('gName').value.trim();
+  if (!name) { toast('请输入宾客姓名', 'warn'); return; }
+  const count = Math.max(1, parseInt(document.getElementById('gCount').value, 10) || 1);
+  const side = document.getElementById('gSide').value;
+  const note = document.getElementById('gNote').value.trim();
+  const tableId = document.getElementById('gTable').value;
+  const tags = Array.from(document.querySelectorAll('#gTags input:checked')).map(c => c.value);
+  const id = document.getElementById('editGuestId').value;
+
+  if (id) {
+    const g = state.guests.find(x => x.id === id);
+    if (g) Object.assign(g, { name, count, side, note, tableId, tags });
+    toast('已更新宾客信息', 'ok');
+  } else {
+    state.guests.unshift({ id: 'g_' + Date.now(), name, count, side, note, tableId, tags });
+    toast('已新增宾客「' + name + '」', 'ok');
+  }
+  saveState();
+  closeModal('guestModal');
+  renderAll();
+}
+
+function deleteGuest(id) {
+  const g = state.guests.find(x => x.id === id);
+  state.guests = state.guests.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+  if (g) toast('已移除宾客「' + g.name + '」');
+}
+
+/* Table CRUD */
+function openTableModal(id = '') {
+  document.getElementById('editTableId').value = id;
+  if (id) {
+    const t = state.tables.find(x => x.id === id);
+    if (!t) return;
+    document.getElementById('tableModalTitle').textContent = '编辑餐桌';
+    document.getElementById('tName').value = t.name;
+    document.getElementById('tCap').value = t.cap;
+    document.getElementById('tVip').value = t.vip ? '1' : '0';
+    document.getElementById('tNote').value = t.note || '';
+  } else {
+    document.getElementById('tableModalTitle').textContent = '新增餐桌';
+    document.getElementById('tName').value = (state.tables.length + 1) + '号桌 · 新宾客桌';
+    document.getElementById('tCap').value = 10;
+    document.getElementById('tVip').value = '0';
+    document.getElementById('tNote').value = '';
+  }
+  document.getElementById('tableModal').classList.add('open');
+}
+
+function saveTable() {
+  const name = document.getElementById('tName').value.trim();
+  if (!name) { toast('请输入餐桌名称', 'warn'); return; }
+  const cap = Math.max(2, parseInt(document.getElementById('tCap').value, 10) || 10);
+  const vip = document.getElementById('tVip').value === '1';
+  const note = document.getElementById('tNote').value.trim();
+  const id = document.getElementById('editTableId').value;
+
+  if (id) {
+    const t = state.tables.find(x => x.id === id);
+    if (t) Object.assign(t, { name, cap, vip, note });
+    toast('已更新餐桌信息', 'ok');
+  } else {
+    state.tables.push({ id: 't_' + Date.now(), name, cap, vip, note });
+    toast('已新增餐桌「' + name + '」', 'ok');
+  }
+  saveState();
+  closeModal('tableModal');
+  renderAll();
+}
+
+function deleteTable(id) {
+  const t = state.tables.find(x => x.id === id);
+  state.guests.forEach(g => { if (g.tableId === id) g.tableId = 'unassigned'; });
+  state.tables = state.tables.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+  if (t) toast('已删除餐桌「' + t.name + '」，该桌宾客已自动退回待排座池');
+}
+
+/* Tasks */
+function toggleTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (t) {
+    t.done = !t.done;
+    saveState();
+    renderAll();
+  }
+}
+function addTask() {
+  const title = document.getElementById('newTaskTitle').value.trim();
+  if (!title) { toast('请输入备婚事项内容', 'warn'); return; }
+  const stage = document.getElementById('stageSelect').value;
+  const owner = document.getElementById('newTaskOwner').value.trim() || '双方共同';
+  state.tasks.push({ id: 'k_' + Date.now(), stage, title, owner, done: false });
+  document.getElementById('newTaskTitle').value = '';
+  saveState();
+  renderAll();
+  toast('已添加至「' + stage + '」', 'ok');
+}
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+  toast('已删除该备婚事项');
+}
+
+/* Backup / Restore / Reset */
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '婚宴排座与备婚看板备份.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('已导出JSON备份文件', 'ok');
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const obj = JSON.parse(ev.target.result);
+      if (!Array.isArray(obj.tables) || !Array.isArray(obj.guests)) {
+        toast('备份文件格式不正确', 'warn');
+        return;
+      }
+      state = { tables: obj.tables, guests: obj.guests, tasks: Array.isArray(obj.tasks) ? obj.tasks : getDefaultData().tasks };
+      saveState();
+      renderAll();
+      toast('备份导入成功', 'ok');
+    } catch (err) {
+      toast('JSON解析失败，请检查文件', 'warn');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+  e.target.value = '';
+}
+
+function resetDemo() {
+  state = getDefaultData();
+  saveState();
+  renderAll();
+  toast('已恢复默认示例数据', 'ok');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function escapeHTML(str) {
+  return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+}
+
+renderAll();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

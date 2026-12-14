@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>离线音频裁剪与拼接工具</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #06b6d4;
+    --accent-hover: #0891b2;
+    --accent-soft: rgba(6, 182, 212, 0.16);
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #0b1120 0%, #164e63 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 26px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: var(--accent-soft); border: 1px solid rgba(6,182,212,0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: var(--accent); font-size: 14px; letter-spacing: 0.5px;
+  }
+  .brand h1 { font-size: 19px; font-weight: 700; }
+  .brand p { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 15px; border-radius: 8px; border: 1px solid transparent;
+    font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: all 0.16s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); color: #042f2e; }
+  .btn-primary:hover { background: #22d3ee; }
+  .btn-success { background: var(--green); color: #022c22; }
+  .btn-success:hover { background: #34d399; }
+  .btn-amber { background: var(--amber); color: #1c1917; }
+  .btn-amber:hover { background: #fbbf24; }
+  .btn-ghost { background: rgba(255,255,255,0.08); color: #f8fafc; border-color: rgba(255,255,255,0.18); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+  .btn-danger { background: rgba(239,68,68,0.15); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+  .btn-danger:hover { background: rgba(239,68,68,0.28); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  .container { max-width: 1260px; margin: 0 auto; padding: 20px 22px 44px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 18px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  }
+  .card-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .pill {
+    font-size: 11px; padding: 2px 9px; border-radius: 99px;
+    background: var(--accent-soft); color: #67e8f9; font-weight: 600;
+  }
+
+  .dropzone {
+    border: 2px dashed #475569; border-radius: 10px; padding: 18px;
+    text-align: center; background: rgba(15,23,42,0.5); cursor: pointer;
+    transition: all 0.18s ease; margin-bottom: 14px;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent); background: rgba(6,182,212,0.1);
+  }
+  .dropzone p { font-size: 13px; color: var(--muted); }
+  .dropzone strong { color: #67e8f9; }
+
+  .wave-wrap {
+    position: relative; background: #0b1220; border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden; user-select: none; touch-action: none;
+  }
+  #waveCanvas { display: block; width: 100%; height: 190px; cursor: crosshair; }
+
+  .time-strip {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-top: 10px; font-size: 12.5px; color: var(--muted);
+  }
+  .time-strip strong { color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .controls-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px; margin-top: 16px;
+  }
+  .ctrl-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px;
+  }
+  .ctrl-box label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600;
+  }
+  .ctrl-box label span { color: #67e8f9; font-family: ui-monospace, Menlo, monospace; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  input[type="number"] {
+    width: 100%; padding: 7px 10px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 13px; font-family: ui-monospace, Menlo, monospace;
+  }
+  input[type="number"]:focus { outline: none; border-color: var(--accent); }
+
+  .transport-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .queue-list { display: flex; flex-direction: column; gap: 10px; }
+  .queue-empty {
+    text-align: center; padding: 26px; color: var(--muted);
+    background: rgba(15,23,42,0.45); border-radius: 10px; border: 1px dashed var(--border);
+    font-size: 13px;
+  }
+  .queue-item {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .queue-meta { display: flex; align-items: center; gap: 12px; }
+  .queue-index {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--accent-soft); color: #67e8f9; font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .queue-title { font-size: 14px; font-weight: 600; }
+  .queue-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  #toast-box {
+    position: fixed; right: 20px; bottom: 20px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    background: #020617; color: #f8fafc; padding: 11px 16px; border-radius: 10px;
+    font-size: 13px; border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4); animation: fadeUp 0.2s ease;
+  }
+  .toast.success { border-left-color: var(--green); }
+  .toast.warning { border-left-color: var(--amber); }
+  .toast.error { border-left-color: var(--red); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">WAV</div>
+    <div>
+      <h1>离线音频裁剪与拼接工具</h1>
+      <p>Web Audio 本地解码 · 拖拽波形选区 · 淡入淡出 · 音量变速 · 多片段顺序拼接导出 WAV</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-amber" id="btnGenDemo">生成示例音频</button>
+    <button class="btn btn-ghost" id="btnPickFile">导入本地音频</button>
+    <input type="file" id="audioFileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a" hidden>
+  </div>
+</header>
+
+<div class="container">
+  <!-- EDITOR CARD -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        音频波形工作台
+        <span class="pill" id="fileInfoPill">未载入音频</span>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-ghost btn-sm" id="btnSelectAll">全选波形</button>
+        <button class="btn btn-ghost btn-sm" id="btnResetParams">重置效果参数</button>
+      </div>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      <p>将本地 <strong>MP3 / WAV / OGG / M4A</strong> 音频拖放到此处，或点击右上角 <strong>「生成示例音频」</strong> 立即体验</p>
+    </div>
+
+    <div class="wave-wrap">
+      <canvas id="waveCanvas"></canvas>
+    </div>
+
+    <div class="time-strip">
+      <div>拖动波形两侧青色手柄调整选区，点击波形内部可定位试听</div>
+      <div>
+        总时长 <strong id="lblTotal">0.00s</strong> ·
+        起点 <strong id="lblStart">0.00s</strong> ·
+        终点 <strong id="lblEnd">0.00s</strong> ·
+        选区时长 <strong id="lblSel" style="color:#67e8f9;">0.00s</strong>
+      </div>
+    </div>
+
+    <div class="controls-grid">
+      <div class="ctrl-box">
+        <label>起始时间 (秒) <span id="valStart">0.00s</span></label>
+        <input type="number" id="numStart" value="0" min="0" step="0.05">
+      </div>
+      <div class="ctrl-box">
+        <label>结束时间 (秒) <span id="valEnd">0.00s</span></label>
+        <input type="number" id="numEnd" value="0" min="0" step="0.05">
+      </div>
+      <div class="ctrl-box">
+        <label>淡入 Fade In <span id="valFadeIn">0.3s</span></label>
+        <input type="range" id="rngFadeIn" min="0" max="5" step="0.1" value="0.3">
+      </div>
+      <div class="ctrl-box">
+        <label>淡出 Fade Out <span id="valFadeOut">0.5s</span></label>
+        <input type="range" id="rngFadeOut" min="0" max="5" step="0.1" value="0.5">
+      </div>
+      <div class="ctrl-box">
+        <label>音量增益 <span id="valVolume">100%</span></label>
+        <input type="range" id="rngVolume" min="0" max="200" step="5" value="100">
+      </div>
+      <div class="ctrl-box">
+        <label>播放速度 <span id="valSpeed">1.00x</span></label>
+        <input type="range" id="rngSpeed" min="0.5" max="2.0" step="0.05" value="1.0">
+      </div>
+    </div>
+
+    <div class="transport-bar">
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btnPlaySel">试听选区（含效果）</button>
+        <button class="btn btn-ghost" id="btnPlayFull">从头播放完整音频</button>
+        <button class="btn btn-danger" id="btnStop">停止播放</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-amber" id="btnAddToQueue">+ 加入拼接队列</button>
+        <button class="btn btn-success" id="btnExportClip">导出选区 WAV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPLICE QUEUE CARD -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        多片段顺序拼接队列
+        <span class="pill" id="queueSummaryPill">0 个片段 · 0.00s</span>
+      </div>
+      <div class="btn-group">
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+          片段间隔静音(ms):
+          <input type="number" id="spliceGapMs" value="200" min="0" max="5000" step="50" style="width:82px;padding:5px 8px;">
+        </label>
+        <button class="btn btn-ghost btn-sm" id="btnPlayQueue">试听拼接成品</button>
+        <button class="btn btn-success btn-sm" id="btnExportQueue">导出合并 WAV</button>
+        <button class="btn btn-danger btn-sm" id="btnClearQueue">清空队列</button>
+      </div>
+    </div>
+    <div class="queue-list" id="queueList">
+      <div class="queue-empty">队列为空。调整好上方波形选区与效果后，点击「+ 加入拼接队列」即可组合多个音频片段。</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-box"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  let audioCtx = null;
+  let currentBuffer = null;
+  let currentName = '示例音频';
+  let selStart = 0;
+  let selEnd = 0;
+
+  let activeSource = null;
+  let playStartCtxTime = 0;
+  let playOffsetSec = 0;
+  let playRate = 1;
+  let playEndSec = 0;
+  let rafId = null;
+
+  let dragMode = null; // 'start' | 'end' | 'move'
+  let dragAnchorSec = 0;
+  let dragOrigStart = 0;
+  let dragOrigEnd = 0;
+
+  // Splice queue: [{ id, label, buffer, info }]
+  let spliceQueue = [];
+  let clipCounter = 1;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function showToast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    $('toast-box').appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s';
+      setTimeout(() => el.remove(), 260);
+    }, 2800);
+  }
+
+  function fmtSec(s) {
+    return (Math.max(0, s)).toFixed(2) + 's';
+  }
+
+  function stopPlayback() {
+    if (activeSource) {
+      try { activeSource.stop(); } catch (_) {}
+      try { activeSource.disconnect(); } catch (_) {}
+      activeSource = null;
+    }
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    drawWaveform();
+  }
+
+  function getParams() {
+    return {
+      fadeIn: parseFloat($('rngFadeIn').value) || 0,
+      fadeOut: parseFloat($('rngFadeOut').value) || 0,
+      volume: (parseFloat($('rngVolume').value) || 100) / 100,
+      speed: parseFloat($('rngSpeed').value) || 1
+    };
+  }
+
+  function updateReadouts() {
+    const dur = currentBuffer ? currentBuffer.duration : 0;
+    selStart = Math.max(0, Math.min(selStart, dur));
+    selEnd = Math.max(selStart, Math.min(selEnd, dur));
+    $('lblTotal').textContent = fmtSec(dur);
+    $('lblStart').textContent = fmtSec(selStart);
+    $('lblEnd').textContent = fmtSec(selEnd);
+    $('lblSel').textContent = fmtSec(selEnd - selStart);
+    $('valStart').textContent = fmtSec(selStart);
+    $('valEnd').textContent = fmtSec(selEnd);
+    $('numStart').value = selStart.toFixed(2);
+    $('numEnd').value = selEnd.toFixed(2);
+    $('numStart').max = dur.toFixed(2);
+    $('numEnd').max = dur.toFixed(2);
+
+    const p = getParams();
+    $('valFadeIn').textContent = p.fadeIn.toFixed(1) + 's';
+    $('valFadeOut').textContent = p.fadeOut.toFixed(1) + 's';
+    $('valVolume').textContent = Math.round(p.volume * 100) + '%';
+    $('valSpeed').textContent = p.speed.toFixed(2) + 'x';
+  }
+
+  // Synthesize a pleasant stereo demo audio buffer (8 seconds)
+  function generateDemoAudio() {
+    stopPlayback();
+    const ctx = ensureAudioCtx();
+    const sampleRate = ctx.sampleRate || 44100;
+    const duration = 8.0;
+    const length = Math.floor(sampleRate * duration);
+    const buf = ctx.createBuffer(2, length, sampleRate);
+    const L = buf.getChannelData(0);
+    const R = buf.getChannelData(1);
+
+    // 4-bar chord progression (C major -> A minor -> F major -> G major)
+    const chords = [
+      [261.63, 329.63, 392.00, 523.25],
+      [220.00, 261.63, 329.63, 440.00],
+      [174.61, 220.00, 261.63, 349.23],
+      [196.00, 246.94, 293.66, 392.00]
+    ];
+    const melody = [523.25, 659.25, 587.33, 523.25, 440.00, 523.25, 493.88, 392.00,
+                    349.23, 440.00, 523.25, 440.00, 392.00, 493.88, 587.33, 523.25];
+
+    for (let i = 0; i < length; i++) {
+      const t = i / sampleRate;
+      const barIdx = Math.min(3, Math.floor(t / 2.0));
+      const barT = t % 2.0;
+      const chordEnv = Math.min(1, barT / 0.08) * Math.exp(-barT * 0.7);
+      let padSample = 0;
+      for (const freq of chords[barIdx]) {
+        padSample += Math.sin(2 * Math.PI * freq * t) * 0.11;
+      }
+      padSample *= chordEnv;
+
+      const noteIdx = Math.min(melody.length - 1, Math.floor(t / 0.5));
+      const noteT = t % 0.5;
+      const noteEnv = Math.min(1, noteT / 0.015) * Math.exp(-noteT * 5.2);
+      const lead = (Math.sin(2 * Math.PI * melody[noteIdx] * t) + 0.3 * Math.sin(4 * Math.PI * melody[noteIdx] * t)) * 0.22 * noteEnv;
+
+      // Soft kick pulse every 0.5s
+      const kickEnv = Math.exp(-noteT * 24);
+      const kickFreq = 110 * Math.exp(-noteT * 18) + 45;
+      const kick = Math.sin(2 * Math.PI * kickFreq * noteT) * 0.26 * kickEnv;
+
+      // Subtle stereo spread
+      const pan = Math.sin(t * 1.4) * 0.18;
+      L[i] = Math.max(-0.95, Math.min(0.95, padSample + lead * (1 - pan) + kick));
+      R[i] = Math.max(-0.95, Math.min(0.95, padSample + lead * (1 + pan) + kick));
+    }
+
+    loadBuffer(buf, '合成示例音频_8s.wav');
+    selStart = 1.0;
+    selEnd = 5.0;
+    updateReadouts();
+    drawWaveform();
+    showToast('已生成 8 秒立体声合成示例音频，可直接拖动选区试听或导出', 'success');
+  }
+
+  function loadBuffer(buf, name) {
+    stopPlayback();
+    currentBuffer = buf;
+    currentName = name;
+    selStart = 0;
+    selEnd = buf.duration;
+    $('fileInfoPill').textContent = `${name} · ${buf.numberOfChannels}声道 · ${buf.sampleRate}Hz`;
+    updateReadouts();
+    drawWaveform();
+  }
+
+  async function decodeLocalFile(file) {
+    if (!file) return;
+    try {
+      const ctx = ensureAudioCtx();
+      const arr = await file.arrayBuffer();
+      const decoded = await ctx.decodeAudioData(arr);
+      loadBuffer(decoded, file.name);
+      showToast(`已加载：${file.name}（${fmtSec(decoded.duration)}）`, 'success');
+    } catch (err) {
+      showToast('音频解码失败，请确认文件格式为常见 MP3/WAV/OGG/M4A', 'error');
+    }
+  }
+
+  // Canvas waveform drawing
+  const canvas = $('waveCanvas');
+  const ctx2d = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    canvas.height = Math.floor(190 * dpr);
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawWaveform();
+  }
+
+  function drawWaveform(playheadSec = null) {
+    const w = canvas.getBoundingClientRect().width || 800;
+    const h = 190;
+    ctx2d.clearRect(0, 0, w, h);
+
+    // Background grid
+    ctx2d.fillStyle = '#0b1220';
+    ctx2d.fillRect(0, 0, w, h);
+    ctx2d.strokeStyle = 'rgba(148,163,184,0.12)';
+    ctx2d.lineWidth = 1;
+    ctx2d.beginPath();
+    ctx2d.moveTo(0, h / 2);
+    ctx2d.lineTo(w, h / 2);
+    ctx2d.stroke();
+
+    if (!currentBuffer) {
+      ctx2d.fillStyle = '#64748b';
+      ctx2d.font = '14px sans-serif';
+      ctx2d.textAlign = 'center';
+      ctx2d.fillText('请导入音频文件或点击右上角「生成示例音频」', w / 2, h / 2 + 5);
+      return;
+    }
+
+    const dur = currentBuffer.duration;
+    const data = currentBuffer.getChannelData(0);
+    const step = Math.max(1, Math.floor(data.length / w));
+    const amp = (h - 32) / 2;
+    const midY = h / 2 + 6;
+
+    const xStart = (selStart / dur) * w;
+    const xEnd = (selEnd / dur) * w;
+
+    // Selection highlight
+    ctx2d.fillStyle = 'rgba(6, 182, 212, 0.16)';
+    ctx2d.fillRect(xStart, 20, Math.max(1, xEnd - xStart), h - 20);
+
+    // Time ruler ticks
+    ctx2d.fillStyle = '#1e293b';
+    ctx2d.fillRect(0, 0, w, 20);
+    ctx2d.fillStyle = '#94a3b8';
+    ctx2d.font = '11px ui-monospace, monospace';
+    ctx2d.textAlign = 'left';
+    const tickStep = dur > 60 ? 10 : dur > 20 ? 5 : dur > 8 ? 2 : 1;
+    for (let s = 0; s <= dur; s += tickStep) {
+      const tx = (s / dur) * w;
+      ctx2d.fillRect(tx, 14, 1, 6);
+      if (tx < w - 28) ctx2d.fillText(s + 's', tx + 3, 13);
+    }
+
+    // Waveform bars
+    for (let x = 0; x < w; x++) {
+      let min = 1, max = -1;
+      const base = Math.floor((x / w) * data.length);
+      for (let j = 0; j < step; j++) {
+        const v = data[base + j] || 0;
+        if (v < min) min = v;
+        if (v > max) max = v;
+      }
+      const inSel = x >= xStart && x <= xEnd;
+      ctx2d.fillStyle = inSel ? '#22d3ee' : '#475569';
+      const y1 = midY + min * amp;
+      const y2 = midY + max * amp;
+      ctx2d.fillRect(x, y1, 1, Math.max(1, y2 - y1));
+    }
+
+    // Start & end handles
+    drawHandle(xStart, h, '#06b6d4', '起');
+    drawHandle(xEnd, h, '#10b981', '止');
+
+    // Playhead
+    if (playheadSec !== null && playheadSec >= 0 && playheadSec <= dur) {
+      const px = (playheadSec / dur) * w;
+      ctx2d.strokeStyle = '#fbbf24';
+      ctx2d.lineWidth = 2;
+      ctx2d.beginPath();
+      ctx2d.moveTo(px, 20);
+      ctx2d.lineTo(px, h);
+      ctx2d.stroke();
+    }
+  }
+
+  function drawHandle(x, h, color, label) {
+    ctx2d.strokeStyle = color;
+    ctx2d.lineWidth = 2;
+    ctx2d.beginPath();
+    ctx2d.moveTo(x, 20);
+    ctx2d.lineTo(x, h);
+    ctx2d.stroke();
+
+    ctx2d.fillStyle = color;
+    ctx2d.beginPath();
+    ctx2d.roundRect(x - 10, 20, 20, 20, 4);
+    ctx2d.fill();
+    ctx2d.fillStyle = '#042f2e';
+    ctx2d.font = 'bold 11px sans-serif';
+    ctx2d.textAlign = 'center';
+    ctx2d.fillText(label, x, 34);
+  }
+
+  function clientXToSec(clientX) {
+    if (!currentBuffer) return 0;
+    const rect = canvas.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return ratio * currentBuffer.duration;
+  }
+
+  function onPointerDown(e) {
+    if (!currentBuffer) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const dur = currentBuffer.duration;
+    const xStart = (selStart / dur) * rect.width;
+    const xEnd = (selEnd / dur) * rect.width;
+
+    if (Math.abs(x - xStart) <= 14) {
+      dragMode = 'start';
+    } else if (Math.abs(x - xEnd) <= 14) {
+      dragMode = 'end';
+    } else if (x > xStart && x < xEnd) {
+      dragMode = 'move';
+      dragAnchorSec = clientXToSec(e.clientX);
+      dragOrigStart = selStart;
+      dragOrigEnd = selEnd;
+    } else {
+      const t = clientXToSec(e.clientX);
+      if (t < selStart) selStart = t;
+      else selEnd = t;
+      dragMode = t < selStart ? 'start' : 'end';
+      updateReadouts();
+      drawWaveform();
+    }
+    canvas.setPointerCapture(e.pointerId);
+  }
+
+  function onPointerMove(e) {
+    if (!dragMode || !currentBuffer) return;
+    const dur = currentBuffer.duration;
+    const sec = clientXToSec(e.clientX);
+    if (dragMode === 'start') {
+      selStart = Math.max(0, Math.min(sec, selEnd - 0.05));
+    } else if (dragMode === 'end') {
+      selEnd = Math.min(dur, Math.max(sec, selStart + 0.05));
+    } else if (dragMode === 'move') {
+      const delta = sec - dragAnchorSec;
+      const span = dragOrigEnd - dragOrigStart;
+      let ns = dragOrigStart + delta;
+      if (ns < 0) ns = 0;
+      if (ns + span > dur) ns = dur - span;
+      selStart = ns;
+      selEnd = ns + span;
+    }
+    updateReadouts();
+    drawWaveform();
+  }
+
+  function onPointerUp(e) {
+    if (dragMode) {
+      dragMode = null;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+  }
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerUp);
+
+  // Render processed clip via OfflineAudioContext (trim + speed + volume + fadeIn + fadeOut)
+  async function renderProcessedClip(srcBuf, startSec, endSec, params) {
+    const rawDur = Math.max(0.05, endSec - startSec);
+    const outDur = Math.max(0.05, rawDur / params.speed);
+    const channels = srcBuf.numberOfChannels;
+    const sampleRate = srcBuf.sampleRate;
+    const outLen = Math.max(1, Math.ceil(outDur * sampleRate));
+
+    const offCtx = new OfflineAudioContext(channels, outLen, sampleRate);
+    const src = offCtx.createBufferSource();
+    src.buffer = srcBuf;
+    src.playbackRate.value = params.speed;
+
+    const gain = offCtx.createGain();
+    const vol = Math.max(0, params.volume);
+    const fadeIn = Math.min(params.fadeIn, outDur / 2);
+    const fadeOut = Math.min(params.fadeOut, outDur / 2);
+
+    if (fadeIn > 0.005) {
+      gain.gain.setValueAtTime(0.0001, 0);
+      gain.gain.linearRampToValueAtTime(vol, fadeIn);
+    } else {
+      gain.gain.setValueAtTime(vol, 0);
+    }
+    if (fadeOut > 0.005) {
+      gain.gain.setValueAtTime(vol, Math.max(fadeIn, outDur - fadeOut));
+      gain.gain.linearRampToValueAtTime(0.0001, outDur);
+    }
+
+    src.connect(gain);
+    gain.connect(offCtx.destination);
+    src.start(0, startSec, rawDur);
+    return await offCtx.startRendering();
+  }
+
+  function playBufferLive(buf, trackWave = false, offset = 0, duration = null, rate = 1) {
+    stopPlayback();
+    const ctx = ensureAudioCtx();
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = rate;
+    src.connect(ctx.destination);
+    activeSource = src;
+
+    if (trackWave) {
+      playStartCtxTime = ctx.currentTime;
+      playOffsetSec = offset;
+      playRate = rate;
+      playEndSec = duration !== null ? offset + duration : buf.duration;
+      const tick = () => {
+        if (!activeSource) return;
+        const elapsed = (ctx.currentTime - playStartCtxTime) * playRate;
+        const pos = playOffsetSec + elapsed;
+        if (pos >= playEndSec) {
+          drawWaveform();
+          return;
+        }
+        drawWaveform(pos);
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    }
+
+    src.onended = () => {
+      if (activeSource === src) {
+        activeSource = null;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        drawWaveform();
+      }
+    };
+    if (duration !== null) src.start(0, offset, duration);
+    else src.start(0, offset);
+  }
+
+  // Pure JS 16-bit PCM WAV Encoder
+  function encodeWav(audioBuffer) {
+    const numChannels = audioBuffer.numberOfChannels;
+    const sampleRate = audioBuffer.sampleRate;
+    const numFrames = audioBuffer.length;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataSize = numFrames * blockAlign;
+    const buffer = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(buffer);
+
+    function writeStr(offset, str) {
+      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    }
+
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, dataSize, true);
+
+    const channels = [];
+    for (let c = 0; c < numChannels; c++) channels.push(audioBuffer.getChannelData(c));
+
+    let offset = 44;
+    for (let i = 0; i < numFrames; i++) {
+      for (let c = 0; c < numChannels; c++) {
+        let s = Math.max(-1, Math.min(1, channels[c][i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        offset += 2;
+      }
+    }
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('已开始下载：' + filename, 'success');
+  }
+
+  // Concat spliceQueue into one AudioBuffer
+  function buildSplicedBuffer() {
+    if (!spliceQueue.length) return null;
+    const ctx = ensureAudioCtx();
+    const targetRate = spliceQueue[0].buffer.sampleRate;
+    const targetChannels = Math.max(...spliceQueue.map(item => item.buffer.numberOfChannels));
+    const gapSec = (parseInt($('spliceGapMs').value, 10) || 0) / 1000;
+    const gapSamples = Math.floor(gapSec * targetRate);
+
+    let totalLen = 0;
+    spliceQueue.forEach((item, idx) => {
+      totalLen += item.buffer.length;
+      if (idx < spliceQueue.length - 1) totalLen += gapSamples;
+    });
+
+    const out = ctx.createBuffer(targetChannels, Math.max(1, totalLen), targetRate);
+    let cursor = 0;
+    spliceQueue.forEach((item, idx) => {
+      const b = item.buffer;
+      for (let c = 0; c < targetChannels; c++) {
+        const srcData = b.getChannelData(Math.min(c, b.numberOfChannels - 1));
+        out.getChannelData(c).set(srcData, cursor);
+      }
+      cursor += b.length;
+      if (idx < spliceQueue.length - 1) cursor += gapSamples;
+    });
+    return out;
+  }
+
+  function renderQueueUI() {
+    const list = $('queueList');
+    const gapSec = (parseInt($('spliceGapMs').value, 10) || 0) / 1000;
+    const totalDur = spliceQueue.reduce((s, x) => s + x.buffer.duration, 0) + Math.max(0, spliceQueue.length - 1) * gapSec;
+    $('queueSummaryPill').textContent = `${spliceQueue.length} 个片段 · 总计 ${fmtSec(totalDur)}`;
+
+    if (!spliceQueue.length) {
+      list.innerHTML = '<div class="queue-empty">队列为空。调整好上方波形选区与效果后，点击「+ 加入拼接队列」即可组合多个音频片段。</div>';
+      return;
+    }
+
+    list.innerHTML = spliceQueue.map((item, idx) => `
+      <div class="queue-item" data-id="${item.id}">
+        <div class="queue-meta">
+          <div class="queue-index">${idx + 1}</div>
+          <div>
+            <div class="queue-title">${item.label}</div>
+            <div class="queue-sub">${item.info}</div>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-ghost btn-sm q-play" data-idx="${idx}">试听</button>
+          <button class="btn btn-ghost btn-sm q-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>上移</button>
+          <button class="btn btn-ghost btn-sm q-down" data-idx="${idx}" ${idx === spliceQueue.length - 1 ? 'disabled' : ''}>下移</button>
+          <button class="btn btn-danger btn-sm q-del" data-idx="${idx}">移除</button>
+        </div>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('.q-play').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = spliceQueue[parseInt(btn.dataset.idx, 10)];
+        if (item) playBufferLive(item.buffer, false);
+      });
+    });
+    list.querySelectorAll('.q-up').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.idx, 10);
+        if (i > 0) {
+          [spliceQueue[i - 1], spliceQueue[i]] = [spliceQueue[i], spliceQueue[i - 1]];
+          renderQueueUI();
+        }
+      });
+    });
+    list.querySelectorAll('.q-down').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.idx, 10);
+        if (i < spliceQueue.length - 1) {
+          [spliceQueue[i + 1], spliceQueue[i]] = [spliceQueue[i], spliceQueue[i + 1]];
+          renderQueueUI();
+        }
+      });
+    });
+    list.querySelectorAll('.q-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.idx, 10);
+        spliceQueue.splice(i, 1);
+        renderQueueUI();
+        showToast('已从拼接队列移除');
+      });
+    });
+  }
+
+  // Event bindings
+  $('btnGenDemo').addEventListener('click', generateDemoAudio);
+  $('btnPickFile').addEventListener('click', () => $('audioFileInput').click());
+  $('audioFileInput').addEventListener('change', e => {
+    decodeLocalFile(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  const dz = $('dropzone');
+  dz.addEventListener('click', () => $('audioFileInput').click());
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    decodeLocalFile(e.dataTransfer.files[0]);
+  });
+
+  $('numStart').addEventListener('change', () => {
+    if (!currentBuffer) return;
+    selStart = Math.max(0, Math.min(parseFloat($('numStart').value) || 0, selEnd - 0.05));
+    updateReadouts();
+    drawWaveform();
+  });
+  $('numEnd').addEventListener('change', () => {
+    if (!currentBuffer) return;
+    selEnd = Math.min(currentBuffer.duration, Math.max(parseFloat($('numEnd').value) || 0, selStart + 0.05));
+    updateReadouts();
+    drawWaveform();
+  });
+
+  ['rngFadeIn', 'rngFadeOut', 'rngVolume', 'rngSpeed'].forEach(id => {
+    $(id).addEventListener('input', updateReadouts);
+  });
+
+  $('btnSelectAll').addEventListener('click', () => {
+    if (!currentBuffer) { showToast('请先载入音频', 'warning'); return; }
+    selStart = 0;
+    selEnd = currentBuffer.duration;
+    updateReadouts();
+    drawWaveform();
+  });
+
+  $('btnResetParams').addEventListener('click', () => {
+    $('rngFadeIn').value = 0;
+    $('rngFadeOut').value = 0;
+    $('rngVolume').value = 100;
+    $('rngSpeed').value = 1.0;
+    updateReadouts();
+    showToast('已重置淡入淡出、音量与倍速参数');
+  });
+
+  $('btnPlaySel').addEventListener('click', async () => {
+    if (!currentBuffer) { showToast('请先导入音频或点击「生成示例音频」', 'warning'); return; }
+    const rendered = await renderProcessedClip(currentBuffer, selStart, selEnd, getParams());
+    playBufferLive(rendered, false);
+    showToast(`正在试听处理后选区（${fmtSec(rendered.duration)}）`);
+  });
+
+  $('btnPlayFull').addEventListener('click', () => {
+    if (!currentBuffer) { showToast('请先导入音频或点击「生成示例音频」', 'warning'); return; }
+    playBufferLive(currentBuffer, true, 0, currentBuffer.duration, 1);
+  });
+
+  $('btnStop').addEventListener('click', () => {
+    stopPlayback();
+    showToast('已停止播放');
+  });
+
+  $('btnExportClip').addEventListener('click', async () => {
+    if (!currentBuffer) { showToast('请先导入音频或点击「生成示例音频」', 'warning'); return; }
+    const rendered = await renderProcessedClip(currentBuffer, selStart, selEnd, getParams());
+    const wav = encodeWav(rendered);
+    const base = currentName.replace(/\.[^.]+$/, '');
+    downloadBlob(wav, `${base}_cut_${selStart.toFixed(1)}s-${selEnd.toFixed(1)}s.wav`);
+  });
+
+  $('btnAddToQueue').addEventListener('click', async () => {
+    if (!currentBuffer) { showToast('请先导入音频或点击「生成示例音频」', 'warning'); return; }
+    const p = getParams();
+    const rendered = await renderProcessedClip(currentBuffer, selStart, selEnd, p);
+    spliceQueue.push({
+      id: clipCounter++,
+      label: `片段 ${spliceQueue.length + 1} · ${currentName.replace(/\.[^.]+$/, '')}`,
+      buffer: rendered,
+      info: `时长 ${fmtSec(rendered.duration)} · 原区间 ${fmtSec(selStart)}-${fmtSec(selEnd)} · 音量 ${Math.round(p.volume * 100)}% · 速度 ${p.speed.toFixed(2)}x · 淡入${p.fadeIn}s/淡出${p.fadeOut}s`
+    });
+    renderQueueUI();
+    showToast('已加入拼接队列（当前共 ' + spliceQueue.length + ' 个片段）', 'success');
+  });
+
+  $('spliceGapMs').addEventListener('input', renderQueueUI);
+
+  $('btnPlayQueue').addEventListener('click', () => {
+    const merged = buildSplicedBuffer();
+    if (!merged) { showToast('拼接队列为空', 'warning'); return; }
+    playBufferLive(merged, false);
+    showToast(`正在试听拼接成品（总时长 ${fmtSec(merged.duration)}）`);
+  });
+
+  $('btnExportQueue').addEventListener('click', () => {
+    const merged = buildSplicedBuffer();
+    if (!merged) { showToast('拼接队列为空，请先添加片段', 'warning'); return; }
+    const wav = encodeWav(merged);
+    downloadBlob(wav, `音频拼接成品_${spliceQueue.length}段.wav`);
+  });
+
+  $('btnClearQueue').addEventListener('click', () => {
+    spliceQueue = [];
+    renderQueueUI();
+    showToast('已清空拼接队列');
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

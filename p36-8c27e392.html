@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考公考研倒计时与每日计划舱</title>
+<style>
+  :root {
+    --bg: #f1f5f4;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #dfe7e5;
+    --primary: #0f766e;
+    --primary-hover: #115e59;
+    --primary-soft: #f0fdfa;
+    --amber: #d97706;
+    --danger: #dc2626;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .app-header {
+    background: #0d211f;
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, #14b8a6, #0f766e);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px;
+  }
+  .brand h1 { font-size: 17px; font-weight: 700; }
+  .brand span { font-size: 12px; color: #99b8b4; display: block; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-amber:hover { background: #b45309; }
+  .btn-dark { background: #193532; color: #d8ece9; border-color: #2c524e; }
+  .btn-dark:hover { background: #234945; }
+  .btn-outline { border-color: var(--border); background: #fff; color: var(--ink); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
+
+  .container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Countdown Cards */
+  .countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .cd-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .cd-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    background: var(--card-accent, var(--primary));
+  }
+  .cd-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .cd-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .cd-date { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .cd-del {
+    border: none; background: transparent; color: #94a3b8; cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 5px; border-radius: 4px;
+  }
+  .cd-del:hover { color: var(--danger); background: #fef2f2; }
+  .cd-days-row { display: flex; align-items: baseline; gap: 6px; margin: 12px 0 8px 0; }
+  .cd-days { font-size: 38px; font-weight: 800; line-height: 1; color: var(--card-accent, var(--primary)); letter-spacing: -1px; }
+  .cd-unit { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .cd-goal { font-size: 12px; color: #475569; background: #f8fafc; padding: 4px 9px; border-radius: 6px; display: inline-block; }
+
+  .cd-add-card {
+    background: #f8fbfa;
+    border: 1.5px dashed #b9d1cd;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    justify-content: center;
+  }
+  .cd-add-card h3 { font-size: 13px; font-weight: 700; color: var(--primary); }
+  .mini-input {
+    width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: 7px; font-size: 12.5px; background: #fff; font-family: inherit;
+  }
+  .mini-input:focus { outline: none; border-color: var(--primary); }
+
+  /* Main Dashboard Grid */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr 370px;
+    gap: 18px;
+    align-items: start;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .pill {
+    font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 99px;
+    background: var(--primary-soft); color: var(--primary);
+  }
+
+  /* Pomodoro */
+  .pomo-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+  .pomo-tab {
+    padding: 6px 4px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc;
+    font-size: 12px; font-weight: 600; cursor: pointer; color: #334155; text-align: center;
+  }
+  .pomo-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pomo-ring-wrap {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; margin: 10px 0 16px 0;
+  }
+  .pomo-time-overlay {
+    position: absolute; text-align: center;
+  }
+  .pomo-digits { font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 1px; color: var(--ink); }
+  .pomo-phase { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .pomo-controls { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+  .pomo-subj-row { display: flex; gap: 8px; align-items: center; padding-top: 12px; border-top: 1px solid #eef2f1; }
+  .pomo-subj-row label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* Checklist */
+  .progress-wrap { margin-bottom: 12px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .progress-track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #14b8a6, #0f766e); transition: width 0.25s; }
+
+  .task-add-row { display: grid; grid-template-columns: 1fr 92px 64px; gap: 6px; margin-bottom: 12px; }
+  .task-list { display: flex; flex-direction: column; gap: 7px; max-height: 360px; overflow-y: auto; }
+  .task-item {
+    display: flex; align-items: center; gap: 9px; padding: 9px 10px;
+    border: 1px solid #edf2f0; border-radius: 9px; background: #fbfdfd;
+  }
+  .task-item.done { opacity: 0.62; background: #f8fafc; }
+  .task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+  .task-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+  .task-text { flex: 1; font-size: 13px; color: var(--ink); }
+  .subj-tag {
+    font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; color: #fff; white-space: nowrap;
+  }
+
+  /* Donut Chart & Quick Log */
+  .donut-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+  .donut-legend { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+  .legend-left { display: flex; align-items: center; gap: 7px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .quick-log-bar {
+    display: flex; gap: 6px; align-items: center; padding-top: 12px; border-top: 1px solid #eef2f1;
+  }
+
+  /* Heatmap */
+  .heatmap-card { grid-column: 1 / -1; }
+  .heatmap-wrap { display: grid; grid-template-columns: 1fr 280px; gap: 24px; align-items: center; }
+  .hm-grid { display: grid; grid-template-columns: repeat(28, 1fr); gap: 5px; }
+  .hm-cell {
+    aspect-ratio: 1;
+    border-radius: 5px;
+    background: #e8efed;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .hm-cell:hover { transform: scale(1.14); z-index: 5; }
+  .hm-l1 { background: #99f6e4; }
+  .hm-l2 { background: #2dd4bf; }
+  .hm-l3 { background: #0d9488; }
+  .hm-l4 { background: #115e59; }
+  .hm-legend { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  .hm-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .hm-stats-box {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .stat-tile {
+    background: #f8fbfa; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  }
+  .stat-tile small { display: block; font-size: 11.5px; color: var(--muted); }
+  .stat-tile strong { font-size: 20px; font-weight: 800; color: var(--primary); }
+
+  /* Print-only A4 Weekly Plan */
+  .print-plan { display: none; }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: #0d211f; color: #fff;
+    padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.22); opacity: 0; transform: translateY(12px);
+    transition: all 0.25s ease; pointer-events: none; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1150px) {
+    .dash-grid { grid-template-columns: 1fr; }
+    .heatmap-wrap { grid-template-columns: 1fr; }
+    .hm-grid { grid-template-columns: repeat(14, 1fr); }
+  }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { background: #fff; }
+    .app-header, .container, .toast { display: none !important; }
+    .print-plan { display: block !important; color: #111; }
+    .pp-header { border-bottom: 2px solid #0f766e; padding-bottom: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: baseline; }
+    .pp-header h2 { font-size: 20px; color: #0f172a; }
+    .pp-header span { font-size: 12px; color: #475569; }
+    .pp-sec { margin-bottom: 14px; }
+    .pp-sec h3 { font-size: 14px; color: #0f766e; border-left: 4px solid #0f766e; padding-left: 8px; margin-bottom: 8px; }
+    .pp-cd-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pp-cd-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; flex: 1; min-width: 150px; }
+    .pp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .pp-table th, .pp-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    .pp-table th { background: #f1f5f9; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-icon">舱</div>
+    <div>
+      <h1>考公考研倒计时与每日计划舱</h1>
+      <span>多考试倒计时 · 番茄钟提示音 · 学科时长环形图 · 28天学习热力图 · A4周计划打印</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-dark" onclick="exportBackup()">导出 JSON 备份</button>
+    <button class="btn btn-dark" onclick="document.getElementById('importFile').click()">导入备份</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    <button class="btn btn-amber" onclick="printWeeklyPlan()">打印 A4 周计划表</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Section 1: Multi-Exam Countdown Cards -->
+  <section class="countdown-grid" id="countdownGrid"></section>
+
+  <!-- Section 2: 3-Column Study Cockpit -->
+  <section class="dash-grid">
+    <!-- Left: Pomodoro Focus Timer -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">番茄专注计时器</span>
+        <span class="pill" id="pomoTodayPill">今日专注 0 分钟</span>
+      </div>
+      <div class="pomo-presets" id="pomoPresets">
+        <button class="pomo-tab active" onclick="selectPomoPreset(25, 5, this)">25/5 经典</button>
+        <button class="pomo-tab" onclick="selectPomoPreset(45, 10, this)">45/10 深度</button>
+        <button class="pomo-tab" onclick="selectPomoPreset(50, 10, this)">50/10 模考</button>
+      </div>
+      <div class="pomo-ring-wrap">
+        <svg width="190" height="190" viewBox="0 0 190 190">
+          <circle cx="95" cy="95" r="82" fill="none" stroke="#e2ecea" stroke-width="11"/>
+          <circle id="pomoArc" cx="95" cy="95" r="82" fill="none" stroke="#0f766e" stroke-width="11"
+                  stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="0"
+                  transform="rotate(-90 95 95)"/>
+        </svg>
+        <div class="pomo-time-overlay">
+          <div class="pomo-digits" id="pomoDigits">25:00</div>
+          <div class="pomo-phase" id="pomoPhase">专注模式 · 准备就绪</div>
+        </div>
+      </div>
+      <div class="pomo-controls">
+        <button class="btn btn-primary" id="pomoToggleBtn" onclick="toggleTimer()">开始专注</button>
+        <button class="btn btn-outline" onclick="resetTimer()">重置</button>
+        <button class="btn btn-outline" onclick="playChime()">试听铃声</button>
+      </div>
+      <div class="pomo-subj-row">
+        <label>计入学科：</label>
+        <select class="mini-input" id="pomoSubject"></select>
+      </div>
+    </div>
+
+    <!-- Middle: Daily Checklist -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">今日备考任务清单</span>
+        <span class="pill" id="taskRatePill">0 / 0 完成</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>今日计划进度</span>
+          <span id="taskPctText">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="taskProgressFill" style="width:0%"></div></div>
+      </div>
+      <div class="task-add-row">
+        <input class="mini-input" id="newTaskInput" placeholder="输入今日任务，如：刷完2024英语真题阅读2篇" onkeydown="if(event.key==='Enter')addTask()">
+        <select class="mini-input" id="newTaskSubj"></select>
+        <button class="btn btn-primary" style="justify-content:center;" onclick="addTask()">添加</button>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </div>
+
+    <!-- Right: Subject Study-Time SVG Donut Chart -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">学科学习时长分布</span>
+        <span class="pill" id="totalHoursPill">累计 0.0 小时</span>
+      </div>
+      <div class="donut-wrap">
+        <svg id="donutSvg" width="146" height="146" viewBox="0 0 146 146"></svg>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+      <div class="quick-log-bar">
+        <select class="mini-input" id="quickSubj" style="flex:1;"></select>
+        <button class="btn btn-outline btn-sm" onclick="quickAddMinutes(30)">+30分</button>
+        <button class="btn btn-primary btn-sm" onclick="quickAddMinutes(60)">+60分</button>
+      </div>
+    </div>
+
+    <!-- Bottom Full-Width: 28-Day Weekly Study Heatmap -->
+    <div class="card heatmap-card">
+      <div class="card-head">
+        <span class="card-title">近 28 天学习打卡热力图</span>
+        <span class="pill" id="hmHoverInfo">悬停任意方格查看当日专注时长</span>
+      </div>
+      <div class="heatmap-wrap">
+        <div>
+          <div class="hm-grid" id="heatmapGrid"></div>
+          <div class="hm-legend">
+            <span>少</span>
+            <span class="hm-swatch" style="background:#e8efed;"></span>
+            <span class="hm-swatch hm-l1"></span>
+            <span class="hm-swatch hm-l2"></span>
+            <span class="hm-swatch hm-l3"></span>
+            <span class="hm-swatch hm-l4"></span>
+            <span>多（≥4小时）</span>
+          </div>
+        </div>
+        <div class="hm-stats-box" id="hmStatsBox"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Dedicated A4 Print View -->
+<section class="print-plan" id="printPlan"></section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUBJECTS = [
+  { id: "英语", color: "#0f766e" },
+  { id: "政治/申论", color: "#2563eb" },
+  { id: "数学/行测", color: "#d97706" },
+  { id: "专业课", color: "#7c3aed" },
+  { id: "复盘整理", color: "#db2777" }
+];
+
+function todayStr(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function buildDefaultState() {
+  const heatmap = {};
+  const demoPattern = [95, 140, 180, 60, 210, 240, 120, 150, 195, 220, 80, 165, 250, 130, 175, 200, 90, 260, 185, 145, 215, 240, 110, 190, 230, 160, 205, 135];
+  for (let i = 27; i >= 0; i--) {
+    heatmap[todayStr(-i)] = demoPattern[27 - i];
+  }
+  return {
+    exams: [
+      { id: "e1", name: "全国硕士研究生招生考试", date: todayStr(118), goal: "目标总分 390+", color: "#0f766e" },
+      { id: "e2", name: "国家公务员录用考试笔试", date: todayStr(86), goal: "行测 75+ / 申论 72+", color: "#2563eb" },
+      { id: "e3", name: "大学英语六级 CET-6", date: todayStr(52), goal: "目标 580+ 冲刺", color: "#d97706" }
+    ],
+    tasks: [
+      { id: "t1", text: "背诵核心词汇 120 词 + 复习昨日艾宾浩斯清单", subject: "英语", done: true },
+      { id: "t2", text: "完成行测资料分析 4 篇限时套题（28分钟内）", subject: "数学/行测", done: true },
+      { id: "t3", text: "精读专业课第 5 章核心考点并整理思维导图", subject: "专业课", done: false },
+      { id: "t4", text: "精练政治/申论大题 2 道并对照参考答案批改", subject: "政治/申论", done: false },
+      { id: "t5", text: "晚间复盘错题本并规划明日重点任务", subject: "复盘整理", done: false }
+    ],
+    subjectMinutes: {
+      "英语": 420,
+      "政治/申论": 290,
+      "数学/行测": 510,
+      "专业课": 640,
+      "复盘整理": 180
+    },
+    heatmap
+  };
+}
+
+let appState = buildDefaultState();
+try {
+  const saved = localStorage.getItem("w4_exam_cockpit_v1");
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed && Array.isArray(parsed.exams) && Array.isArray(parsed.tasks)) {
+      appState = parsed;
+    }
+  }
+} catch (e) {}
+
+function saveState() {
+  try { localStorage.setItem("w4_exam_cockpit_v1", JSON.stringify(appState)); } catch (e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function getSubjColor(id) {
+  const found = SUBJECTS.find(s => s.id === id);
+  return found ? found.color : "#0f766e";
+}
+
+function populateSubjectSelects() {
+  const opts = SUBJECTS.map(s => `<option value="${s.id}">${s.id}</option>`).join("");
+  ["pomoSubject", "newTaskSubj", "quickSubj"].forEach(id => {
+    document.getElementById(id).innerHTML = opts;
+  });
+}
+
+// ---------- 1. Countdowns ----------
+function daysUntil(dateStr) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const parts = dateStr.split("-").map(Number);
+  const target = new Date(parts[0], parts[1] - 1, parts[2]);
+  return Math.ceil((target - today) / 86400000);
+}
+
+function renderCountdowns() {
+  const grid = document.getElementById("countdownGrid");
+  const cardsHtml = appState.exams.map((ex, idx) => {
+    const d = daysUntil(ex.date);
+    const dayTxt = d >= 0 ? d : 0;
+    const unitTxt = d > 0 ? "天" : (d === 0 ? "就是今天" : `已过 ${Math.abs(d)} 天`);
+    return `
+      <div class="cd-card" style="--card-accent:${ex.color || '#0f766e'}">
+        <div class="cd-top">
+          <div>
+            <div class="cd-name">${escapeHtml(ex.name)}</div>
+            <div class="cd-date">考试日期：${escapeHtml(ex.date)}</div>
+          </div>
+          <button class="cd-del" title="删除此倒计时" onclick="removeExam(${idx})">×</button>
+        </div>
+        <div class="cd-days-row">
+          <span class="cd-days">${dayTxt}</span>
+          <span class="cd-unit">${unitTxt}</span>
+        </div>
+        ${ex.goal ? `<div class="cd-goal">${escapeHtml(ex.goal)}</div>` : ""}
+      </div>
+    `;
+  }).join("");
+
+  const addCardHtml = `
+    <div class="cd-add-card">
+      <h3>+ 新增考试倒计时</h3>
+      <input class="mini-input" id="addExamName" placeholder="考试名称，如：省考笔试">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <input class="mini-input" type="date" id="addExamDate" value="${todayStr(90)}">
+        <input class="mini-input" id="addExamGoal" placeholder="目标分数">
+      </div>
+      <button class="btn btn-primary btn-sm" style="justify-content:center;" onclick="addExam()">添加倒计时卡片</button>
+    </div>
+  `;
+  grid.innerHTML = cardsHtml + addCardHtml;
+}
+
+function addExam() {
+  const name = document.getElementById("addExamName").value.trim();
+  const date = document.getElementById("addExamDate").value;
+  const goal = document.getElementById("addExamGoal").value.trim();
+  if (!name || !date) { showToast("请填写考试名称和日期"); return; }
+  const palette = ["#0f766e", "#2563eb", "#d97706", "#7c3aed", "#db2777"];
+  appState.exams.push({
+    id: "e_" + Date.now(),
+    name, date, goal: goal || "全力以赴，一次上岸",
+    color: palette[appState.exams.length % palette.length]
+  });
+  saveState();
+  renderCountdowns();
+  showToast(`已添加「${name}」倒计时`);
+}
+
+function removeExam(idx) {
+  appState.exams.splice(idx, 1);
+  saveState();
+  renderCountdowns();
+  showToast("已删除该倒计时");
+}
+
+// ---------- 2. Pomodoro Timer + Web Audio Chime ----------
+let pomo = {
+  workMin: 25,
+  breakMin: 5,
+  phase: "work",
+  totalSec: 25 * 60,
+  leftSec: 25 * 60,
+  running: false,
+  timerId: null
+};
+
+function playChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + i * 0.14 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.55);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.14);
+      osc.stop(ctx.currentTime + i * 0.14 + 0.6);
+    });
+  } catch (e) {}
+}
+
+function updatePomoUI() {
+  const m = String(Math.floor(pomo.leftSec / 60)).padStart(2, "0");
+  const s = String(pomo.leftSec % 60).padStart(2, "0");
+  document.getElementById("pomoDigits").textContent = `${m}:${s}`;
+  const circ = 515.22;
+  const pct = pomo.totalSec > 0 ? (1 - pomo.leftSec / pomo.totalSec) : 0;
+  document.getElementById("pomoArc").style.strokeDashoffset = (circ * (1 - pct)).toFixed(2);
+  document.getElementById("pomoArc").style.stroke = pomo.phase === "work" ? "#0f766e" : "#d97706";
+  document.getElementById("pomoPhase").textContent = pomo.phase === "work"
+    ? (pomo.running ? "专注中 · 保持沉浸" : "专注模式 · 准备就绪")
+    : (pomo.running ? "休息中 · 放松双眼" : "休息阶段 · 点击开始");
+  document.getElementById("pomoToggleBtn").textContent = pomo.running ? "暂停" : "开始专注";
+  const todayMin = appState.heatmap[todayStr(0)] || 0;
+  document.getElementById("pomoTodayPill").textContent = `今日累计 ${todayMin} 分钟`;
+}
+
+function selectPomoPreset(workMin, breakMin, btn) {
+  if (pomo.running) { clearInterval(pomo.timerId); pomo.running = false; }
+  pomo.workMin = workMin;
+  pomo.breakMin = breakMin;
+  pomo.phase = "work";
+  pomo.totalSec = workMin * 60;
+  pomo.leftSec = workMin * 60;
+  document.querySelectorAll("#pomoPresets .pomo-tab").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  updatePomoUI();
+}
+
+function toggleTimer() {
+  if (pomo.running) {
+    clearInterval(pomo.timerId);
+    pomo.running = false;
+    updatePomoUI();
+    return;
+  }
+  pomo.running = true;
+  updatePomoUI();
+  pomo.timerId = setInterval(() => {
+    pomo.leftSec -= 1;
+    if (pomo.leftSec <= 0) {
+      clearInterval(pomo.timerId);
+      pomo.running = false;
+      playChime();
+      if (pomo.phase === "work") {
+        const subj = document.getElementById("pomoSubject").value;
+        logStudyMinutes(subj, pomo.workMin);
+        showToast(`完成 ${pomo.workMin} 分钟专注！已自动计入「${subj}」`);
+        pomo.phase = "break";
+        pomo.totalSec = pomo.breakMin * 60;
+        pomo.leftSec = pomo.breakMin * 60;
+      } else {
+        showToast("休息结束，准备开始下一轮番茄钟！");
+        pomo.phase = "work";
+        pomo.totalSec = pomo.workMin * 60;
+        pomo.leftSec = pomo.workMin * 60;
+      }
+    }
+    updatePomoUI();
+  }, 1000);
+}
+
+function resetTimer() {
+  if (pomo.running) { clearInterval(pomo.timerId); pomo.running = false; }
+  pomo.phase = "work";
+  pomo.totalSec = pomo.workMin * 60;
+  pomo.leftSec = pomo.workMin * 60;
+  updatePomoUI();
+}
+
+// ---------- 3. Daily Checklist ----------
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  const total = appState.tasks.length;
+  const done = appState.tasks.filter(t => t.done).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("taskRatePill").textContent = `${done} / ${total} 完成`;
+  document.getElementById("taskPctText").textContent = `${pct}%`;
+  document.getElementById("taskProgressFill").style.width = `${pct}%`;
+
+  list.innerHTML = appState.tasks.map((t, idx) => `
+    <div class="task-item ${t.done ? "done" : ""}">
+      <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${idx})">
+      <span class="task-text">${escapeHtml(t.text)}</span>
+      <span class="subj-tag" style="background:${getSubjColor(t.subject)}">${escapeHtml(t.subject)}</span>
+      <button class="cd-del" onclick="deleteTask(${idx})">×</button>
+    </div>
+  `).join("") || `<div style="text-align:center;color:#94a3b8;padding:24px;font-size:13px;">今日暂无任务，在上方添加一条学习目标吧</div>`;
+}
+
+function addTask() {
+  const inp = document.getElementById("newTaskInput");
+  const text = inp.value.trim();
+  const subject = document.getElementById("newTaskSubj").value;
+  if (!text) { showToast("请输入任务内容"); return; }
+  appState.tasks.unshift({ id: "t_" + Date.now(), text, subject, done: false });
+  inp.value = "";
+  saveState();
+  renderTasks();
+}
+
+function toggleTask(idx) {
+  appState.tasks[idx].done = !appState.tasks[idx].done;
+  saveState();
+  renderTasks();
+}
+
+function deleteTask(idx) {
+  appState.tasks.splice(idx, 1);
+  saveState();
+  renderTasks();
+}
+
+// ---------- 4. Donut Chart & Study Time ----------
+function logStudyMinutes(subj, mins) {
+  appState.subjectMinutes[subj] = (appState.subjectMinutes[subj] || 0) + mins;
+  const tKey = todayStr(0);
+  appState.heatmap[tKey] = (appState.heatmap[tKey] || 0) + mins;
+  saveState();
+  renderDonut();
+  renderHeatmap();
+  updatePomoUI();
+}
+
+function quickAddMinutes(mins) {
+  const subj = document.getElementById("quickSubj").value;
+  logStudyMinutes(subj, mins);
+  showToast(`已为「${subj}」记录 +${mins} 分钟学习时长`);
+}
+
+function renderDonut() {
+  const svg = document.getElementById("donutSvg");
+  const legend = document.getElementById("donutLegend");
+  const entries = SUBJECTS.map(s => ({
+    id: s.id,
+    color: s.color,
+    mins: appState.subjectMinutes[s.id] || 0
+  }));
+  const totalMins = entries.reduce((acc, e) => acc + e.mins, 0);
+  document.getElementById("totalHoursPill").textContent = `累计 ${(totalMins / 60).toFixed(1)} 小时`;
+
+  const r = 54, cx = 73, cy = 73;
+  const circ = 2 * Math.PI * r;
+  let offset = 0;
+  let circles = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2ecea" stroke-width="20"/>`;
+  if (totalMins > 0) {
+    entries.forEach(e => {
+      if (e.mins <= 0) return;
+      const frac = e.mins / totalMins;
+      const len = frac * circ;
+      circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${e.color}" stroke-width="20"
+        stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}"
+        stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+      offset += len;
+    });
+  }
+  circles += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${(totalMins / 60).toFixed(1)}h</text>`;
+  circles += `<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.5" fill="#64748b">总学习时长</text>`;
+  svg.innerHTML = circles;
+
+  legend.innerHTML = entries.map(e => {
+    const pct = totalMins ? Math.round((e.mins / totalMins) * 100) : 0;
+    return `
+      <div class="legend-item">
+        <div class="legend-left">
+          <span class="legend-dot" style="background:${e.color}"></span>
+          <span>${escapeHtml(e.id)}</span>
+        </div>
+        <span><strong>${(e.mins / 60).toFixed(1)}h</strong> <small style="color:#64748b">(${pct}%)</small></span>
+      </div>
+    `;
+  }).join("");
+}
+
+// ---------- 5. 28-Day Heatmap ----------
+function renderHeatmap() {
+  const grid = document.getElementById("heatmapGrid");
+  let cellsHtml = "";
+  let total28 = 0;
+  let activeDays = 0;
+  let maxDay = 0;
+  let streak = 0;
+  let streakBroken = false;
+
+  const daysArr = [];
+  for (let i = 27; i >= 0; i--) {
+    const key = todayStr(-i);
+    const mins = appState.heatmap[key] || 0;
+    daysArr.push({ key, mins });
+    total28 += mins;
+    if (mins > 0) activeDays++;
+    if (mins > maxDay) maxDay = mins;
+  }
+  for (let i = daysArr.length - 1; i >= 0; i--) {
+    if (!streakBroken && daysArr[i].mins > 0) streak++;
+    else streakBroken = true;
+  }
+
+  daysArr.forEach(d => {
+    let cls = "";
+    if (d.mins >= 240) cls = "hm-l4";
+    else if (d.mins >= 160) cls = "hm-l3";
+    else if (d.mins >= 90) cls = "hm-l2";
+    else if (d.mins > 0) cls = "hm-l1";
+    cellsHtml += `<div class="hm-cell ${cls}" title="${d.key}：${d.mins} 分钟" onmouseenter="showHmInfo('${d.key}', ${d.mins})"></div>`;
+  });
+  grid.innerHTML = cellsHtml;
+
+  document.getElementById("hmStatsBox").innerHTML = `
+    <div class="stat-tile"><small>近28天累计</small><strong>${(total28 / 60).toFixed(1)}h</strong></div>
+    <div class="stat-tile"><small>连续打卡</small><strong>${streak} 天</strong></div>
+    <div class="stat-tile"><small>日均专注</small><strong>${Math.round(total28 / 28)} 分</strong></div>
+    <div class="stat-tile"><small>单日峰值</small><strong>${(maxDay / 60).toFixed(1)}h</strong></div>
+  `;
+}
+
+function showHmInfo(dateKey, mins) {
+  document.getElementById("hmHoverInfo").textContent = `${dateKey}：专注 ${mins} 分钟（${(mins / 60).toFixed(1)} 小时）`;
+}
+
+// ---------- 6. JSON Backup & A4 Weekly Plan Print ----------
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `备考计划舱备份_${todayStr(0)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("已导出 JSON 数据备份");
+}
+
+function importBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed.exams || !parsed.tasks) throw new Error("invalid");
+      appState = parsed;
+      saveState();
+      renderAll();
+      showToast("已成功恢复 JSON 备份数据");
+    } catch (e) {
+      showToast("备份文件格式不正确");
+    }
+  };
+  reader.readAsText(file, "utf-8");
+  ev.target.value = "";
+}
+
+function printWeeklyPlan() {
+  const sec = document.getElementById("printPlan");
+  const cdHtml = appState.exams.map(ex => `
+    <div class="pp-cd-box">
+      <div style="font-size:12px;color:#64748b;">${escapeHtml(ex.name)} (${escapeHtml(ex.date)})</div>
+      <div style="font-size:20px;font-weight:800;color:#0f766e;">还剩 ${Math.max(0, daysUntil(ex.date))} 天</div>
+      <div style="font-size:11px;color:#475569;">${escapeHtml(ex.goal)}</div>
+    </div>
+  `).join("");
+
+  const taskRows = appState.tasks.map((t, i) => `
+    <tr>
+      <td style="width:36px;text-align:center;">${i + 1}</td>
+      <td style="width:86px;">${escapeHtml(t.subject)}</td>
+      <td>${escapeHtml(t.text)}</td>
+      <td style="width:76px;text-align:center;">${t.done ? "已完成" : "待完成"}</td>
+    </tr>
+  `).join("");
+
+  const weekDays = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+  const weekRows = weekDays.map(d => `
+    <tr>
+      <td style="width:62px;font-weight:700;text-align:center;">${d}</td>
+      <td style="height:28px;"></td>
+      <td></td>
+      <td></td>
+      <td style="width:72px;"></td>
+    </tr>
+  `).join("");
+
+  sec.innerHTML = `
+    <div class="pp-header">
+      <h2>考公考研每周备考计划表</h2>
+      <span>打印日期：${todayStr(0)}</span>
+    </div>
+    <div class="pp-sec">
+      <h3>一、核心考试倒计时</h3>
+      <div class="pp-cd-row">${cdHtml}</div>
+    </div>
+    <div class="pp-sec">
+      <h3>二、当前重点任务清单</h3>
+      <table class="pp-table">
+        <thead><tr><th>#</th><th>学科</th><th>任务内容</th><th>状态</th></tr></thead>
+        <tbody>${taskRows}</tbody>
+      </table>
+    </div>
+    <div class="pp-sec">
+      <h3>三、本周每日复习排期（手写打卡区）</h3>
+      <table class="pp-table">
+        <thead><tr><th>星期</th><th>上午（08:30-12:00）</th><th>下午（14:00-18:00）</th><th>晚间（19:30-22:30）</th><th>当日时长</th></tr></thead>
+        <tbody>${weekRows}</tbody>
+      </table>
+    </div>
+  `;
+  window.print();
+}
+
+function renderAll() {
+  renderCountdowns();
+  renderTasks();
+  renderDonut();
+  renderHeatmap();
+  updatePomoUI();
+}
+
+populateSubjectSelects();
+renderAll();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

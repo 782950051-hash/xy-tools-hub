@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图文排版样式本地编辑器 - 自媒体文章一键美化工具</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #f97316, #ec4899);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .brand h1 { font-size: 16px; font-weight: 600; }
+  .brand p { font-size: 11.5px; color: #94a3b8; }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn-copy-rich {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #fff;
+    padding: 8px 16px;
+  }
+  .btn-copy-rich:hover { filter: brightness(1.08); }
+  .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+  .btn-dark:hover { background: #334155; }
+  .btn-light { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
+  .btn-light:hover { background: #e2e8f0; }
+  .btn-xs { padding: 3px 8px; font-size: 11.5px; border-radius: 5px; }
+
+  /* Palette & Typography Bar */
+  .subbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 9px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .palette-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .palette-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    font-size: 12px;
+    color: #334155;
+    font-weight: 500;
+  }
+  .palette-btn.active {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 700;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .typo-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .typo-controls select {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    background: #fff;
+    color: #0f172a;
+    outline: none;
+  }
+
+  /* 3-Column Workspace */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 245px 1fr 440px;
+    min-height: 0;
+  }
+
+  /* Left: Block Library */
+  .library-pane {
+    background: #fff;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 14px 12px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .lib-group-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    padding-left: 4px;
+  }
+  .lib-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lib-item {
+    text-align: left;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #1e293b;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .lib-item:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+  }
+  .lib-plus {
+    font-size: 14px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+  .lib-item:hover .lib-plus { color: #2563eb; }
+
+  /* Middle: Structured Block Editor */
+  .editor-pane {
+    overflow-y: auto;
+    padding: 16px 20px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .editor-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .block-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .block-card:hover { border-color: #cbd5e1; }
+  .block-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .block-type-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .block-ops {
+    display: flex;
+    gap: 4px;
+  }
+  .block-ops button {
+    background: #f8fafc;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+  .block-ops button:hover { background: #e2e8f0; color: #0f172a; }
+  .block-ops button.del:hover { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+  .block-card input[type="text"],
+  .block-card textarea {
+    width: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #0f172a;
+    outline: none;
+    background: #fcfcfd;
+  }
+  .block-card input[type="text"]:focus,
+  .block-card textarea:focus {
+    border-color: #2563eb;
+    background: #fff;
+  }
+  .block-card textarea {
+    resize: vertical;
+    min-height: 66px;
+    line-height: 1.55;
+  }
+  .field-hint {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  /* Right: Phone Mockup Live Preview */
+  .preview-pane {
+    background: #e2e8f0;
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 18px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .phone-frame {
+    width: 375px;
+    max-width: 100%;
+    background: #ffffff;
+    border-radius: 28px;
+    border: 8px solid #1e293b;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.2s ease;
+  }
+  .phone-frame.wide { width: 414px; }
+  .phone-status {
+    background: #f8fafc;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 600;
+  }
+  .phone-screen {
+    padding: 18px 16px 32px;
+    min-height: 540px;
+    background: #ffffff;
+  }
+
+  /* Toast */
+  .toast-box {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 999;
+  }
+  .toast {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+
+  @media (max-width: 1120px) {
+    body { height: auto; overflow: auto; }
+    .workspace { grid-template-columns: 1fr; }
+    .library-pane { border-right: none; border-bottom: 1px solid var(--border); }
+    .preview-pane { border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">排</div>
+    <div>
+      <h1>图文排版样式本地编辑器</h1>
+      <p>自媒体文章一键美化工具 · 行内样式一键复制 · 纯本地离线运行</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-dark" id="btnRestoreDemo">恢复示例文章</button>
+    <button class="btn-dark" id="btnClearAll">清空画布</button>
+    <button class="btn-dark" id="btnCopyHtml">复制HTML源码</button>
+    <button class="btn-copy-rich" id="btnCopyRich">一键复制富文本排版</button>
+  </div>
+</header>
+
+<div class="subbar">
+  <div class="palette-list" id="paletteList"></div>
+  <div class="typo-controls">
+    <label>字号
+      <select id="selFontSize">
+        <option value="14">14px 紧凑</option>
+        <option value="15" selected>15px 标准</option>
+        <option value="16">16px 舒适</option>
+      </select>
+    </label>
+    <label>预览宽度
+      <select id="selPhoneWidth">
+        <option value="375" selected>375px 标准屏</option>
+        <option value="414">414px 大屏</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<div class="workspace">
+  <!-- Left: 12+ Styled Blocks -->
+  <aside class="library-pane">
+    <div>
+      <div class="lib-group-title">标题组件（4款）</div>
+      <div class="lib-grid">
+        <button class="lib-item" data-add="h_capsule"><span>渐变胶囊标题</span><span class="lib-plus">+</span></button>
+        <button class="lib-item" data-add="h_bar"><span>竖线简约标题</span><span class="lib-plus">+</span></button>
+        <button class="lib-item" data-add="h_badge"><span>序号徽章标题</span><span class="lib-plus">+</span></button>
+        <button class="lib-item" data-add="h_center"><span>居中装饰标题</span><span class="lib-plus">+</span></button>
+      </div>
+    </div>
+    <div>
+      <div class="lib-group-title">正文与引用（3款）</div>
+      <div class="lib-grid">
+        <button class="lib-item" data-add="para"><span>优雅正文段落</span><span class="lib-plus">+</span></button>
+        <button class="lib-item" data-add="quote_bar"><span>经典左框引用</span><span class="lib-plus">+</span></button>
+        <button class="lib-item" data-add="quote_card"><span>双引号金句卡片</span><span class="lib-plus">+</span></button>
+      </div>
+    </div>
+    <div>
+      <div class="lib-group-title">提示与列表卡片（4款）</div>
+      <div class="lib-grid">
+        <button class="lib-item" data-add="callout_tip"><span>重点提示框</span><span class="lib-plus">+</span></button>
+        <button class="lib-item" data-add="callout_warn"><span>注意预警框</span><span class="lib-plus">+</span></button>
+        <button class="lib-item" data-add="steps"><span>编号步骤列表</span><span class="lib-plus">+</span></button>
+        <button class="lib-item" data-add="checklist"><span>要点清单卡片</span><span class="lib-plus">+</span></button>
+      </div>
+    </div>
+    <div>
+      <div class="lib-group-title">装饰与文末（2款）</div>
+      <div class="lib-grid">
+        <button class="lib-item" data-add="divider"><span>精美装饰分割线</span><span class="lib-plus">+</span></button>
+        <button class="lib-item" data-add="footer_cta"><span>文末互动引导卡</span><span class="lib-plus">+</span></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Middle: Interactive Block Editor -->
+  <section class="editor-pane">
+    <div class="editor-bar">
+      <span>文章内容积木区（点击左侧组件添加，支持上下排序）</span>
+      <span id="blockCountLabel">共 0 个组件</span>
+    </div>
+    <div id="blocksEditor"></div>
+  </section>
+
+  <!-- Right: Phone Preview -->
+  <section class="preview-pane">
+    <div style="font-size:12px;color:#475569;font-weight:600;">实时手机端排版效果预览</div>
+    <div class="phone-frame" id="phoneFrame">
+      <div class="phone-status">
+        <span>移动端预览</span>
+        <span id="previewWidthLabel">375px</span>
+      </div>
+      <div class="phone-screen" id="previewMount"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script>
+(function() {
+  const PALETTES = {
+    indigo: {
+      name: "靛蓝商务",
+      primary: "#2563eb",
+      primaryDark: "#1e40af",
+      gradient: "linear-gradient(90deg, #2563eb, #4f46e5)",
+      soft: "#eff6ff",
+      softBorder: "#bfdbfe",
+      text: "#334155",
+      heading: "#0f172a"
+    },
+    coral: {
+      name: "珊瑚暖橙",
+      primary: "#ea580c",
+      primaryDark: "#c2410c",
+      gradient: "linear-gradient(90deg, #f97316, #ea580c)",
+      soft: "#fff7ed",
+      softBorder: "#fed7aa",
+      text: "#3f3f46",
+      heading: "#18181b"
+    },
+    emerald: {
+      name: "森系翡翠",
+      primary: "#059669",
+      primaryDark: "#047857",
+      gradient: "linear-gradient(90deg, #10b981, #059669)",
+      soft: "#ecfdf5",
+      softBorder: "#a7f3d0",
+      text: "#334155",
+      heading: "#064e3b"
+    },
+    crimson: {
+      name: "绯红杂志",
+      primary: "#e11d48",
+      primaryDark: "#be123c",
+      gradient: "linear-gradient(90deg, #f43f5e, #e11d48)",
+      soft: "#fff1f2",
+      softBorder: "#fecdd3",
+      text: "#374151",
+      heading: "#1f2937"
+    },
+    violet: {
+      name: "紫罗兰韵",
+      primary: "#7c3aed",
+      primaryDark: "#6d28d9",
+      gradient: "linear-gradient(90deg, #8b5cf6, #7c3aed)",
+      soft: "#f5f3ff",
+      softBorder: "#ddd6fe",
+      text: "#374151",
+      heading: "#2e1065"
+    },
+    charcoal: {
+      name: "雅致炭黑",
+      primary: "#1e293b",
+      primaryDark: "#0f172a",
+      gradient: "linear-gradient(90deg, #334155, #0f172a)",
+      soft: "#f8fafc",
+      softBorder: "#cbd5e1",
+      text: "#334155",
+      heading: "#0f172a"
+    }
+  };
+
+  const TYPE_LABELS = {
+    h_capsule: "渐变胶囊标题",
+    h_bar: "竖线简约标题",
+    h_badge: "序号徽章标题",
+    h_center: "居中装饰标题",
+    para: "优雅正文段落",
+    quote_bar: "经典左框引用",
+    quote_card: "双引号金句卡片",
+    callout_tip: "重点提示框",
+    callout_warn: "注意预警框",
+    steps: "编号步骤列表",
+    checklist: "要点清单卡片",
+    divider: "精美装饰分割线",
+    footer_cta: "文末互动引导卡"
+  };
+
+  function makeDemoBlocks() {
+    return [
+      { id: "b1", type: "h_capsule", title: "自媒体长图文的高级排版法则" },
+      { id: "b2", type: "quote_card", text: "好的视觉层次，能让读者在三秒内抓住核心观点，让阅读本身成为一种享受。", author: "内容编辑部 · 排版手记" },
+      { id: "b3", type: "h_badge", num: "01", title: "为什么要使用模块化排版？" },
+      { id: "b4", type: "para", text: "手机屏幕宽度有限，大段密密麻麻的纯文字很容易让读者产生疲惫感。通过标题锚点、提示卡片与步骤列表拆分信息，能够显著提升完读率与收藏率。" },
+      { id: "b5", type: "callout_tip", title: "核心排版建议", text: "全文主色调控制在 1 种品牌色加 1 种浅底色，正文字号保持在 15px 左右，行距设为 1.75 倍最为舒适。" },
+      { id: "b6", type: "h_bar", title: "三步完成一篇爆款图文美化" },
+      { id: "b7", type: "steps", text: "在左侧组件库点击所需样式块，快速搭建文章骨架\n在顶部一键切换六套杂志级配色方案，实时查看手机端预览\n点击右上角“一键复制富文本排版”，直接粘贴至各类自媒体编辑器" },
+      { id: "b8", type: "callout_warn", title: "发布前自查提醒", text: "粘贴完成后，建议在手机端再次预览首图比例、段落留白及错别字，确保在不同机型上显示一致。" },
+      { id: "b9", type: "divider", title: "END" },
+      { id: "b10", type: "footer_cta", title: "觉得这篇内容有启发？", text: "欢迎点赞、收藏并转发给身边的朋友，我们下期干货分享再见。" }
+    ];
+  }
+
+  const state = {
+    paletteKey: "indigo",
+    fontSize: 15,
+    blocks: makeDemoBlocks()
+  };
+
+  const els = {
+    paletteList: document.getElementById("paletteList"),
+    selFontSize: document.getElementById("selFontSize"),
+    selPhoneWidth: document.getElementById("selPhoneWidth"),
+    phoneFrame: document.getElementById("phoneFrame"),
+    previewWidthLabel: document.getElementById("previewWidthLabel"),
+    blocksEditor: document.getElementById("blocksEditor"),
+    blockCountLabel: document.getElementById("blockCountLabel"),
+    previewMount: document.getElementById("previewMount"),
+    btnCopyRich: document.getElementById("btnCopyRich"),
+    btnCopyHtml: document.getElementById("btnCopyHtml"),
+    btnRestoreDemo: document.getElementById("btnRestoreDemo"),
+    btnClearAll: document.getElementById("btnClearAll"),
+    toastBox: document.getElementById("toastBox")
+  };
+
+  function showToast(msg) {
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = msg;
+    els.toastBox.appendChild(t);
+    setTimeout(() => {
+      t.style.opacity = "0";
+      t.style.transition = "opacity 0.25s";
+      setTimeout(() => t.remove(), 260);
+    }, 2400);
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function nl2br(s) {
+    return escapeHtml(s).replace(/\n/g, "<br>");
+  }
+
+  // Generate 100% inline-CSS HTML suitable for pasting into rich text editors
+  function buildInlineHtml() {
+    const p = PALETTES[state.paletteKey];
+    const fs = state.fontSize;
+    const baseFont = "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+
+    const parts = state.blocks.map(b => {
+      if (b.type === "h_capsule") {
+        return `<section style="margin:22px 0 14px;text-align:center;"><span style="display:inline-block;padding:7px 22px;border-radius:999px;background:${p.gradient};color:#ffffff;font-size:${fs + 2}px;font-weight:700;letter-spacing:1px;line-height:1.4;">${escapeHtml(b.title)}</span></section>`;
+      }
+      if (b.type === "h_bar") {
+        return `<section style="margin:22px 0 12px;padding:4px 0 4px 12px;border-left:4px solid ${p.primary};font-size:${fs + 2}px;font-weight:700;color:${p.heading};line-height:1.45;letter-spacing:0.5px;">${escapeHtml(b.title)}</section>`;
+      }
+      if (b.type === "h_badge") {
+        return `<section style="margin:24px 0 12px;display:flex;align-items:center;"><span style="display:inline-block;padding:2px 9px;border-radius:6px;background:${p.primary};color:#ffffff;font-size:13px;font-weight:700;margin-right:10px;line-height:1.5;">${escapeHtml(b.num || "01")}</span><span style="font-size:${fs + 2}px;font-weight:700;color:${p.heading};line-height:1.4;">${escapeHtml(b.title)}</span></section>`;
+      }
+      if (b.type === "h_center") {
+        return `<section style="margin:24px 0 14px;text-align:center;"><section style="display:inline-block;padding:4px 14px;border-top:2px solid ${p.primary};border-bottom:2px solid ${p.primary};font-size:${fs + 2}px;font-weight:700;color:${p.primary};letter-spacing:1.5px;">${escapeHtml(b.title)}</section></section>`;
+      }
+      if (b.type === "para") {
+        return `<p style="margin:0 0 14px;font-size:${fs}px;line-height:1.8;color:${p.text};letter-spacing:0.4px;text-align:justify;">${nl2br(b.text)}</p>`;
+      }
+      if (b.type === "quote_bar") {
+        return `<blockquote style="margin:16px 0;padding:12px 14px;background:${p.soft};border-left:4px solid ${p.primary};border-radius:0 8px 8px 0;font-size:${fs - 0.5}px;line-height:1.75;color:${p.text};">${nl2br(b.text)}</blockquote>`;
+      }
+      if (b.type === "quote_card") {
+        const authorHtml = b.author ? `<p style="margin:10px 0 0;text-align:right;font-size:12.5px;color:${p.primary};font-weight:600;">—— ${escapeHtml(b.author)}</p>` : "";
+        return `<section style="margin:18px 0;padding:18px 18px 16px;background:${p.soft};border:1px solid ${p.softBorder};border-radius:12px;"><p style="margin:0 0 6px;font-size:26px;line-height:1;color:${p.primary};font-weight:800;font-family:Georgia,serif;">“</p><p style="margin:0;font-size:${fs}px;line-height:1.8;color:${p.heading};font-weight:500;">${nl2br(b.text)}</p>${authorHtml}</section>`;
+      }
+      if (b.type === "callout_tip") {
+        return `<section style="margin:16px 0;padding:14px 16px;background:${p.soft};border:1px solid ${p.softBorder};border-radius:10px;"><p style="margin:0 0 6px;font-size:${fs}px;font-weight:700;color:${p.primary};">【${escapeHtml(b.title || "重点提示")}】</p><p style="margin:0;font-size:${fs - 0.5}px;line-height:1.75;color:${p.text};">${nl2br(b.text)}</p></section>`;
+      }
+      if (b.type === "callout_warn") {
+        return `<section style="margin:16px 0;padding:14px 16px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #d97706;border-radius:8px;"><p style="margin:0 0 6px;font-size:${fs}px;font-weight:700;color:#b45309;">【${escapeHtml(b.title || "注意提醒")}】</p><p style="margin:0;font-size:${fs - 0.5}px;line-height:1.75;color:#78350f;">${nl2br(b.text)}</p></section>`;
+      }
+      if (b.type === "steps") {
+        const lines = (b.text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const rows = lines.map((ln, idx) => `
+          <section style="display:flex;align-items:flex-start;margin-bottom:${idx === lines.length - 1 ? 0 : 10}px;">
+            <span style="flex-shrink:0;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:${p.primary};color:#ffffff;font-size:12px;font-weight:700;margin-right:10px;margin-top:2px;">${idx + 1}</span>
+            <span style="font-size:${fs}px;line-height:1.7;color:${p.text};">${escapeHtml(ln)}</span>
+          </section>
+        `).join("");
+        return `<section style="margin:16px 0;padding:14px 16px;background:#ffffff;border:1px solid ${p.softBorder};border-radius:10px;">${rows}</section>`;
+      }
+      if (b.type === "checklist") {
+        const lines = (b.text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const rows = lines.map((ln, idx) => `
+          <p style="margin:0 0 ${idx === lines.length - 1 ? 0 : 8}px;font-size:${fs}px;line-height:1.7;color:${p.text};"><span style="color:${p.primary};font-weight:800;margin-right:8px;">▪</span>${escapeHtml(ln)}</p>
+        `).join("");
+        return `<section style="margin:16px 0;padding:14px 16px;background:${p.soft};border-radius:10px;">${rows}</section>`;
+      }
+      if (b.type === "divider") {
+        const lbl = escapeHtml(b.title || "END");
+        return `<section style="margin:24px 0;text-align:center;color:#94a3b8;font-size:12px;letter-spacing:3px;"><span style="display:inline-block;width:48px;height:1px;background:${p.softBorder};vertical-align:middle;margin-right:10px;"></span><span style="vertical-align:middle;color:${p.primary};font-weight:700;">${lbl}</span><span style="display:inline-block;width:48px;height:1px;background:${p.softBorder};vertical-align:middle;margin-left:10px;"></span></section>`;
+      }
+      if (b.type === "footer_cta") {
+        return `<section style="margin:20px 0 8px;padding:16px 18px;border-radius:12px;background:${p.soft};border:1px dashed ${p.primary};text-align:center;"><p style="margin:0 0 6px;font-size:${fs}px;font-weight:700;color:${p.primary};">${escapeHtml(b.title)}</p><p style="margin:0;font-size:${fs - 1}px;line-height:1.7;color:${p.text};">${nl2br(b.text)}</p></section>`;
+      }
+      return "";
+    }).join("\n");
+
+    return `<section style="font-family:${baseFont};color:${p.text};padding:4px 2px;box-sizing:border-box;">\n${parts}\n</section>`;
+  }
+
+  function renderPreview() {
+    els.previewMount.innerHTML = buildInlineHtml();
+    els.blockCountLabel.textContent = `共 ${state.blocks.length} 个组件`;
+  }
+
+  function renderEditor() {
+    if (state.blocks.length === 0) {
+      els.blocksEditor.innerHTML = `<div style="background:#fff;border:1px dashed #cbd5e1;border-radius:10px;padding:36px;text-align:center;color:#64748b;font-size:13px;">画布为空，请点击左侧组件库添加排版模块，或点击右上角“恢复示例文章”。</div>`;
+      renderPreview();
+      return;
+    }
+
+    els.blocksEditor.innerHTML = state.blocks.map((b, idx) => {
+      let fieldsHtml = "";
+      if (b.type === "h_badge") {
+        fieldsHtml = `
+          <div style="display:grid;grid-template-columns:72px 1fr;gap:8px;">
+            <input type="text" data-field="num" value="${escapeHtml(b.num || "01")}" placeholder="序号">
+            <input type="text" data-field="title" value="${escapeHtml(b.title)}" placeholder="输入标题文字">
+          </div>
+        `;
+      } else if (["h_capsule", "h_bar", "h_center", "divider"].includes(b.type)) {
+        fieldsHtml = `<input type="text" data-field="title" value="${escapeHtml(b.title)}" placeholder="输入文字">`;
+      } else if (b.type === "quote_card") {
+        fieldsHtml = `
+          <textarea data-field="text" placeholder="输入金句内容">${escapeHtml(b.text)}</textarea>
+          <input type="text" data-field="author" value="${escapeHtml(b.author || "")}" placeholder="署名 / 来源（可选）">
+        `;
+      } else if (["callout_tip", "callout_warn", "footer_cta"].includes(b.type)) {
+        fieldsHtml = `
+          <input type="text" data-field="title" value="${escapeHtml(b.title)}" placeholder="卡片小标题">
+          <textarea data-field="text" placeholder="输入卡片正文">${escapeHtml(b.text)}</textarea>
+        `;
+      } else if (["steps", "checklist"].includes(b.type)) {
+        fieldsHtml = `
+          <textarea data-field="text" placeholder="每行一条要点">${escapeHtml(b.text)}</textarea>
+          <div class="field-hint">每行自动生成一条带序号或项目符号的条目</div>
+        `;
+      } else {
+        fieldsHtml = `<textarea data-field="text" placeholder="输入正文内容">${escapeHtml(b.text)}</textarea>`;
+      }
+
+      return `
+        <div class="block-card" data-idx="${idx}">
+          <div class="block-card-head">
+            <span class="block-type-tag">${idx + 1}. ${TYPE_LABELS[b.type] || b.type}</span>
+            <div class="block-ops">
+              <button data-op="up" ${idx === 0 ? "disabled" : ""}>上移</button>
+              <button data-op="down" ${idx === state.blocks.length - 1 ? "disabled" : ""}>下移</button>
+              <button data-op="dup">复制</button>
+              <button class="del" data-op="del">删除</button>
+            </div>
+          </div>
+          ${fieldsHtml}
+        </div>
+      `;
+    }).join("");
+
+    renderPreview();
+  }
+
+  function createDefaultBlock(type) {
+    const id = "b_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    const defaults = {
+      h_capsule: { id, type, title: "新建渐变胶囊标题" },
+      h_bar: { id, type, title: "新建竖线简约标题" },
+      h_badge: { id, type, num: "02", title: "新建序号徽章标题" },
+      h_center: { id, type, title: "居中装饰标题" },
+      para: { id, type, text: "在这里输入正文段落内容，支持换行分段，系统会自动套用舒适的行距与字间距。" },
+      quote_bar: { id, type, text: "这是一段左框引用文字，适合摘录名人名言、背景说明或核心结论。" },
+      quote_card: { id, type, text: "保持内容清晰、观点聚焦，比堆砌华丽辞藻更能打动读者。", author: "作者署名" },
+      callout_tip: { id, type, title: "实用小贴士", text: "这里填写需要读者重点关注的技巧或补充说明。" },
+      callout_warn: { id, type, title: "注意事项", text: "这里填写避坑指南、重要提醒或风险提示。" },
+      steps: { id, type, text: "第一步：明确文章核心主题\n第二步：梳理逻辑结构与案例\n第三步：套用模板并复制发布" },
+      checklist: { id, type, text: "要点一：标题简短有力\n要点二：段落层次分明\n要点三：配图与配色协调" },
+      divider: { id, type, title: "PART" },
+      footer_cta: { id, type, title: "感谢阅读到这里", text: "如果觉得有帮助，欢迎点赞收藏并分享给更多同行。" }
+    };
+    return defaults[type] || { id, type: "para", text: "" };
+  }
+
+  // Copy rich HTML with inline CSS
+  async function copyRichHtml() {
+    if (state.blocks.length === 0) {
+      showToast("当前画布为空，请先添加内容");
+      return;
+    }
+    const html = buildInlineHtml();
+    const plain = els.previewMount.innerText || "";
+
+    // Method 1: Modern ClipboardItem API
+    if (navigator.clipboard && window.ClipboardItem) {
+      try {
+        const item = new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([plain], { type: "text/plain" })
+        });
+        await navigator.clipboard.write([item]);
+        showToast("已复制富文本排版！直接 Ctrl+V / Cmd+V 粘贴到编辑器即可");
+        return;
+      } catch (err) {
+        // Fall through to legacy selection copy
+      }
+    }
+
+    // Method 2: Legacy selection execCommand('copy') fallback (works on file://)
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(els.previewMount);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      const ok = document.execCommand("copy");
+      sel.removeAllRanges();
+      if (ok) {
+        showToast("已复制富文本排版！可直接粘贴到内容编辑器");
+        return;
+      }
+    } catch (err) {
+      // Ignore
+    }
+    showToast("复制受浏览器权限限制，请尝试点击“复制HTML源码”");
+  }
+
+  async function copyRawHtml() {
+    const html = buildInlineHtml();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(html);
+        showToast("已复制完整行内样式 HTML 源码");
+        return;
+      }
+    } catch (e) {}
+    const ta = document.createElement("textarea");
+    ta.value = html;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    showToast("已复制完整行内样式 HTML 源码");
+  }
+
+  // Render palettes
+  els.paletteList.innerHTML = Object.entries(PALETTES).map(([k, v]) => `
+    <button class="palette-btn ${k === state.paletteKey ? "active" : ""}" data-palette="${k}">
+      <span class="swatch" style="background:${v.primary}"></span>${v.name}
+    </button>
+  `).join("");
+
+  els.paletteList.addEventListener("click", (e) => {
+    const btn = e.target.closest(".palette-btn");
+    if (!btn) return;
+    els.paletteList.querySelectorAll(".palette-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.paletteKey = btn.dataset.palette;
+    renderPreview();
+  });
+
+  els.selFontSize.addEventListener("change", () => {
+    state.fontSize = parseInt(els.selFontSize.value, 10) || 15;
+    renderPreview();
+  });
+
+  els.selPhoneWidth.addEventListener("change", () => {
+    const w = els.selPhoneWidth.value;
+    els.phoneFrame.classList.toggle("wide", w === "414");
+    els.previewWidthLabel.textContent = w + "px";
+  });
+
+  document.querySelectorAll(".lib-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const type = btn.dataset.add;
+      state.blocks.push(createDefaultBlock(type));
+      renderEditor();
+      showToast("已添加：" + TYPE_LABELS[type]);
+    });
+  });
+
+  els.blocksEditor.addEventListener("input", (e) => {
+    const card = e.target.closest(".block-card");
+    if (!card) return;
+    const idx = parseInt(card.dataset.idx, 10);
+    const field = e.target.dataset.field;
+    if (state.blocks[idx] && field) {
+      state.blocks[idx][field] = e.target.value;
+      renderPreview();
+    }
+  });
+
+  els.blocksEditor.addEventListener("click", (e) => {
+    const opBtn = e.target.closest("[data-op]");
+    if (!opBtn) return;
+    const card = opBtn.closest(".block-card");
+    const idx = parseInt(card.dataset.idx, 10);
+    const op = opBtn.dataset.op;
+
+    if (op === "up" && idx > 0) {
+      [state.blocks[idx - 1], state.blocks[idx]] = [state.blocks[idx], state.blocks[idx - 1]];
+      renderEditor();
+    } else if (op === "down" && idx < state.blocks.length - 1) {
+      [state.blocks[idx + 1], state.blocks[idx]] = [state.blocks[idx], state.blocks[idx + 1]];
+      renderEditor();
+    } else if (op === "dup") {
+      const clone = Object.assign({}, state.blocks[idx], { id: "b_" + Date.now() });
+      state.blocks.splice(idx + 1, 0, clone);
+      renderEditor();
+      showToast("已复制组件");
+    } else if (op === "del") {
+      state.blocks.splice(idx, 1);
+      renderEditor();
+      showToast("已删除组件");
+    }
+  });
+
+  els.btnCopyRich.addEventListener("click", copyRichHtml);
+  els.btnCopyHtml.addEventListener("click", copyRawHtml);
+
+  els.btnRestoreDemo.addEventListener("click", () => {
+    state.blocks = makeDemoBlocks();
+    renderEditor();
+    showToast("已恢复示例图文模板");
+  });
+
+  els.btnClearAll.addEventListener("click", () => {
+    state.blocks = [];
+    renderEditor();
+    showToast("已清空画布");
+  });
+
+  // Init
+  renderEditor();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

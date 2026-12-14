@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>减脂TDEE计算与自律打卡舱</title>
+<style>
+:root {
+  --bg: #f3f7f4;
+  --surface: #ffffff;
+  --surface-2: #edf5ef;
+  --primary: #1f8a5b;
+  --primary-dark: #156844;
+  --accent: #f59e0b;
+  --blue: #2563eb;
+  --coral: #e15b4f;
+  --text: #1c2822;
+  --muted: #5d7066;
+  --border: #d7e5dc;
+  --radius: 12px;
+  --shadow: 0 4px 16px rgba(31, 138, 91, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+header {
+  background: linear-gradient(135deg, #146342 0%, #1f8a5b 62%, #2fa082 100%);
+  color: #fff;
+  padding: 18px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+header h1 { font-size: 20px; font-weight: 700; }
+header p { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+.header-ops { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-light { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.34); }
+.btn-light:hover { background: rgba(255,255,255,0.3); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+.btn-outline:hover { background: var(--surface-2); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.container { max-width: 1360px; margin: 0 auto; padding: 18px 20px 44px; }
+
+.top-grid {
+  display: grid;
+  grid-template-columns: 370px 1fr;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+@media (max-width: 960px) { .top-grid { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-group { margin-bottom: 11px; }
+.form-group label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.input, select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--text);
+  background: #fff;
+}
+.input:focus, select:focus { outline: none; border-color: var(--primary); }
+input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip {
+  font-size: 11.5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--primary-dark);
+  cursor: pointer;
+}
+.chip.active, .chip:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.kpi {
+  background: #fafdfb;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.kpi.main { background: #ecfaf2; border-color: var(--primary); }
+.kpi-label { font-size: 11.5px; color: var(--muted); }
+.kpi-val { font-size: 21px; font-weight: 700; color: var(--primary-dark); margin-top: 3px; }
+.kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.macro-grid {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+@media (max-width: 600px) { .macro-grid { grid-template-columns: 1fr; } }
+.macro-bars { display: flex; flex-direction: column; gap: 10px; }
+.macro-item-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+.bar-track { height: 9px; background: #e8f0eb; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; }
+
+.tip-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  background: #eef7f2;
+  border-left: 4px solid var(--primary);
+}
+.tip-box.warn { background: #fff8eb; border-left-color: var(--accent); color: #8a5300; }
+
+/* 30-day calendar & trend */
+.checkin-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 960px) { .checkin-layout { grid-template-columns: 1fr; } }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+@media (max-width: 640px) { .cal-grid { grid-template-columns: repeat(3, 1fr); } }
+.day-cell {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.14s;
+  min-height: 78px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.day-cell:hover { border-color: var(--primary); transform: translateY(-1px); }
+.day-cell.selected { border: 2px solid var(--primary); background: #effaf4; }
+.day-cell.done-all { background: #e8f8ef; border-color: #9ed7b9; }
+.day-num { font-size: 11px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+.day-weight { font-size: 14px; font-weight: 700; color: var(--text); margin: 3px 0; }
+.day-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+.mini-tag { font-size: 10px; padding: 1px 5px; border-radius: 4px; font-weight: 600; }
+.mt-diet { background: #dcfce7; color: #166534; }
+.mt-work { background: #dbeafe; color: #1e40af; }
+
+.editor-box {
+  background: #fafdfb;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.check-row { display: flex; gap: 16px; flex-wrap: wrap; margin: 10px 0; }
+.check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.check-label input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+svg { display: block; width: 100%; height: auto; }
+
+.toast-wrap { position: fixed; right: 20px; bottom: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: #1c2822; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+.toast.ok { background: var(--primary); }
+
+@media print {
+  .no-print, header .header-ops, .editor-box { display: none !important; }
+  body { background: #fff; }
+  header { background: #fff; color: #000; border-bottom: 2px solid #1f8a5b; padding: 10px 0; }
+  .top-grid, .checkin-layout { grid-template-columns: 1fr; }
+  .card { box-shadow: none; break-inside: avoid; }
+  @page { size: A4 portrait; margin: 12mm; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>减脂TDEE计算与自律打卡舱</h1>
+    <p>Mifflin-St Jeor 代谢公式 · 营养素克数拆解 · 30天体重/饮食/运动打卡与趋势折线图</p>
+  </div>
+  <div class="header-ops no-print">
+    <button class="btn btn-light" onclick="exportBackup()">导出JSON备份</button>
+    <label class="btn btn-light" style="cursor:pointer;">
+      恢复JSON备份<input type="file" accept=".json" style="display:none" onchange="importBackup(event)">
+    </label>
+    <button class="btn btn-light" onclick="clearCheckins()">清空开启我的30天</button>
+    <button class="btn btn-light" onclick="resetDemo()">恢复示例</button>
+    <button class="btn btn-light" onclick="window.print()">A4打印打卡表</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Section 1: TDEE & Macros -->
+  <div class="top-grid">
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">身体参数与热量目标</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>性别</label>
+          <select id="pGender" onchange="updateProfile()">
+            <option value="female">女性</option>
+            <option value="male">男性</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>年龄（岁）</label>
+          <input type="number" class="input" id="pAge" min="15" max="80" oninput="updateProfile()">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>身高（cm）</label>
+          <input type="number" class="input" id="pHeight" min="130" max="220" oninput="updateProfile()">
+        </div>
+        <div class="form-group">
+          <label>当前体重（kg）</label>
+          <input type="number" class="input" id="pWeight" min="35" max="180" step="0.1" oninput="updateProfile()">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>目标体重（kg）</label>
+          <input type="number" class="input" id="pTarget" min="35" max="180" step="0.1" oninput="updateProfile()">
+        </div>
+        <div class="form-group">
+          <label>饮食配比模式</label>
+          <select id="pMacroMode" onchange="updateProfile()">
+            <option value="balanced">均衡减脂 (蛋30/碳45/脂25)</option>
+            <option value="highpro">高蛋白低碳 (蛋35/碳35/脂30)</option>
+            <option value="training">训练日高碳 (蛋28/碳52/脂20)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>日常活动强度系数</label>
+        <select id="pActivity" onchange="updateProfile()">
+          <option value="1.2">1.20 · 久坐办公，基本不运动</option>
+          <option value="1.375">1.375 · 轻度活动（每周运动1~3次）</option>
+          <option value="1.55">1.55 · 中度运动（每周运动3~5次）</option>
+          <option value="1.725">1.725 · 高频训练（每周运动6~7次）</option>
+          <option value="1.9">1.90 · 极高强度体力或每日双训</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label><span>每日热量缺口 / 盈余调整</span><strong id="deficitLabel">-450 kcal</strong></label>
+        <input type="range" id="pDeficit" min="-800" max="500" step="50" oninput="updateProfile()">
+        <div class="chip-row">
+          <span class="chip" onclick="setDeficit(-300)">温和减脂 -300</span>
+          <span class="chip" onclick="setDeficit(-500)">标准减脂 -500</span>
+          <span class="chip" onclick="setDeficit(0)">维持 0</span>
+          <span class="chip" onclick="setDeficit(250)">干净增肌 +250</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">每日代谢测算与三大营养素克数拆解</div>
+      <div class="kpi-grid" id="tdeeKpis"></div>
+      <div class="macro-grid">
+        <div id="macroSvgWrap"></div>
+        <div class="macro-bars" id="macroBars"></div>
+      </div>
+      <div class="tip-box" id="tdeeTip"></div>
+    </div>
+  </div>
+
+  <!-- Section 2: 30-day Check-in & Weight Trend -->
+  <div class="checkin-layout">
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">
+        <span>30天自律打卡日历（点击任意日期记录体重、饮食与运动）</span>
+        <span style="font-size:12px;color:var(--muted);" id="streakSummary"></span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+
+      <div class="editor-box no-print" id="dayEditor">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong id="editorTitle">第 1 天打卡记录</strong>
+          <button class="btn btn-primary btn-sm" onclick="saveDayEntry()">保存当日打卡</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>晨起空腹体重（kg，留空表示未称）</label>
+            <input type="number" class="input" id="dWeight" step="0.1" placeholder="如：66.2">
+          </div>
+          <div class="form-group">
+            <label>饮水量（杯，约250ml/杯）</label>
+            <input type="number" class="input" id="dWater" min="0" max="20" value="8">
+          </div>
+        </div>
+        <div class="check-row">
+          <label class="check-label"><input type="checkbox" id="dDiet"> 热量与饮食达标（未暴食/未喝含糖饮料）</label>
+          <label class="check-label"><input type="checkbox" id="dWorkout"> 完成当日运动或步数达标</label>
+        </div>
+        <div class="form-group">
+          <label>今日饮食/运动备注</label>
+          <input type="text" class="input" id="dNote" placeholder="如：快走40分钟 + 鸡胸肉沙拉">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>今日餐食 / 身材打卡照片（本地自动压缩，最多 4 张）</span>
+            <label class="btn btn-sm" style="margin:0;cursor:pointer;background:#e8f5ef;color:#116149;border:1px solid #b7e2cf;">
+              + 上传照片<input type="file" accept="image/*" multiple style="display:none" onchange="handleDayPhotos(event)">
+            </label>
+          </label>
+          <div id="dPhotosGrid" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+<div id="photoLightbox" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.82);z-index:9999;align-items:center;justify-content:center;padding:20px;cursor:zoom-out;">
+  <img id="photoLightboxImg" src="" style="max-width:92vw;max-height:88vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+</div>
+
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">30天体重变化趋势图（实测 vs 目标线）</div>
+      <div class="kpi-grid" id="progressKpis" style="grid-template-columns:repeat(3,1fr);"></div>
+      <div id="trendSvgWrap"></div>
+      <div class="tip-box" style="margin-top:12px;">
+        <strong>自律小贴士：</strong>建议每天晨起排空后、进食前在同一体重秤上称重；单日受水分与盐分影响上下波动 0.5kg 属正常现象，重点观察 7 天平滑下降趋势。
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const STORAGE_KEY = 'fatloss_tdee_cabin_v1';
+const MACRO_MODES = {
+  balanced: { p: 0.30, c: 0.45, f: 0.25, label: '均衡减脂' },
+  highpro:  { p: 0.35, c: 0.35, f: 0.30, label: '高蛋白低碳' },
+  training: { p: 0.28, c: 0.52, f: 0.20, label: '训练日高碳' }
+};
+
+function createDemoState() {
+  const weights = [68.5, 68.3, 68.4, 68.0, 67.8, 67.9, 67.6, 67.4, 67.5, 67.2, 67.0, 66.9, 67.1, 66.7, 66.5, 66.6, 66.3, 66.1];
+  const notes = [
+    '启动减脂计划，戒掉奶茶', '快走45分钟', '聚餐略超标，晚饭减半', '跳绳20分钟+拉伸',
+    '自制鸡胸肉糙米饭', '休息日散步8000步', '晨跑3公里', '饮食很干净',
+    '核心训练25分钟', '水煮菜+牛肉', '爬坡30分钟', '状态很好',
+    '周末轻放纵一顿', '恢复干净饮食+慢跑', '力量训练40分钟', '早睡早起',
+    '快走50分钟', '突破66.2大关！'
+  ];
+  const days = [];
+  for (let i = 1; i <= 30; i++) {
+    if (i <= weights.length) {
+      days.push({
+        day: i,
+        weight: weights[i - 1],
+        diet: i !== 3 && i !== 13,
+        workout: i % 3 !== 0,
+        water: 7 + (i % 3),
+        note: notes[i - 1]
+      });
+    } else {
+      days.push({ day: i, weight: null, diet: false, workout: false, water: 0, note: '' });
+    }
+  }
+  return {
+    profile: { gender: 'female', age: 28, height: 165, weight: 66.1, target: 58.0, activity: 1.375, deficit: -450, macroMode: 'balanced' },
+    selectedDay: 18,
+    days
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const obj = JSON.parse(raw);
+      if (obj && obj.profile && Array.isArray(obj.days) && obj.days.length === 30) return obj;
+    }
+  } catch (e) {}
+  return createDemoState();
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function toast(msg, type = '') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 2400);
+}
+
+function syncProfileInputs() {
+  const p = state.profile;
+  document.getElementById('pGender').value = p.gender;
+  document.getElementById('pAge').value = p.age;
+  document.getElementById('pHeight').value = p.height;
+  document.getElementById('pWeight').value = p.weight;
+  document.getElementById('pTarget').value = p.target;
+  document.getElementById('pActivity').value = String(p.activity);
+  document.getElementById('pDeficit').value = p.deficit;
+  document.getElementById('pMacroMode').value = p.macroMode || 'balanced';
+}
+
+function setDeficit(val) {
+  document.getElementById('pDeficit').value = val;
+  updateProfile();
+}
+
+function updateProfile() {
+  state.profile = {
+    gender: document.getElementById('pGender').value,
+    age: Math.max(15, parseInt(document.getElementById('pAge').value, 10) || 28),
+    height: Math.max(130, parseFloat(document.getElementById('pHeight').value) || 165),
+    weight: Math.max(35, parseFloat(document.getElementById('pWeight').value) || 65),
+    target: Math.max(35, parseFloat(document.getElementById('pTarget').value) || 58),
+    activity: parseFloat(document.getElementById('pActivity').value) || 1.375,
+    deficit: parseInt(document.getElementById('pDeficit').value, 10) || 0,
+    macroMode: document.getElementById('pMacroMode').value || 'balanced'
+  };
+  saveState();
+  renderTDEE();
+  renderTrendChart();
+}
+
+function renderTDEE() {
+  const p = state.profile;
+  document.getElementById('deficitLabel').textContent = (p.deficit > 0 ? '+' : '') + p.deficit + ' kcal';
+
+  // Mifflin-St Jeor
+  const bmr = p.gender === 'male'
+    ? (10 * p.weight + 6.25 * p.height - 5 * p.age + 5)
+    : (10 * p.weight + 6.25 * p.height - 5 * p.age - 161);
+  const tdee = bmr * p.activity;
+  const targetKcal = Math.max(1000, Math.round(tdee + p.deficit));
+  const hM = p.height / 100;
+  const bmi = p.weight / (hM * hM);
+  const bmiText = bmi < 18.5 ? '偏瘦' : (bmi < 24 ? '正常' : (bmi < 28 ? '超重' : '肥胖'));
+  const healthyMin = (18.5 * hM * hM).toFixed(1);
+  const healthyMax = (23.9 * hM * hM).toFixed(1);
+
+  const weeklyChangeKg = (p.deficit * 7) / 7700;
+  const diffKg = p.target - p.weight;
+  let etaText = '维持当前体重';
+  if (Math.abs(diffKg) >= 0.2 && weeklyChangeKg !== 0 && Math.sign(diffKg) === Math.sign(weeklyChangeKg)) {
+    const weeks = Math.abs(diffKg / weeklyChangeKg);
+    etaText = `约 ${Math.ceil(weeks)} 周达成目标`;
+  } else if (Math.abs(diffKg) >= 0.2) {
+    etaText = '调整热量方向以匹配目标';
+  }
+
+  document.getElementById('tdeeKpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">基础代谢 BMR</div><div class="kpi-val">${Math.round(bmr)}</div><div class="kpi-sub">kcal / 天（静息消耗）</div></div>
+    <div class="kpi"><div class="kpi-label">每日总消耗 TDEE</div><div class="kpi-val">${Math.round(tdee)}</div><div class="kpi-sub">kcal / 天（维持热量）</div></div>
+    <div class="kpi main"><div class="kpi-label">建议每日摄入</div><div class="kpi-val">${targetKcal}</div><div class="kpi-sub">${etaText}</div></div>
+    <div class="kpi"><div class="kpi-label">当前 BMI</div><div class="kpi-val">${bmi.toFixed(1)} (${bmiText})</div><div class="kpi-sub">健康范围 ${healthyMin}~${healthyMax}kg</div></div>
+  `;
+
+  const mode = MACRO_MODES[p.macroMode] || MACRO_MODES.balanced;
+  const proKcal = targetKcal * mode.p, proG = Math.round(proKcal / 4);
+  const carbKcal = targetKcal * mode.c, carbG = Math.round(carbKcal / 4);
+  const fatKcal = targetKcal * mode.f, fatG = Math.round(fatKcal / 9);
+
+  // SVG macro ring
+  const R = 58, C = 2 * Math.PI * R;
+  const lenP = mode.p * C, lenC = mode.c * C, lenF = mode.f * C;
+  document.getElementById('macroSvgWrap').innerHTML = `
+    <svg viewBox="0 0 156 156">
+      <circle cx="78" cy="78" r="${R}" fill="none" stroke="#1f8a5b" stroke-width="20" stroke-dasharray="${lenP.toFixed(1)} ${(C-lenP).toFixed(1)}" transform="rotate(-90 78 78)"/>
+      <circle cx="78" cy="78" r="${R}" fill="none" stroke="#f59e0b" stroke-width="20" stroke-dasharray="${lenC.toFixed(1)} ${(C-lenC).toFixed(1)}" stroke-dashoffset="${(-lenP).toFixed(1)}" transform="rotate(-90 78 78)"/>
+      <circle cx="78" cy="78" r="${R}" fill="none" stroke="#3b82f6" stroke-width="20" stroke-dasharray="${lenF.toFixed(1)} ${(C-lenF).toFixed(1)}" stroke-dashoffset="${(-(lenP+lenC)).toFixed(1)}" transform="rotate(-90 78 78)"/>
+      <text x="78" y="73" text-anchor="middle" font-size="11" fill="#5d7066">目标热量</text>
+      <text x="78" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#156844">${targetKcal}</text>
+    </svg>
+  `;
+
+  document.getElementById('macroBars').innerHTML = `
+    <div>
+      <div class="macro-item-top"><span><strong>蛋白质</strong>（约 ${(mode.p*100).toFixed(0)}%）</span><span><strong>${proG} g</strong> / 天（${Math.round(proKcal)} kcal）</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${mode.p*100}%;background:#1f8a5b"></div></div>
+    </div>
+    <div>
+      <div class="macro-item-top"><span><strong>碳水化合物</strong>（约 ${(mode.c*100).toFixed(0)}%）</span><span><strong>${carbG} g</strong> / 天（${Math.round(carbKcal)} kcal）</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${mode.c*100}%;background:#f59e0b"></div></div>
+    </div>
+    <div>
+      <div class="macro-item-top"><span><strong>优质脂肪</strong>（约 ${(mode.f*100).toFixed(0)}%）</span><span><strong>${fatG} g</strong> / 天（${Math.round(fatKcal)} kcal）</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${mode.f*100}%;background:#3b82f6"></div></div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+      三餐分配参考：早餐约 ${Math.round(targetKcal*0.3)} kcal · 午餐约 ${Math.round(targetKcal*0.4)} kcal · 晚餐约 ${Math.round(targetKcal*0.3)} kcal
+    </div>
+  `;
+
+  const tipEl = document.getElementById('tdeeTip');
+  if (targetKcal < bmr) {
+    tipEl.className = 'tip-box warn';
+    tipEl.innerHTML = `注意：当前目标摄入（${targetKcal} kcal）低于您的基础代谢 BMR（${Math.round(bmr)} kcal），长期低于基础代谢可能导致肌肉流失与代谢下降，建议适当减小热量缺口并配合轻中度运动。`;
+  } else {
+    tipEl.className = 'tip-box';
+    tipEl.innerHTML = `方案健康：每日摄入高于基础代谢，预计每周体重变化 <strong>${weeklyChangeKg > 0 ? '+' : ''}${weeklyChangeKg.toFixed(2)} kg</strong>，兼顾减脂效率与可持续性。`;
+  }
+}
+
+/* ===== 30-DAY CHECKIN ===== */
+function selectDay(dayNum) {
+  state.selectedDay = dayNum;
+  saveState();
+  renderCalendar();
+  populateEditor();
+}
+
+function populateEditor() {
+  const d = state.days[state.selectedDay - 1];
+  document.getElementById('editorTitle').textContent = `第 ${d.day} 天打卡记录`;
+  document.getElementById('dWeight').value = d.weight !== null ? d.weight : '';
+  document.getElementById('dWater').value = d.water || 0;
+  document.getElementById('dDiet').checked = !!d.diet;
+  document.getElementById('dWorkout').checked = !!d.workout;
+  document.getElementById('dNote').value = d.note || '';
+  renderDayPhotos();
+}
+
+function renderDayPhotos() {
+  const d = state.days[state.selectedDay - 1];
+  const photos = Array.isArray(d.photos) ? d.photos : [];
+  const wrap = document.getElementById('dPhotosGrid');
+  if (!wrap) return;
+  if (!photos.length) {
+    wrap.innerHTML = '<div style="font-size:12px;color:#5d7066;padding:8px 10px;border:1px dashed #cde0d6;border-radius:8px;width:100%;text-align:center;">点击右上角「+ 上传照片」添加今日餐食或身材打卡照（纯本地保存）</div>';
+    return;
+  }
+  wrap.innerHTML = photos.map((src, idx) => `
+    <div style="position:relative;width:76px;height:76px;border-radius:8px;overflow:hidden;border:1px solid #d7e5dc;background:#f4f8f6;">
+      <img src="${src}" onclick="openPhotoLightbox(${idx})" style="width:100%;height:100%;object-fit:cover;cursor:zoom-in;">
+      <button type="button" onclick="removeDayPhoto(${idx})" title="删除" style="position:absolute;top:2px;right:2px;width:18px;height:18px;border:none;border-radius:50%;background:rgba(15,23,42,0.72);color:#fff;font-size:11px;line-height:18px;cursor:pointer;padding:0;">×</button>
+    </div>
+  `).join('');
+}
+
+function openPhotoLightbox(idx) {
+  const d = state.days[state.selectedDay - 1];
+  const src = (d.photos || [])[idx];
+  if (!src) return;
+  document.getElementById('photoLightboxImg').src = src;
+  document.getElementById('photoLightbox').style.display = 'flex';
+}
+
+function removeDayPhoto(idx) {
+  const d = state.days[state.selectedDay - 1];
+  if (!Array.isArray(d.photos)) return;
+  d.photos.splice(idx, 1);
+  saveState();
+  renderDayPhotos();
+  renderCalendar();
+  toast('已删除该照片', 'ok');
+}
+
+function compressImageFile(file, maxSide = 720, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleDayPhotos(e) {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  if (!files.length) return;
+  const d = state.days[state.selectedDay - 1];
+  if (!Array.isArray(d.photos)) d.photos = [];
+  const remain = Math.max(0, 4 - d.photos.length);
+  if (remain === 0) { toast('每天最多保存 4 张打卡照片', 'warn'); return; }
+  let added = 0;
+  for (const f of files.slice(0, remain)) {
+    try {
+      const dataUrl = await compressImageFile(f);
+      d.photos.push(dataUrl);
+      added++;
+    } catch (_) {}
+  }
+  if (added > 0) {
+    try {
+      saveState();
+      renderDayPhotos();
+      renderCalendar();
+      toast(`已上传 ${added} 张打卡照片（本地已保存）`, 'ok');
+    } catch (_) {
+      d.photos.splice(-added);
+      toast('本地存储空间接近上限，建议先导出JSON备份或删除旧照片', 'warn');
+    }
+  }
+}
+
+function saveDayEntry() {
+  const d = state.days[state.selectedDay - 1];
+  const rawW = document.getElementById('dWeight').value.trim();
+  d.weight = rawW === '' ? null : Math.max(30, Math.min(200, parseFloat(rawW)));
+  d.water = Math.max(0, parseInt(document.getElementById('dWater').value, 10) || 0);
+  d.diet = document.getElementById('dDiet').checked;
+  d.workout = document.getElementById('dWorkout').checked;
+  d.note = document.getElementById('dNote').value.trim();
+
+  // Also sync latest weight to profile if entered
+  if (d.weight !== null) {
+    state.profile.weight = d.weight;
+    document.getElementById('pWeight').value = d.weight;
+  }
+  saveState();
+  renderAll();
+  toast(`已保存第 ${d.day} 天打卡记录`, 'ok');
+}
+
+function renderCalendar() {
+  const dietDone = state.days.filter(d => d.diet).length;
+  const workDone = state.days.filter(d => d.workout).length;
+  const loggedDays = state.days.filter(d => d.weight !== null || d.diet || d.workout).length;
+  document.getElementById('streakSummary').textContent = `已打卡 ${loggedDays}/30 天 · 饮食达标 ${dietDone} 天 · 运动 ${workDone} 天`;
+
+  document.getElementById('calGrid').innerHTML = state.days.map(d => {
+    const isSel = d.day === state.selectedDay;
+    const doneAll = d.diet && d.workout;
+    return `
+      <div class="day-cell ${isSel ? 'selected' : ''} ${doneAll ? 'done-all' : ''}" onclick="selectDay(${d.day})">
+        <div class="day-num"><span>D${d.day}</span>${d.water ? `<span>${d.water}杯</span>` : ''}</div>
+        <div class="day-weight">${d.weight !== null ? d.weight.toFixed(1) + 'kg' : '--'}</div>
+        <div class="day-badges">
+          ${d.diet ? '<span class="mini-tag mt-diet">饮食</span>' : ''}
+          ${d.workout ? '<span class="mini-tag mt-work">运动</span>' : ''}
+          ${(d.photos && d.photos.length) ? `<span class="mini-tag" style="background:#fef3c7;color:#92400e;">图${d.photos.length}</span>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTrendChart() {
+  const logged = state.days.filter(d => d.weight !== null);
+  const firstW = logged.length ? logged[0].weight : state.profile.weight;
+  const lastW = logged.length ? logged[logged.length - 1].weight : state.profile.weight;
+  const delta = lastW - firstW;
+  const toGoal = lastW - state.profile.target;
+
+  document.getElementById('progressKpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">起始 / 最新体重</div><div class="kpi-val" style="font-size:17px;">${firstW.toFixed(1)} -> ${lastW.toFixed(1)}kg</div></div>
+    <div class="kpi main"><div class="kpi-label">累计变化</div><div class="kpi-val" style="font-size:17px;">${delta > 0 ? '+' : ''}${delta.toFixed(1)} kg</div></div>
+    <div class="kpi"><div class="kpi-label">距离目标</div><div class="kpi-val" style="font-size:17px;">${toGoal > 0 ? '还差 ' + toGoal.toFixed(1) : '已达成'} kg</div></div>
+  `;
+
+  if (logged.length < 2) {
+    document.getElementById('trendSvgWrap').innerHTML = '<div style="padding:48px 16px;text-align:center;color:#5d7066;font-size:13px;background:#fafdfb;border-radius:10px;border:1px dashed #d7e5dc;">在左侧日历中记录至少 2 天体重后，将自动绘制30天体重趋势曲线</div>';
+    return;
+  }
+
+  const target = state.profile.target;
+  const allVals = logged.map(d => d.weight).concat([target]);
+  const minW = Math.floor(Math.min(...allVals) - 0.8);
+  const maxW = Math.ceil(Math.max(...allVals) + 0.8);
+  const span = Math.max(1, maxW - minW);
+
+  const W = 540, H = 260, padL = 46, padR = 20, padT = 22, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const toX = day => padL + ((day - 1) / 29) * plotW;
+  const toY = w => padT + plotH - ((w - minW) / span) * plotH;
+
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const val = minW + span * i / 4;
+    const y = toY(val);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2ece6" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#5d7066">${val.toFixed(1)}</text>`;
+  }
+  [1, 5, 10, 15, 20, 25, 30].forEach(d => {
+    grid += `<text x="${toX(d)}" y="${H - 12}" text-anchor="middle" font-size="10.5" fill="#5d7066">D${d}</text>`;
+  });
+
+  const ty = toY(target);
+  const targetLine = `
+    <line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5,4"/>
+    <text x="${W - padR - 4}" y="${ty - 5}" text-anchor="end" font-size="10.5" font-weight="700" fill="#b45309">目标 ${target.toFixed(1)}kg</text>
+  `;
+
+  const pts = logged.map(d => `${toX(d.day).toFixed(1)},${toY(d.weight).toFixed(1)}`).join(' ');
+  const dots = logged.map(d => `
+    <circle cx="${toX(d.day).toFixed(1)}" cy="${toY(d.weight).toFixed(1)}" r="4" fill="#1f8a5b" stroke="#fff" stroke-width="1.5">
+      <title>第${d.day}天: ${d.weight.toFixed(1)}kg ${d.note ? '(' + d.note + ')' : ''}</title>
+    </circle>
+  `).join('');
+
+  document.getElementById('trendSvgWrap').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}">
+      <rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="#ffffff"/>
+      ${grid}
+      ${targetLine}
+      <polyline fill="none" stroke="#1f8a5b" stroke-width="2.5" points="${pts}"/>
+      ${dots}
+    </svg>
+  `;
+}
+
+function renderAll() {
+  renderTDEE();
+  renderCalendar();
+  populateEditor();
+  renderTrendChart();
+}
+
+/* Backup / Restore / Reset */
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '减脂TDEE与30天打卡备份.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('已导出JSON备份文件', 'ok');
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const obj = JSON.parse(ev.target.result);
+      if (!obj || !obj.profile || !Array.isArray(obj.days) || obj.days.length !== 30) {
+        toast('备份文件格式不匹配');
+        return;
+      }
+      state = obj;
+      saveState();
+      syncProfileInputs();
+      renderAll();
+      toast('备份数据恢复成功', 'ok');
+    } catch (err) {
+      toast('JSON解析失败');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+  e.target.value = '';
+}
+
+function clearCheckins() {
+  state.days = Array.from({ length: 30 }, (_, i) => ({ day: i + 1, weight: null, diet: false, workout: false, water: 0, note: '' }));
+  state.selectedDay = 1;
+  saveState();
+  renderAll();
+  toast('已清空打卡记录，开启您的全新30天计划', 'ok');
+}
+
+function resetDemo() {
+  state = createDemoState();
+  saveState();
+  syncProfileInputs();
+  renderAll();
+  toast('已恢复默认示例数据', 'ok');
+}
+
+syncProfileInputs();
+renderAll();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

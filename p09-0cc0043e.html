@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批量二维码与条形码不干胶 A4 排版生成器</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --danger: #dc2626;
+    --success: #059669;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Bar */
+  .topbar {
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.5px;
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .brand .badge {
+    font-size: 11px;
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .stats-pill {
+    font-size: 12px;
+    color: #cbd5e1;
+    background: rgba(255,255,255,0.08);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .stats-pill strong { color: #fff; }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-soft {
+    background: var(--primary-soft);
+    border-color: #bfdbfe;
+    color: var(--primary);
+  }
+  .btn-soft:hover { background: #dbeafe; }
+  .btn-danger-outline {
+    color: var(--danger);
+    border-color: #fecaca;
+    background: #fff;
+  }
+  .btn-danger-outline:hover { background: #fef2f2; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* Main Layout */
+  .workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .sidebar {
+    width: 390px;
+    min-width: 350px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    overflow-y: auto;
+    max-height: calc(100vh - 56px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .section {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px;
+    background: #fff;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-title span.sub {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Form controls */
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  textarea {
+    width: 100%;
+    height: 155px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    resize: vertical;
+    color: var(--text);
+    outline: none;
+  }
+  textarea:focus, input[type="number"]:focus, input[type="text"]:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  input[type="number"], input[type="text"], select {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+
+  /* Segmented mode buttons */
+  .mode-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+  .mode-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    padding: 8px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .mode-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  }
+
+  .preset-chip {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .preset-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .preset-chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 13px;
+  }
+  .toggle-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .hint-box {
+    font-size: 11.5px;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 7px;
+    padding: 8px 10px;
+    line-height: 1.5;
+    margin-top: 8px;
+  }
+  .warn-banner {
+    display: none;
+    font-size: 12px;
+    color: #9a3412;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 7px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    line-height: 1.45;
+  }
+
+  /* Preview Area */
+  .preview-pane {
+    flex: 1;
+    overflow: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    max-height: calc(100vh - 56px);
+  }
+  .preview-toolbar {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* A4 Sheet */
+  .sheets-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    transform-origin: top center;
+  }
+  .a4-sheet {
+    width: 210mm;
+    height: 297mm;
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08);
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    box-sizing: border-box;
+  }
+  .sheet-page-tag {
+    position: absolute;
+    right: 6mm;
+    bottom: 2mm;
+    font-size: 9px;
+    color: #94a3b8;
+    pointer-events: none;
+  }
+
+  /* Label Cell */
+  .label-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 2.2mm 2.5mm;
+    position: relative;
+    background: #fff;
+    min-width: 0;
+    min-height: 0;
+  }
+  .label-cell.dashed {
+    border: 0.35mm dashed #94a3b8;
+  }
+  .label-cell.solid {
+    border: 0.25mm solid #cbd5e1;
+  }
+  .label-cell.empty {
+    background: transparent;
+  }
+
+  /* Mode: QR */
+  .label-cell.mode-qr {
+    gap: 1.5mm;
+  }
+  .label-cell.mode-qr .code-graphic {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .label-cell.mode-qr .code-graphic svg {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: 100%;
+    display: block;
+  }
+  .label-text-block {
+    width: 100%;
+    text-align: center;
+    line-height: 1.25;
+    overflow: hidden;
+  }
+  .label-title {
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .label-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #334155;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Mode: Barcode */
+  .label-cell.mode-barcode {
+    gap: 1.2mm;
+    padding: 2.5mm 3mm;
+  }
+  .label-cell.mode-barcode .code-graphic {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .label-cell.mode-barcode .code-graphic svg {
+    width: 100%;
+    height: 100%;
+    max-height: 18mm;
+    display: block;
+  }
+
+  /* Mode: Dual (QR + 2-line Text) */
+  .label-cell.mode-dual {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2.8mm;
+    padding: 2.2mm 3mm;
+  }
+  .label-cell.mode-dual .code-graphic {
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 44%;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .label-cell.mode-dual .code-graphic svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .label-cell.mode-dual .label-text-block {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1mm;
+  }
+  .label-cell.mode-dual .label-title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .label-sub {
+    color: #475569;
+    font-size: 0.88em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Serial generator modal/drawer inline */
+  .serial-box {
+    display: none;
+    margin-top: 8px;
+    padding: 10px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  .serial-box.open { display: block; }
+
+  /* Print styles */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  @media print {
+    html, body {
+      background: #fff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 210mm !important;
+    }
+    .topbar, .sidebar, .preview-toolbar, .sheet-page-tag {
+      display: none !important;
+    }
+    .workspace, .preview-pane {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: visible !important;
+      max-height: none !important;
+    }
+    .sheets-wrapper {
+      display: block !important;
+      transform: none !important;
+      gap: 0 !important;
+    }
+    .a4-sheet {
+      width: 210mm !important;
+      height: 297mm !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      page-break-after: always;
+      break-after: page;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .a4-sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">QR</div>
+    <div>
+      <h1>批量二维码与条形码不干胶 A4 排版生成器</h1>
+    </div>
+    <span class="badge">100% 离线本地运行 · 矢量高清打印</span>
+  </div>
+  <div class="topbar-actions">
+    <div class="stats-pill" id="statsPill">共 <strong>0</strong> 张标签 · <strong>0</strong> 页 A4</div>
+    <button class="btn btn-primary" id="btnPrint" onclick="window.print()">打印 / 导出高清 PDF</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- Left Control Panel -->
+  <aside class="sidebar">
+    <!-- 1. Data Input -->
+    <div class="section">
+      <div class="section-title">
+        <span>1. 批量标签数据</span>
+        <span class="sub">每行：编号,标题[,副标题]</span>
+      </div>
+      <div class="row-wrap" style="margin-bottom:8px;">
+        <button class="btn btn-soft btn-sm" id="btnDemo">载入12条商品标签示例</button>
+        <button class="btn btn-sm" id="btnToggleSerial">序列号生成</button>
+        <label class="btn btn-sm" for="csvFileInput" style="margin:0;">导入 CSV/TXT</label>
+        <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none;">
+        <button class="btn btn-danger-outline btn-sm" id="btnClear">清空</button>
+      </div>
+
+      <div class="serial-box" id="serialBox">
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div>
+            <label class="field-label">前缀</label>
+            <input type="text" id="serialPrefix" value="ZC-2026-">
+          </div>
+          <div>
+            <label class="field-label">起始号</label>
+            <input type="number" id="serialStart" value="1" min="0">
+          </div>
+          <div>
+            <label class="field-label">生成数量</label>
+            <input type="number" id="serialCount" value="24" min="1" max="500">
+          </div>
+        </div>
+        <div class="row">
+          <input type="text" id="serialTitle" value="固定资产标签" placeholder="统一标题（可选）">
+          <button class="btn btn-primary btn-sm" id="btnGenSerial">追加生成</button>
+        </div>
+      </div>
+
+      <textarea id="dataInput" placeholder="每行一条，逗号或制表符分隔，例如：&#10;SKU-1001,无线蓝牙耳机,¥199&#10;SKU-1002,机械键盘青轴,¥289&#10;https://example.com/item/01,商品溯源码"></textarea>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label class="field-label">每条重复打印份数</label>
+          <input type="number" id="repeatCount" value="1" min="1" max="100">
+        </div>
+        <div>
+          <label class="field-label">空位起始偏移（跳过已用贴纸）</label>
+          <input type="number" id="startOffset" value="0" min="0" max="100">
+        </div>
+      </div>
+
+      <div class="warn-banner" id="barcodeWarn"></div>
+    </div>
+
+    <!-- 2. Label Mode -->
+    <div class="section">
+      <div class="section-title">
+        <span>2. 标签样式模式</span>
+        <span class="sub">矢量 SVG 清晰可扫</span>
+      </div>
+      <div class="mode-group">
+        <button class="mode-btn active" data-mode="qr">二维码标签</button>
+        <button class="mode-btn" data-mode="barcode">Code128条形码</button>
+        <button class="mode-btn" data-mode="dual">码+文字双行</button>
+      </div>
+      <div class="hint-box" id="modeHint">
+        标准 ISO/IEC 18004 二维码（支持中文、网址、商品编码），打印后手机微信/扫码枪直接识别。
+      </div>
+    </div>
+
+    <!-- 3. A4 Layout -->
+    <div class="section">
+      <div class="section-title">
+        <span>3. A4 不干胶行列排版</span>
+        <span class="sub" id="cellSizeHint">单格: -- × -- mm</span>
+      </div>
+      <div class="row-wrap" style="margin-bottom:10px;">
+        <button class="preset-chip" data-cols="2" data-rows="6">2×6 (12格)</button>
+        <button class="preset-chip" data-cols="3" data-rows="7">3×7 (21格)</button>
+        <button class="preset-chip active" data-cols="3" data-rows="8">3×8 (24格)</button>
+        <button class="preset-chip" data-cols="4" data-rows="10">4×10 (40格)</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="field-label">列数 (Columns)</label>
+          <input type="number" id="colsInput" value="3" min="1" max="8">
+        </div>
+        <div>
+          <label class="field-label">行数 (Rows)</label>
+          <input type="number" id="rowsInput" value="8" min="1" max="16">
+        </div>
+      </div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <div>
+          <label class="field-label">上下边距(mm)</label>
+          <input type="number" id="marginY" value="10" min="0" max="30" step="0.5">
+        </div>
+        <div>
+          <label class="field-label">左右边距(mm)</label>
+          <input type="number" id="marginX" value="8" min="0" max="30" step="0.5">
+        </div>
+        <div>
+          <label class="field-label">格间距(mm)</label>
+          <input type="number" id="gapInput" value="2" min="0" max="15" step="0.5">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label">文字字号 (pt)</label>
+          <input type="number" id="fontSizeInput" value="9" min="6" max="20" step="0.5">
+        </div>
+        <div>
+          <label class="field-label">边框 / 裁剪线</label>
+          <select id="borderStyle">
+            <option value="dashed">裁剪虚线（推荐）</option>
+            <option value="solid">细实线边框</option>
+            <option value="none">无边框（模切不干胶）</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label class="toggle-row">
+          <span>显示名称标题</span>
+          <input type="checkbox" id="showTitle" checked>
+        </label>
+        <label class="toggle-row">
+          <span>显示编号文字</span>
+          <input type="checkbox" id="showCode" checked>
+        </label>
+      </div>
+    </div>
+
+    <div class="hint-box" style="margin-top:0;">
+      <strong>打印提示：</strong>点击右上角「打印 / 导出高清 PDF」后，在浏览器打印设置中选择纸张 <strong>A4</strong>、边距选 <strong>无 (None)</strong>、缩放选 <strong>100%</strong>，即可与市售 A4 不干胶贴纸精准对齐。
+    </div>
+  </aside>
+
+  <!-- Right Live Preview -->
+  <main class="preview-pane">
+    <div class="preview-toolbar">
+      <span>A4 实时预览（210mm × 297mm 标准比例）</span>
+      <div class="zoom-controls">
+        <span>预览缩放：</span>
+        <button class="btn btn-sm" onclick="setZoom(0.6)">60%</button>
+        <button class="btn btn-sm" onclick="setZoom(0.8)">80%</button>
+        <button class="btn btn-sm" onclick="setZoom(1)">100%</button>
+      </div>
+    </div>
+    <div class="sheets-wrapper" id="sheetsWrapper"></div>
+  </main>
+</div>
+
+<script>
+/* ============================================================================
+ * 1. Pure-JS ISO/IEC 18004 QR Code Encoder (Byte Mode, Versions 1-10, EC M)
+ *    100% offline, zero external dependencies, renders crisp vector SVG.
+ * ============================================================================ */
+const QREncoder = (() => {
+  // GF(256) with primitive polynomial 0x11D (285)
+  const EXP = new Uint8Array(512);
+  const LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x;
+    LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11D;
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+  function gfMul(a, b) {
+    return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+  }
+
+  function rsGeneratorPoly(degree) {
+    let poly = [1];
+    for (let i = 0; i < degree; i++) {
+      const next = new Array(poly.length + 1).fill(0);
+      const root = EXP[i];
+      for (let j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= gfMul(poly[j], root);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+
+  function rsRemainder(data, ecCount) {
+    const gen = rsGeneratorPoly(ecCount);
+    const rem = new Uint8Array(ecCount);
+    for (let i = 0; i < data.length; i++) {
+      const factor = data[i] ^ rem[0];
+      for (let j = 0; j < ecCount - 1; j++) rem[j] = rem[j + 1];
+      rem[ecCount - 1] = 0;
+      if (factor !== 0) {
+        for (let j = 0; j < ecCount; j++) {
+          rem[j] ^= gfMul(gen[j + 1], factor);
+        }
+      }
+    }
+    return rem;
+  }
+
+  // Version specs for EC Level M (Versions 1..10):
+  // [version, totalDataCodewords, ecPerBlock, [[blockCount, dataCodewordsPerBlock], ...]]
+  const VERSION_SPECS_M = [
+    null,
+    [1,  16, 10, [[1, 16]]],
+    [2,  28, 16, [[1, 28]]],
+    [3,  44, 26, [[1, 44]]],
+    [4,  64, 18, [[2, 32]]],
+    [5,  86, 24, [[2, 43]]],
+    [6, 108, 16, [[4, 27]]],
+    [7, 124, 18, [[4, 31]]],
+    [8, 154, 22, [[2, 38], [2, 39]]],
+    [9, 182, 22, [[3, 36], [2, 37]]],
+    [10, 216, 26, [[4, 43], [1, 44]]]
+  ];
+
+  const ALIGN_POS = [
+    null,
+    [],
+    [6, 18],
+    [6, 22],
+    [6, 26],
+    [6, 30],
+    [6, 34],
+    [6, 22, 38],
+    [6, 24, 42],
+    [6, 26, 46],
+    [6, 28, 50]
+  ];
+
+  function encodeDataBits(bytes) {
+    let version = -1;
+    for (let v = 1; v <= 10; v++) {
+      const countBits = v >= 10 ? 16 : 8;
+      const neededBits = 4 + countBits + bytes.length * 8;
+      if (neededBits <= VERSION_SPECS_M[v][1] * 8) {
+        version = v;
+        break;
+      }
+    }
+    if (version === -1) {
+      // Truncate safely if > 213 bytes
+      bytes = bytes.slice(0, 213);
+      version = 10;
+    }
+
+    const spec = VERSION_SPECS_M[version];
+    const totalDataBytes = spec[1];
+    const ecPerBlock = spec[2];
+    const groups = spec[3];
+
+    const bits = [];
+    const pushBits = (val, len) => {
+      for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+    };
+
+    // Mode indicator: Byte = 0100
+    pushBits(0b0100, 4);
+    // Character count indicator
+    pushBits(bytes.length, version >= 10 ? 16 : 8);
+    // Data bytes
+    for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+    // Terminator (up to 4 zero bits)
+    const maxBits = totalDataBytes * 8;
+    const termLen = Math.min(4, maxBits - bits.length);
+    for (let i = 0; i < termLen; i++) bits.push(0);
+    // Pad to byte boundary
+    while (bits.length % 8 !== 0) bits.push(0);
+    // Pad codewords 0xEC, 0x11
+    let padIdx = 0;
+    while (bits.length < maxBits) {
+      pushBits(padIdx % 2 === 0 ? 0xEC : 0x11, 8);
+      padIdx++;
+    }
+
+    const dataCodewords = new Uint8Array(totalDataBytes);
+    for (let i = 0; i < totalDataBytes; i++) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+      dataCodewords[i] = b;
+    }
+
+    // Split into RS blocks & interleave
+    const dataBlocks = [];
+    const ecBlocks = [];
+    let offset = 0;
+    for (const [count, dcw] of groups) {
+      for (let i = 0; i < count; i++) {
+        const block = dataCodewords.slice(offset, offset + dcw);
+        offset += dcw;
+        dataBlocks.push(block);
+        ecBlocks.push(rsRemainder(block, ecPerBlock));
+      }
+    }
+
+    const interleaved = [];
+    const maxDataLen = Math.max(...dataBlocks.map(b => b.length));
+    for (let i = 0; i < maxDataLen; i++) {
+      for (const b of dataBlocks) if (i < b.length) interleaved.push(b[i]);
+    }
+    for (let i = 0; i < ecPerBlock; i++) {
+      for (const e of ecBlocks) interleaved.push(e[i]);
+    }
+    return { version, codewords: interleaved };
+  }
+
+  function makeMatrix(version) {
+    const size = version * 4 + 17;
+    const modules = Array.from({ length: size }, () => new Uint8Array(size));
+    const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+    const setFunc = (r, c, val) => {
+      if (r >= 0 && r < size && c >= 0 && c < size) {
+        modules[r][c] = val ? 1 : 0;
+        isFunc[r][c] = 1;
+      }
+    };
+
+    // Finder patterns + separators
+    const drawFinder = (r0, c0) => {
+      for (let dr = -1; dr <= 7; dr++) {
+        for (let dc = -1; dc <= 7; dc++) {
+          const r = r0 + dr, c = c0 + dc;
+          if (r < 0 || r >= size || c < 0 || c >= size) continue;
+          const dark =
+            (dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) ||
+            (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6)) ||
+            (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+          setFunc(r, c, dark);
+        }
+      }
+    };
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    // Alignment patterns
+    const pos = ALIGN_POS[version];
+    for (let i = 0; i < pos.length; i++) {
+      for (let j = 0; j < pos.length; j++) {
+        const cr = pos[i], cc = pos[j];
+        if ((i === 0 && j === 0) || (i === 0 && j === pos.length - 1) || (i === pos.length - 1 && j === 0)) continue;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+            setFunc(cr + dr, cc + dc, dark);
+          }
+        }
+      }
+    }
+
+    // Timing patterns
+    for (let i = 8; i < size - 8; i++) {
+      setFunc(6, i, i % 2 === 0);
+      setFunc(i, 6, i % 2 === 0);
+    }
+
+    // Dark module
+    setFunc(version * 4 + 9, 8, 1);
+
+    // Reserve format info areas
+    for (let i = 0; i <= 8; i++) {
+      if (i !== 6) { setFunc(8, i, 0); setFunc(i, 8, 0); }
+    }
+    for (let i = 0; i < 8; i++) setFunc(8, size - 1 - i, 0);
+    for (let i = 0; i < 7; i++) setFunc(size - 1 - i, 8, 0);
+
+    // Version info for version >= 7
+    if (version >= 7) {
+      let rem = version;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      const bits = (version << 12) | rem;
+      for (let i = 0; i < 18; i++) {
+        const bit = (bits >>> i) & 1;
+        const a = size - 11 + (i % 3);
+        const b = Math.floor(i / 3);
+        setFunc(a, b, bit);
+        setFunc(b, a, bit);
+      }
+    }
+
+    return { size, modules, isFunc };
+  }
+
+  function writeFormatInfo(modules, size, maskPattern) {
+    // EC Level M = 0b00
+    const data = (0b00 << 3) | maskPattern;
+    let rem = data;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    const bits = ((data << 10) | rem) ^ 0x5412;
+
+    for (let i = 0; i <= 5; i++) modules[8][i] = (bits >>> (14 - i)) & 1;
+    modules[8][7] = (bits >>> 8) & 1;
+    modules[8][8] = (bits >>> 7) & 1;
+    modules[7][8] = (bits >>> 6) & 1;
+    for (let i = 9; i < 15; i++) modules[14 - i][8] = (bits >>> (14 - i)) & 1;
+
+    for (let i = 0; i < 8; i++) modules[8][size - 1 - i] = (bits >>> i) & 1;
+    for (let i = 8; i < 15; i++) modules[size - 15 + i][8] = (bits >>> i) & 1;
+  }
+
+  function placeData(modules, isFunc, size, codewords) {
+    let bitIdx = 0;
+    const totalBits = codewords.length * 8;
+    let upward = true;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let step = 0; step < size; step++) {
+        const r = upward ? size - 1 - step : step;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = right - dx;
+          if (!isFunc[r][c]) {
+            let bit = 0;
+            if (bitIdx < totalBits) {
+              bit = (codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+              bitIdx++;
+            }
+            modules[r][c] = bit;
+          }
+        }
+      }
+      upward = !upward;
+    }
+  }
+
+  function maskBit(pattern, r, c) {
+    switch (pattern) {
+      case 0: return ((r + c) % 2) === 0;
+      case 1: return (r % 2) === 0;
+      case 2: return (c % 3) === 0;
+      case 3: return ((r + c) % 3) === 0;
+      case 4: return ((Math.floor(r / 2) + Math.floor(c / 3)) % 2) === 0;
+      case 5: return ((r * c) % 2 + (r * c) % 3) === 0;
+      case 6: return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+      case 7: return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+    }
+    return false;
+  }
+
+  function penaltyScore(modules, size) {
+    let score = 0;
+    // Rule 1: runs of 5+
+    for (let r = 0; r < size; r++) {
+      let runColor = modules[r][0], runLen = 1;
+      for (let c = 1; c < size; c++) {
+        if (modules[r][c] === runColor) {
+          runLen++;
+          if (runLen === 5) score += 3;
+          else if (runLen > 5) score += 1;
+        } else { runColor = modules[r][c]; runLen = 1; }
+      }
+    }
+    for (let c = 0; c < size; c++) {
+      let runColor = modules[0][c], runLen = 1;
+      for (let r = 1; r < size; r++) {
+        if (modules[r][c] === runColor) {
+          runLen++;
+          if (runLen === 5) score += 3;
+          else if (runLen > 5) score += 1;
+        } else { runColor = modules[r][c]; runLen = 1; }
+      }
+    }
+    // Rule 2: 2x2 blocks
+    for (let r = 0; r < size - 1; r++) {
+      for (let c = 0; c < size - 1; c++) {
+        const v = modules[r][c];
+        if (v === modules[r][c + 1] && v === modules[r + 1][c] && v === modules[r + 1][c + 1]) score += 3;
+      }
+    }
+    // Rule 4: dark ratio
+    let dark = 0;
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) dark += modules[r][c];
+    const pct = Math.abs(Math.floor((dark * 100) / (size * size)) - 50);
+    score += Math.floor(pct / 5) * 10;
+    return score;
+  }
+
+  function encode(text) {
+    const bytes = new TextEncoder().encode(String(text || ' '));
+    const { version, codewords } = encodeDataBits(bytes);
+    const base = makeMatrix(version);
+    placeData(base.modules, base.isFunc, base.size, codewords);
+
+    let bestMask = 0;
+    let bestScore = Infinity;
+    let bestModules = null;
+
+    for (let m = 0; m < 8; m++) {
+      const candidate = base.modules.map(row => new Uint8Array(row));
+      for (let r = 0; r < base.size; r++) {
+        for (let c = 0; c < base.size; c++) {
+          if (!base.isFunc[r][c] && maskBit(m, r, c)) {
+            candidate[r][c] ^= 1;
+          }
+        }
+      }
+      writeFormatInfo(candidate, base.size, m);
+      const s = penaltyScore(candidate, base.size);
+      if (s < bestScore) {
+        bestScore = s;
+        bestMask = m;
+        bestModules = candidate;
+      }
+    }
+    return { size: base.size, modules: bestModules };
+  }
+
+  function toSVG(text) {
+    const { size, modules } = encode(text);
+    const quiet = 2;
+    const total = size + quiet * 2;
+    let path = '';
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (modules[r][c]) {
+          path += `M${c + quiet},${r + quiet}h1v1h-1z`;
+        }
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
+  }
+
+  return { encode, toSVG };
+})();
+
+/* ============================================================================
+ * 2. Pure-JS Code 128B Barcode Encoder (Standard 107 Patterns + Mod-103 Checksum)
+ *    100% offline, crisp vector SVG output.
+ * ============================================================================ */
+const Code128Encoder = (() => {
+  const PATTERNS = [
+    "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+    "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+    "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+    "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+    "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+    "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+    "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+    "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+    "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+    "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+    "114131","311141","411131","211412","211214","211232","2331112"
+  ];
+
+  function sanitizeFor128B(str) {
+    let clean = '';
+    let hadNonAscii = false;
+    for (const ch of String(str || '')) {
+      const code = ch.charCodeAt(0);
+      if (code >= 32 && code <= 126) clean += ch;
+      else hadNonAscii = true;
+    }
+    if (!clean) clean = '000000';
+    return { clean, hadNonAscii };
+  }
+
+  function toSVG(rawText) {
+    const { clean, hadNonAscii } = sanitizeFor128B(rawText);
+    const values = [104]; // Start Code B
+    let checksum = 104;
+    for (let i = 0; i < clean.length; i++) {
+      const v = clean.charCodeAt(i) - 32;
+      values.push(v);
+      checksum += v * (i + 1);
+    }
+    values.push(checksum % 103);
+    values.push(106); // Stop
+
+    const quiet = 10;
+    const height = 44;
+    let x = quiet;
+    let rects = '';
+    for (const val of values) {
+      const pat = PATTERNS[val];
+      for (let i = 0; i < pat.length; i++) {
+        const w = parseInt(pat[i], 10);
+        if (i % 2 === 0) {
+          rects += `<rect x="${x}" y="0" width="${w}" height="${height}" fill="#000"/>`;
+        }
+        x += w;
+      }
+    }
+    const totalW = x + quiet;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} ${height}" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="${totalW}" height="${height}" fill="#fff"/>${rects}</svg>`;
+    return { svg, hadNonAscii, encoded: clean };
+  }
+
+  return { toSVG };
+})();
+
+/* ============================================================================
+ * 3. Application State & Rendering
+ * ============================================================================ */
+const DEMO_DATA = [
+  "SKU-2026-001,主动降噪蓝牙耳机,¥199",
+  "SKU-2026-002,87键机械键盘青轴,¥289",
+  "SKU-2026-003,65W氮化镓三口快充头,¥89",
+  "SKU-2026-004,Type-C高速扩展坞七合一,¥129",
+  "SKU-2026-005,人体工学静音无线鼠标,¥79",
+  "SKU-2026-006,便携折叠铝合金电脑支架,¥68",
+  "SKU-2026-007,20000mAh自带线充电宝,¥119",
+  "SKU-2026-008,超细纤维防静电清洁套装,¥29",
+  "SKU-2026-009,桌面磁吸理线器三件套,¥19",
+  "SKU-2026-010,双模数字小键盘财务专用,¥65",
+  "SKU-2026-011,1080P高清autofocus摄像头,¥149",
+  "SKU-2026-012,高速USB3.2金属U盘128G,¥59"
+].join("\n");
+
+let currentMode = 'qr';
+let currentZoom = 0.8;
+
+const el = id => document.getElementById(id);
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function parseInputLines() {
+  const raw = el('dataInput').value.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  const repeat = Math.max(1, Math.min(100, parseInt(el('repeatCount').value, 10) || 1));
+  const items = [];
+
+  for (const line of lines) {
+    // Support comma, Chinese comma, or tab
+    let parts;
+    if (line.includes('\t')) parts = line.split('\t');
+    else parts = line.split(/[,，]/);
+    parts = parts.map(p => p.trim().replace(/^"(.*)"$/, '$1'));
+    const code = parts[0] || '';
+    const title = parts[1] || '';
+    const sub = parts[2] || '';
+    if (!code && !title) continue;
+    for (let r = 0; r < repeat; r++) {
+      items.push({ code: code || title, title, sub });
+    }
+  }
+  return items;
+}
+
+function renderSheets() {
+  const items = parseInputLines();
+  const cols = Math.max(1, Math.min(8, parseInt(el('colsInput').value, 10) || 3));
+  const rows = Math.max(1, Math.min(16, parseInt(el('rowsInput').value, 10) || 8));
+  const marginY = Math.max(0, Math.min(40, parseFloat(el('marginY').value) || 0));
+  const marginX = Math.max(0, Math.min(40, parseFloat(el('marginX').value) || 0));
+  const gap = Math.max(0, Math.min(20, parseFloat(el('gapInput').value) || 0));
+  const fontSize = Math.max(6, Math.min(20, parseFloat(el('fontSizeInput').value) || 9));
+  const borderStyle = el('borderStyle').value;
+  const showTitle = el('showTitle').checked;
+  const showCode = el('showCode').checked;
+  const startOffset = Math.max(0, Math.min(200, parseInt(el('startOffset').value, 10) || 0));
+
+  const perPage = cols * rows;
+  const cellW = ((210 - marginX * 2 - gap * (cols - 1)) / cols).toFixed(1);
+  const cellH = ((297 - marginY * 2 - gap * (rows - 1)) / rows).toFixed(1);
+  el('cellSizeHint').textContent = `单格: ${cellW} × ${cellH} mm`;
+
+  const padded = [];
+  for (let i = 0; i < startOffset; i++) padded.push(null);
+  for (const it of items) padded.push(it);
+
+  const totalPages = Math.max(1, Math.ceil(padded.length / perPage));
+  el('statsPill').innerHTML = `共 <strong>${items.length}</strong> 张标签 · <strong>${items.length ? totalPages : 0}</strong> 页 A4`;
+
+  const wrapper = el('sheetsWrapper');
+  wrapper.innerHTML = '';
+
+  let nonAsciiCount = 0;
+
+  if (items.length === 0) {
+    wrapper.innerHTML = `
+      <div class="a4-sheet" style="display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:15px;">
+        请在左侧输入数据，或点击「载入12条商品标签示例」立即预览 A4 排版效果
+      </div>`;
+    el('barcodeWarn').style.display = 'none';
+    return;
+  }
+
+  for (let p = 0; p < totalPages; p++) {
+    const sheet = document.createElement('div');
+    sheet.className = 'a4-sheet';
+    sheet.style.padding = `${marginY}mm ${marginX}mm`;
+    sheet.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    sheet.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+    sheet.style.gap = `${gap}mm`;
+
+    const slice = padded.slice(p * perPage, (p + 1) * perPage);
+    for (let idx = 0; idx < perPage; idx++) {
+      const item = slice[idx];
+      const cell = document.createElement('div');
+      const borderCls = borderStyle === 'none' ? '' : borderStyle;
+
+      if (!item) {
+        cell.className = `label-cell empty ${borderCls}`;
+        sheet.appendChild(cell);
+        continue;
+      }
+
+      cell.className = `label-cell mode-${currentMode} ${borderCls}`;
+      cell.style.fontSize = `${fontSize}pt`;
+
+      let graphicHtml = '';
+      if (currentMode === 'barcode') {
+        const res = Code128Encoder.toSVG(item.code);
+        if (res.hadNonAscii) nonAsciiCount++;
+        graphicHtml = res.svg;
+      } else {
+        graphicHtml = QREncoder.toSVG(item.code);
+      }
+
+      let textHtml = '';
+      if (currentMode === 'dual') {
+        const titleLine = showTitle && item.title ? `<div class="label-title">${escapeHtml(item.title)}</div>` : '';
+        const codeLine = showCode ? `<div class="label-code" style="font-size:0.86em;">${escapeHtml(item.code)}</div>` : '';
+        const subLine = item.sub ? `<div class="label-sub">${escapeHtml(item.sub)}</div>` : '';
+        textHtml = `<div class="label-text-block">${titleLine}${codeLine}${subLine}</div>`;
+      } else {
+        const titleLine = showTitle && item.title ? `<div class="label-title">${escapeHtml(item.title)}</div>` : '';
+        const codeLine = showCode ? `<div class="label-code" style="font-size:0.85em;">${escapeHtml(item.code)}${item.sub ? ' · ' + escapeHtml(item.sub) : ''}</div>` : '';
+        if (titleLine || codeLine) {
+          textHtml = `<div class="label-text-block">${titleLine}${codeLine}</div>`;
+        }
+      }
+
+      cell.innerHTML = `<div class="code-graphic">${graphicHtml}</div>${textHtml}`;
+      sheet.appendChild(cell);
+    }
+
+    const pageTag = document.createElement('div');
+    pageTag.className = 'sheet-page-tag';
+    pageTag.textContent = `第 ${p + 1} / ${totalPages} 页 (A4)`;
+    sheet.appendChild(pageTag);
+    wrapper.appendChild(sheet);
+  }
+
+  if (currentMode === 'barcode' && nonAsciiCount > 0) {
+    el('barcodeWarn').style.display = 'block';
+    el('barcodeWarn').textContent = `提示：Code128 条形码标准仅支持英文/数字/符号，已自动过滤 ${nonAsciiCount} 条编号中的中文字符；如需直接编码中文，请切换为「二维码标签」或「码+文字双行」。`;
+  } else {
+    el('barcodeWarn').style.display = 'none';
+  }
+}
+
+function setZoom(z) {
+  currentZoom = z;
+  el('sheetsWrapper').style.transform = `scale(${z})`;
+}
+
+// Event bindings
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMode = btn.dataset.mode;
+    const hints = {
+      qr: '标准 ISO/IEC 18004 二维码（支持中文、网址、商品编码），打印后手机微信/扫码枪直接识别。',
+      barcode: '标准 Code128B 一维条形码（支持字母、数字及常用符号），兼容各类超市/仓储激光扫码枪。',
+      dual: '左侧高清二维码 + 右侧双行商品名称/编号/价格，适合货架价签、固定资产盘点贴纸。'
+    };
+    el('modeHint').textContent = hints[currentMode];
+    renderSheets();
+  });
+});
+
+document.querySelectorAll('.preset-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    el('colsInput').value = chip.dataset.cols;
+    el('rowsInput').value = chip.dataset.rows;
+    renderSheets();
+  });
+});
+
+['dataInput', 'repeatCount', 'startOffset', 'colsInput', 'rowsInput', 'marginY', 'marginX', 'gapInput', 'fontSizeInput', 'borderStyle', 'showTitle', 'showCode'].forEach(id => {
+  el(id).addEventListener('input', renderSheets);
+  el(id).addEventListener('change', renderSheets);
+});
+
+el('btnDemo').addEventListener('click', () => {
+  el('dataInput').value = DEMO_DATA;
+  el('startOffset').value = 0;
+  el('repeatCount').value = 1;
+  renderSheets();
+});
+
+el('btnClear').addEventListener('click', () => {
+  el('dataInput').value = '';
+  renderSheets();
+});
+
+el('btnToggleSerial').addEventListener('click', () => {
+  el('serialBox').classList.toggle('open');
+});
+
+el('btnGenSerial').addEventListener('click', () => {
+  const prefix = el('serialPrefix').value || '';
+  const start = parseInt(el('serialStart').value, 10) || 1;
+  const count = Math.max(1, Math.min(500, parseInt(el('serialCount').value, 10) || 10));
+  const title = (el('serialTitle').value || '').trim();
+  const padLen = String(start + count - 1).length < 3 ? 3 : String(start + count - 1).length;
+  const lines = [];
+  for (let i = 0; i < count; i++) {
+    const num = String(start + i).padStart(padLen, '0');
+    lines.push(title ? `${prefix}${num},${title}` : `${prefix}${num}`);
+  }
+  const existing = el('dataInput').value.trim();
+  el('dataInput').value = existing ? existing + '\n' + lines.join('\n') : lines.join('\n');
+  el('serialBox').classList.remove('open');
+  renderSheets();
+});
+
+el('csvFileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    let text = String(ev.target.result || '').replace(/^\uFEFF/, '');
+    el('dataInput').value = text.trim();
+    renderSheets();
+  };
+  reader.readAsText(file, 'UTF-8');
+  e.target.value = '';
+});
+
+// Initialize with demo data so buyer sees immediate value on open
+el('dataInput').value = DEMO_DATA;
+setZoom(0.8);
+renderSheets();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

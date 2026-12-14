@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>房贷提前还款与年终奖计税器</title>
+<style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-2: #edf2f9;
+  --primary: #1f5ca8;
+  --primary-dark: #15427d;
+  --accent: #0f9d7a;
+  --warn: #d97706;
+  --danger: #dc2626;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #dbe4f0;
+  --radius: 12px;
+  --shadow: 0 4px 16px rgba(31, 92, 168, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+header {
+  background: linear-gradient(135deg, #163d73 0%, #1f5ca8 65%, #2b7a9b 100%);
+  color: #fff;
+  padding: 18px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+header h1 { font-size: 20px; font-weight: 700; }
+header p { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+.header-ops { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-light { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.32); }
+.btn-light:hover { background: rgba(255,255,255,0.3); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+.btn-outline:hover { background: var(--surface-2); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.container { max-width: 1320px; margin: 0 auto; padding: 18px 20px 44px; }
+
+.tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+.tab-btn {
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.grid-2 { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+@media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.card-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+.form-group { margin-bottom: 12px; }
+.form-group label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.input, select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text);
+  background: #fff;
+}
+.input:focus, select:focus { outline: none; border-color: var(--primary); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.chip:hover { background: #dce8f8; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+.kpi.highlight { border-color: var(--accent); background: #f2fbf8; }
+.kpi.warn-box { border-color: var(--warn); background: #fffaf0; }
+.kpi-label { font-size: 12px; color: var(--muted); }
+.kpi-val { font-size: 22px; font-weight: 700; color: var(--primary-dark); margin-top: 4px; }
+.kpi.highlight .kpi-val { color: var(--accent); }
+.kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+@media (max-width: 700px) { .compare-grid { grid-template-columns: 1fr; } }
+.plan-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  background: #fafcff;
+}
+.plan-box.best { border: 2px solid var(--accent); background: #f3fcf8; }
+.plan-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.plan-name { font-size: 14px; font-weight: 700; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; background: var(--surface-2); color: var(--primary); }
+.badge-best { background: var(--accent); color: #fff; }
+.badge-danger { background: #fee2e2; color: var(--danger); }
+.kv-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; }
+.kv-row:last-child { border-bottom: none; }
+.kv-row strong { font-weight: 700; }
+
+.alert-banner {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-bottom: 14px;
+  border-left: 4px solid var(--primary);
+  background: #eef5ff;
+}
+.alert-banner.danger { border-left-color: var(--danger); background: #fef2f2; color: #991b1b; }
+.alert-banner.ok { border-left-color: var(--accent); background: #ecfdf5; color: #065f46; }
+
+.svg-wrap { width: 100%; overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; }
+
+.table-toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.table-scroll { max-height: 420px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid #edf2f7; }
+th { background: #f1f5f9; color: var(--text); font-weight: 600; position: sticky; top: 0; z-index: 2; }
+th:first-child, td:first-child { text-align: center; }
+tr:hover td { background: #f8fafc; }
+
+.toast-wrap { position: fixed; right: 20px; bottom: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+.toast.ok { background: var(--accent); }
+
+@media print {
+  .no-print, .tabs, header .header-ops { display: none !important; }
+  body { background: #fff; }
+  header { background: #fff; color: #000; border-bottom: 2px solid #1f5ca8; padding: 10px 0; }
+  .tab-panel { display: block !important; page-break-after: always; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .table-scroll { max-height: none; overflow: visible; }
+  .card { box-shadow: none; break-inside: avoid; }
+  @page { size: A4 portrait; margin: 12mm; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>房贷提前还款与年终奖计税器</h1>
+    <p>纯本地离线测算 · 等额本息/等额本金对比 · 提前还款省息测算 · 年终奖计税临界点避坑图</p>
+  </div>
+  <div class="header-ops no-print">
+    <button class="btn btn-light" onclick="exportScheduleCSV()">导出月度明细CSV</button>
+    <button class="btn btn-light" onclick="window.print()">打印 / 另存PDF</button>
+    <button class="btn btn-light" onclick="resetDefaults()">恢复默认示例</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs no-print">
+    <button class="tab-btn active" data-tab="mortgage" onclick="switchTab('mortgage')">房贷与提前还款测算</button>
+    <button class="tab-btn" data-tab="bonus" onclick="switchTab('bonus')">年终奖计税与避坑图</button>
+  </div>
+
+  <!-- TAB 1: MORTGAGE -->
+  <div id="tab-mortgage" class="tab-panel active">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title">基础贷款参数</div>
+          <div class="form-group">
+            <label>贷款总额（万元）</label>
+            <input type="number" class="input" id="mAmount" value="150" min="1" max="5000" step="1" oninput="calcMortgage()">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>贷款年限（年）</label>
+              <input type="number" class="input" id="mYears" value="30" min="1" max="30" step="1" oninput="calcMortgage()">
+            </div>
+            <div class="form-group">
+              <label>年利率（%）</label>
+              <input type="number" class="input" id="mRate" value="3.50" min="0.1" max="15" step="0.05" oninput="calcMortgage()">
+            </div>
+          </div>
+          <div class="preset-row">
+            <span class="chip" onclick="setRate(2.85)">公积金 2.85%</span>
+            <span class="chip" onclick="setRate(3.30)">LPR参考 3.30%</span>
+            <span class="chip" onclick="setRate(3.50)">商贷 3.50%</span>
+            <span class="chip" onclick="setRate(4.20)">存量 4.20%</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">提前还款参数设置</div>
+          <div class="form-group">
+            <label>当前贷款还款方式</label>
+            <select id="mType" onchange="calcMortgage()">
+              <option value="ep">等额本息（每月固定月供）</option>
+              <option value="ec">等额本金（月供逐月递减）</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>已还款期数（月）</label>
+              <input type="number" class="input" id="mPaidMonths" value="36" min="1" max="359" step="1" oninput="calcMortgage()">
+            </div>
+            <div class="form-group">
+              <label>提前还款金额（万元）</label>
+              <input type="number" class="input" id="mPrepay" value="30" min="0" max="5000" step="1" oninput="calcMortgage()">
+            </div>
+          </div>
+          <div class="preset-row">
+            <span class="chip" onclick="setPrepay(10)">还10万</span>
+            <span class="chip" onclick="setPrepay(20)">还20万</span>
+            <span class="chip" onclick="setPrepay(30)">还30万</span>
+            <span class="chip" onclick="setPrepay(50)">还50万</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">一、等额本息 vs 等额本金（原计划全周期对比）</div>
+          <div class="compare-grid" id="baseCompare"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">二、提前还款方案对比：缩短年限 vs 减少月供</div>
+          <div id="prepaySummaryBanner" class="alert-banner ok"></div>
+          <div class="compare-grid" id="prepayCompare"></div>
+          <div class="svg-wrap" id="mortgageChartWrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">三、月度还款明细表</div>
+          <div class="table-toolbar no-print">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="schedMode" onchange="renderScheduleTable()" style="width:210px;">
+                <option value="shorten">提前还款后 - 缩短年限</option>
+                <option value="reduce">提前还款后 - 减少月供</option>
+                <option value="ep">原计划 - 等额本息</option>
+                <option value="ec">原计划 - 等额本金</option>
+              </select>
+              <select id="schedYear" onchange="renderScheduleTable()" style="width:130px;"></select>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="exportScheduleCSV()">导出当前明细CSV</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>期数</th>
+                  <th>当期月供(元)</th>
+                  <th>偿还本金(元)</th>
+                  <th>偿还利息(元)</th>
+                  <th>剩余本金(元)</th>
+                </tr>
+              </thead>
+              <tbody id="schedTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: BONUS -->
+  <div id="tab-bonus" class="tab-panel">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title">年终奖与年度收入参数</div>
+          <div class="form-group">
+            <label>税前年终奖金额（元）</label>
+            <input type="number" class="input" id="bBonus" value="38000" min="0" max="3000000" step="1000" oninput="calcBonus()">
+            <div class="preset-row">
+              <span class="chip" onclick="setBonus(36000)">3.6万临界</span>
+              <span class="chip" onclick="setBonus(38000)">3.8万盲区</span>
+              <span class="chip" onclick="setBonus(144000)">14.4万临界</span>
+              <span class="chip" onclick="setBonus(150000)">15万盲区</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>年度日常工资薪金总额（元，不含年终奖）</label>
+            <input type="number" class="input" id="bSalary" value="180000" min="0" max="5000000" step="5000" oninput="calcBonus()">
+          </div>
+          <div class="form-group">
+            <label>年度五险一金个人缴纳总额（元）</label>
+            <input type="number" class="input" id="bSocial" value="32000" min="0" max="500000" step="1000" oninput="calcBonus()">
+          </div>
+          <div class="form-group">
+            <label>年度专项附加扣除总额（元，如房贷/租房/子女/赡养）</label>
+            <input type="number" class="input" id="bSpecial" value="24000" min="0" max="200000" step="1000" oninput="calcBonus()">
+          </div>
+          <div class="form-group">
+            <label>基本减除费用（法定固定60,000元/年）</label>
+            <input type="number" class="input" value="60000" disabled>
+          </div>
+          <div class="form-group">
+            <label>避坑图表显示区间</label>
+            <select id="bChartRange" onchange="calcBonus()">
+              <option value="200000">常用区间（0 ~ 20万元）</option>
+              <option value="500000">中高区间（0 ~ 50万元）</option>
+              <option value="1200000">全税档区间（0 ~ 120万元）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">年终奖单独计税 6 大盲区速查</div>
+          <table style="font-size:12px;">
+            <thead><tr><th>盲区区间（元）</th><th>税率跳档</th><th>建议上限</th></tr></thead>
+            <tbody>
+              <tr><td style="text-align:left">36,001 ~ 38,567</td><td>3% -> 10%</td><td>36,000</td></tr>
+              <tr><td style="text-align:left">144,001 ~ 160,500</td><td>10% -> 20%</td><td>144,000</td></tr>
+              <tr><td style="text-align:left">300,001 ~ 318,333</td><td>20% -> 25%</td><td>300,000</td></tr>
+              <tr><td style="text-align:left">420,001 ~ 447,500</td><td>25% -> 30%</td><td>420,000</td></tr>
+              <tr><td style="text-align:left">660,001 ~ 706,538</td><td>30% -> 35%</td><td>660,000</td></tr>
+              <tr><td style="text-align:left">960,001 ~ 1,120,000</td><td>35% -> 45%</td><td>960,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">一、单独计税 vs 并入综合所得 方案对比</div>
+          <div id="bonusBanner" class="alert-banner"></div>
+          <div class="compare-grid" id="bonusCompare"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>二、年终奖单独计税「多发1元少拿数千」临界点避坑曲线</span>
+          </div>
+          <div id="trapBanner" class="alert-banner"></div>
+          <div class="svg-wrap" id="bonusChartWrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const STORAGE_KEY = 'mortgage_bonus_calc_v1';
+let lastSchedules = { ep: [], ec: [], shorten: [], reduce: [] };
+
+const ANNUAL_TAX_BRACKETS = [
+  { max: 36000, rate: 0.03, quick: 0 },
+  { max: 144000, rate: 0.10, quick: 2520 },
+  { max: 300000, rate: 0.20, quick: 16920 },
+  { max: 420000, rate: 0.25, quick: 31920 },
+  { max: 660000, rate: 0.30, quick: 52920 },
+  { max: 960000, rate: 0.35, quick: 85920 },
+  { max: Infinity, rate: 0.45, quick: 181920 }
+];
+
+const MONTHLY_TAX_BRACKETS = [
+  { max: 3000, rate: 0.03, quick: 0 },
+  { max: 12000, rate: 0.10, quick: 210 },
+  { max: 25000, rate: 0.20, quick: 1410 },
+  { max: 35000, rate: 0.25, quick: 2660 },
+  { max: 55000, rate: 0.30, quick: 4410 },
+  { max: 80000, rate: 0.35, quick: 7160 },
+  { max: Infinity, rate: 0.45, quick: 15160 }
+];
+
+const TRAP_ZONES = [
+  { start: 36000, end: 38566.67, label: '3.6万盲区' },
+  { start: 144000, end: 160500, label: '14.4万盲区' },
+  { start: 300000, end: 318333.33, label: '30万盲区' },
+  { start: 420000, end: 447500, label: '42万盲区' },
+  { start: 660000, end: 706538.46, label: '66万盲区' },
+  { start: 960000, end: 1120000, label: '96万盲区' }
+];
+
+function toast(msg, type = '') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+function fmt(n, digits = 2) {
+  return Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+function fmtWan(n) {
+  return (Number(n || 0) / 10000).toFixed(2) + ' 万元';
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+}
+
+function setRate(v) { document.getElementById('mRate').value = v.toFixed(2); calcMortgage(); }
+function setPrepay(v) { document.getElementById('mPrepay').value = v; calcMortgage(); }
+function setBonus(v) { document.getElementById('bBonus').value = v; calcBonus(); }
+
+function saveInputs() {
+  try {
+    const ids = ['mAmount', 'mYears', 'mRate', 'mType', 'mPaidMonths', 'mPrepay', 'bBonus', 'bSalary', 'bSocial', 'bSpecial', 'bChartRange'];
+    const data = {};
+    ids.forEach(id => data[id] = document.getElementById(id).value);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {}
+}
+
+function loadInputs() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    Object.keys(data).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = data[id];
+    });
+  } catch (e) {}
+}
+
+function resetDefaults() {
+  localStorage.removeItem(STORAGE_KEY);
+  document.getElementById('mAmount').value = 150;
+  document.getElementById('mYears').value = 30;
+  document.getElementById('mRate').value = '3.50';
+  document.getElementById('mType').value = 'ep';
+  document.getElementById('mPaidMonths').value = 36;
+  document.getElementById('mPrepay').value = 30;
+  document.getElementById('bBonus').value = 38000;
+  document.getElementById('bSalary').value = 180000;
+  document.getElementById('bSocial').value = 32000;
+  document.getElementById('bSpecial').value = 24000;
+  document.getElementById('bChartRange').value = 200000;
+  calcMortgage();
+  calcBonus();
+  toast('已恢复默认示例参数', 'ok');
+}
+
+/* ===== MORTGAGE ENGINE ===== */
+function buildEPSchedule(principal, months, monthlyRate, startMonth = 1) {
+  const rows = [];
+  if (principal <= 0.01 || months <= 0) return rows;
+  const pow = Math.pow(1 + monthlyRate, months);
+  const payment = monthlyRate === 0 ? principal / months : principal * monthlyRate * pow / (pow - 1);
+  let bal = principal;
+  for (let i = 0; i < months; i++) {
+    const interest = bal * monthlyRate;
+    let prin = payment - interest;
+    if (i === months - 1 || prin > bal) prin = bal;
+    bal = Math.max(0, bal - prin);
+    rows.push({ month: startMonth + i, payment: prin + interest, principal: prin, interest, balance: bal });
+  }
+  return rows;
+}
+
+function buildECSchedule(principal, months, monthlyRate, startMonth = 1) {
+  const rows = [];
+  if (principal <= 0.01 || months <= 0) return rows;
+  const fixedPrin = principal / months;
+  let bal = principal;
+  for (let i = 0; i < months; i++) {
+    const interest = bal * monthlyRate;
+    let prin = i === months - 1 ? bal : Math.min(bal, fixedPrin);
+    bal = Math.max(0, bal - prin);
+    rows.push({ month: startMonth + i, payment: prin + interest, principal: prin, interest, balance: bal });
+  }
+  return rows;
+}
+
+function buildShortenSchedule(remPrincipal, targetPaymentOrPrin, monthlyRate, type, startMonth, maxMonths) {
+  const rows = [];
+  if (remPrincipal <= 0.01) return rows;
+  let bal = remPrincipal;
+  let i = 0;
+  while (bal > 0.01 && i < maxMonths + 12) {
+    const interest = bal * monthlyRate;
+    let prin = type === 'ep' ? (targetPaymentOrPrin - interest) : targetPaymentOrPrin;
+    if (prin <= 0) break;
+    if (prin >= bal) prin = bal;
+    bal = Math.max(0, bal - prin);
+    rows.push({ month: startMonth + i, payment: prin + interest, principal: prin, interest, balance: bal });
+    i++;
+  }
+  return rows;
+}
+
+function sumField(rows, field) {
+  return rows.reduce((s, r) => s + r[field], 0);
+}
+
+function calcMortgage() {
+  saveInputs();
+  const amount = Math.max(1, parseFloat(document.getElementById('mAmount').value) || 150) * 10000;
+  const years = Math.max(1, Math.min(30, parseInt(document.getElementById('mYears').value, 10) || 30));
+  const ratePct = Math.max(0.01, parseFloat(document.getElementById('mRate').value) || 3.5);
+  const type = document.getElementById('mType').value;
+  const months = years * 12;
+  const r = ratePct / 100 / 12;
+
+  let paidMonths = parseInt(document.getElementById('mPaidMonths').value, 10) || 1;
+  paidMonths = Math.max(1, Math.min(months - 1, paidMonths));
+  const prepay = Math.max(0, parseFloat(document.getElementById('mPrepay').value) || 0) * 10000;
+
+  const epRows = buildEPSchedule(amount, months, r, 1);
+  const ecRows = buildECSchedule(amount, months, r, 1);
+  const epInterest = sumField(epRows, 'interest');
+  const ecInterest = sumField(ecRows, 'interest');
+
+  document.getElementById('baseCompare').innerHTML = `
+    <div class="plan-box ${type === 'ep' ? 'best' : ''}">
+      <div class="plan-head"><span class="plan-name">等额本息</span><span class="badge">月供固定压力平稳</span></div>
+      <div class="kv-row"><span>每月月供</span><strong>¥ ${fmt(epRows[0].payment)}</strong></div>
+      <div class="kv-row"><span>支付总利息</span><strong>${fmtWan(epInterest)}</strong></div>
+      <div class="kv-row"><span>本息合计</span><strong>${fmtWan(amount + epInterest)}</strong></div>
+    </div>
+    <div class="plan-box ${type === 'ec' ? 'best' : ''}">
+      <div class="plan-head"><span class="plan-name">等额本金</span><span class="badge badge-best">总利息省 ${fmtWan(epInterest - ecInterest)}</span></div>
+      <div class="kv-row"><span>首月月供 / 末月月供</span><strong>¥ ${fmt(ecRows[0].payment)} / ¥ ${fmt(ecRows[ecRows.length-1].payment)}</strong></div>
+      <div class="kv-row"><span>支付总利息</span><strong>${fmtWan(ecInterest)}</strong></div>
+      <div class="kv-row"><span>本息合计</span><strong>${fmtWan(amount + ecInterest)}</strong></div>
+    </div>
+  `;
+
+  // Prepayment simulation
+  const baseRows = type === 'ep' ? epRows : ecRows;
+  const paidSlice = baseRows.slice(0, paidMonths);
+  const origRemSlice = baseRows.slice(paidMonths);
+  const origRemInterest = sumField(origRemSlice, 'interest');
+  const balAfterPaid = paidSlice[paidSlice.length - 1].balance;
+  const actualPrepay = Math.min(prepay, balAfterPaid);
+  const newPrincipal = Math.max(0, balAfterPaid - actualPrepay);
+  const remMonths = months - paidMonths;
+
+  const reduceRem = type === 'ep'
+    ? buildEPSchedule(newPrincipal, remMonths, r, paidMonths + 1)
+    : buildECSchedule(newPrincipal, remMonths, r, paidMonths + 1);
+
+  const targetVal = type === 'ep' ? baseRows[0].payment : (amount / months);
+  const shortenRem = buildShortenSchedule(newPrincipal, targetVal, r, type, paidMonths + 1, remMonths);
+
+  const reduceInterest = sumField(reduceRem, 'interest');
+  const shortenInterest = sumField(shortenRem, 'interest');
+  const saveReduce = Math.max(0, origRemInterest - reduceInterest);
+  const saveShorten = Math.max(0, origRemInterest - shortenInterest);
+  const savedMonths = Math.max(0, remMonths - shortenRem.length);
+
+  lastSchedules = {
+    ep: epRows,
+    ec: ecRows,
+    shorten: paidSlice.concat(shortenRem),
+    reduce: paidSlice.concat(reduceRem)
+  };
+
+  document.getElementById('prepaySummaryBanner').innerHTML =
+    `在第 <strong>${paidMonths}</strong> 期后，原剩余本金 <strong>${fmtWan(balAfterPaid)}</strong>，提前还款 <strong>${fmtWan(actualPrepay)}</strong> 后剩余本金 <strong>${fmtWan(newPrincipal)}</strong>。对比结论：<strong>缩短年限</strong>比减少月供多节省利息 <strong>¥ ${fmt(Math.max(0, saveShorten - saveReduce))}</strong>，且提前 <strong>${savedMonths}</strong> 个月（约 ${(savedMonths/12).toFixed(1)} 年）结清贷款。`;
+
+  const reduceFirstPay = reduceRem.length ? reduceRem[0].payment : 0;
+  const shortenFirstPay = shortenRem.length ? shortenRem[0].payment : 0;
+
+  document.getElementById('prepayCompare').innerHTML = `
+    <div class="plan-box best">
+      <div class="plan-head"><span class="plan-name">方案一：缩短年限（月供基本不变）</span><span class="badge badge-best">省息最多</span></div>
+      <div class="kv-row"><span>节省利息总额</span><strong style="color:var(--accent)">¥ ${fmt(saveShorten)} (${fmtWan(saveShorten)})</strong></div>
+      <div class="kv-row"><span>新剩余利息</span><strong>¥ ${fmt(shortenInterest)}</strong></div>
+      <div class="kv-row"><span>提前后首期月供</span><strong>¥ ${fmt(shortenFirstPay)}</strong></div>
+      <div class="kv-row"><span>新剩余期数</span><strong>${shortenRem.length} 期（缩短 ${savedMonths} 期）</strong></div>
+    </div>
+    <div class="plan-box">
+      <div class="plan-head"><span class="plan-name">方案二：减少月供（年限不变）</span><span class="badge">现金流更轻松</span></div>
+      <div class="kv-row"><span>节省利息总额</span><strong style="color:var(--primary)">¥ ${fmt(saveReduce)} (${fmtWan(saveReduce)})</strong></div>
+      <div class="kv-row"><span>新剩余利息</span><strong>¥ ${fmt(reduceInterest)}</strong></div>
+      <div class="kv-row"><span>提前后首期月供</span><strong>¥ ${fmt(reduceFirstPay)}（月减 ¥${fmt(Math.max(0, origRemSlice[0].payment - reduceFirstPay))}）</strong></div>
+      <div class="kv-row"><span>新剩余期数</span><strong>${reduceRem.length} 期（年限不变）</strong></div>
+    </div>
+  `;
+
+  renderMortgageSVG(origRemInterest, reduceInterest, shortenInterest);
+  populateYearSelect();
+  renderScheduleTable();
+}
+
+function renderMortgageSVG(origInt, redInt, shortInt) {
+  const maxV = Math.max(origInt, redInt, shortInt, 1);
+  const items = [
+    { label: '不提前还款（原剩余利息）', val: origInt, color: '#94a3b8' },
+    { label: '提前还款 · 减少月供后利息', val: redInt, color: '#3b82f6' },
+    { label: '提前还款 · 缩短年限后利息', val: shortInt, color: '#0f9d7a' }
+  ];
+  const w = 680, h = 155, barMaxW = 360, startX = 200;
+  let bars = '';
+  items.forEach((it, idx) => {
+    const y = 22 + idx * 44;
+    const bw = Math.max(4, Math.round(it.val / maxV * barMaxW));
+    bars += `
+      <text x="${startX - 10}" y="${y + 18}" text-anchor="end" font-size="12.5" fill="#334155">${it.label}</text>
+      <rect x="${startX}" y="${y + 2}" width="${bw}" height="24" rx="5" fill="${it.color}" />
+      <text x="${startX + bw + 8}" y="${y + 18}" font-size="12.5" font-weight="700" fill="#1e293b">¥ ${fmt(it.val, 0)}</text>
+    `;
+  });
+  document.getElementById('mortgageChartWrap').innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="剩余利息对比柱状图">
+      <rect x="0" y="0" width="${w}" height="${h}" rx="8" fill="#f8fafc"/>
+      ${bars}
+    </svg>
+  `;
+}
+
+function populateYearSelect() {
+  const mode = document.getElementById('schedMode').value;
+  const rows = lastSchedules[mode] || [];
+  const totalYears = Math.ceil(rows.length / 12);
+  const sel = document.getElementById('schedYear');
+  const prev = sel.value || 'all';
+  let opts = '<option value="all">显示全部期数</option>';
+  for (let y = 1; y <= totalYears; y++) {
+    opts += `<option value="${y}">第 ${y} 年</option>`;
+  }
+  sel.innerHTML = opts;
+  sel.value = (prev === 'all' || Number(prev) <= totalYears) ? prev : 'all';
+}
+
+function renderScheduleTable() {
+  const mode = document.getElementById('schedMode').value;
+  const rows = lastSchedules[mode] || [];
+  const yr = document.getElementById('schedYear').value;
+  const filtered = yr === 'all' ? rows : rows.slice((Number(yr) - 1) * 12, Number(yr) * 12);
+  const tbody = document.getElementById('schedTbody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px;">暂无明细数据</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(r => `
+    <tr>
+      <td>第 ${r.month} 期</td>
+      <td>${fmt(r.payment)}</td>
+      <td>${fmt(r.principal)}</td>
+      <td>${fmt(r.interest)}</td>
+      <td>${fmt(r.balance)}</td>
+    </tr>
+  `).join('');
+}
+
+function exportScheduleCSV() {
+  const mode = document.getElementById('schedMode').value;
+  const rows = lastSchedules[mode] || [];
+  const modeNames = { shorten: '提前还款_缩短年限', reduce: '提前还款_减少月供', ep: '原计划_等额本息', ec: '原计划_等额本金' };
+  const lines = ['期数,月供(元),偿还本金(元),偿还利息(元),剩余本金(元)'];
+  rows.forEach(r => {
+    lines.push(`${r.month},${r.payment.toFixed(2)},${r.principal.toFixed(2)},${r.interest.toFixed(2)},${r.balance.toFixed(2)}`);
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `房贷月度还款明细_${modeNames[mode] || mode}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('已导出月度还款明细CSV', 'ok');
+}
+
+/* ===== BONUS TAX ENGINE ===== */
+function calcAnnualTax(taxable) {
+  if (taxable <= 0) return { tax: 0, rate: 0 };
+  for (const b of ANNUAL_TAX_BRACKETS) {
+    if (taxable <= b.max) return { tax: Math.max(0, taxable * b.rate - b.quick), rate: b.rate };
+  }
+  return { tax: 0, rate: 0 };
+}
+
+function calcSeparateBonusTax(bonus) {
+  if (bonus <= 0) return { tax: 0, rate: 0 };
+  const avg = bonus / 12;
+  for (const b of MONTHLY_TAX_BRACKETS) {
+    if (avg <= b.max) return { tax: Math.max(0, bonus * b.rate - b.quick), rate: b.rate };
+  }
+  return { tax: 0, rate: 0 };
+}
+
+function calcBonus() {
+  saveInputs();
+  const bonus = Math.max(0, parseFloat(document.getElementById('bBonus').value) || 0);
+  const salary = Math.max(0, parseFloat(document.getElementById('bSalary').value) || 0);
+  const social = Math.max(0, parseFloat(document.getElementById('bSocial').value) || 0);
+  const special = Math.max(0, parseFloat(document.getElementById('bSpecial').value) || 0);
+  const baseDeduction = 60000;
+
+  const salaryTaxable = Math.max(0, salary - baseDeduction - social - special);
+  const salaryTaxRes = calcAnnualTax(salaryTaxable);
+
+  // Plan A: Separate
+  const sepBonusRes = calcSeparateBonusTax(bonus);
+  const totalTaxSep = salaryTaxRes.tax + sepBonusRes.tax;
+  const netBonusSep = bonus - sepBonusRes.tax;
+
+  // Plan B: Combined
+  const combinedTaxable = Math.max(0, salary + bonus - baseDeduction - social - special);
+  const combinedRes = calcAnnualTax(combinedTaxable);
+  const totalTaxComb = combinedRes.tax;
+  const marginalBonusTax = Math.max(0, totalTaxComb - salaryTaxRes.tax);
+  const netBonusComb = bonus - marginalBonusTax;
+
+  const sepIsBetter = totalTaxSep <= totalTaxComb;
+  const diff = Math.abs(totalTaxSep - totalTaxComb);
+
+  document.getElementById('bonusBanner').className = 'alert-banner ok';
+  document.getElementById('bonusBanner').innerHTML = sepIsBetter
+    ? `推荐选择 <strong>【全年一次性奖金单独计税】</strong>，比并入综合所得节省个税 <strong>¥ ${fmt(diff)}</strong>。`
+    : `推荐选择 <strong>【并入当年综合所得计税】</strong>，比单独计税节省个税 <strong>¥ ${fmt(diff)}</strong>。`;
+
+  document.getElementById('bonusCompare').innerHTML = `
+    <div class="plan-box ${sepIsBetter ? 'best' : ''}">
+      <div class="plan-head"><span class="plan-name">方案A：年终奖单独计税</span>${sepIsBetter ? '<span class="badge badge-best">更省税</span>' : '<span class="badge">税负较高</span>'}</div>
+      <div class="kv-row"><span>年终奖适用税率</span><strong>${(sepBonusRes.rate * 100).toFixed(0)}%</strong></div>
+      <div class="kv-row"><span>年终奖个税</span><strong>¥ ${fmt(sepBonusRes.tax)}</strong></div>
+      <div class="kv-row"><span>年终奖税后到手</span><strong style="color:var(--accent)">¥ ${fmt(netBonusSep)}</strong></div>
+      <div class="kv-row"><span>全年合计个税（工资+年终奖）</span><strong>¥ ${fmt(totalTaxSep)}</strong></div>
+    </div>
+    <div class="plan-box ${!sepIsBetter ? 'best' : ''}">
+      <div class="plan-head"><span class="plan-name">方案B：并入综合所得计税</span>${!sepIsBetter ? '<span class="badge badge-best">更省税</span>' : '<span class="badge">税负较高</span>'}</div>
+      <div class="kv-row"><span>合并后最高税率</span><strong>${(combinedRes.rate * 100).toFixed(0)}%</strong></div>
+      <div class="kv-row"><span>年终奖边际新增个税</span><strong>¥ ${fmt(marginalBonusTax)}</strong></div>
+      <div class="kv-row"><span>年终奖边际税后到手</span><strong style="color:var(--primary)">¥ ${fmt(netBonusComb)}</strong></div>
+      <div class="kv-row"><span>全年合计个税（合并计税）</span><strong>¥ ${fmt(totalTaxComb)}</strong></div>
+    </div>
+  `;
+
+  // Trap detection
+  const hitTrap = TRAP_ZONES.find(z => bonus > z.start && bonus <= z.end);
+  const trapEl = document.getElementById('trapBanner');
+  if (hitTrap) {
+    const safeNet = hitTrap.start - calcSeparateBonusTax(hitTrap.start).tax;
+    const loss = safeNet - netBonusSep;
+    trapEl.className = 'alert-banner danger';
+    trapEl.innerHTML = `警告：当前税前年终奖 <strong>¥ ${fmt(bonus, 0)}</strong> 落入单独计税 <strong>【${hitTrap.label}】</strong>（¥${fmt(hitTrap.start+1,0)} ~ ¥${fmt(hitTrap.end,0)}）！相比发 ¥${fmt(hitTrap.start,0)} 反而少到手 <strong>¥ ${fmt(Math.max(0, loss))}</strong>。建议优先核对是否可改选「并入综合所得」，或与财务协商将超出部分折入日常月薪发放。`;
+  } else {
+    trapEl.className = 'alert-banner ok';
+    trapEl.innerHTML = `当前年终奖 ¥ ${fmt(bonus, 0)} 未落入单独计税「多发少拿」盲区，税后曲线处于正常递增区间。`;
+  }
+
+  renderBonusSVG(bonus, netBonusSep);
+}
+
+function renderBonusSVG(curBonus, curNet) {
+  const maxX = parseFloat(document.getElementById('bChartRange').value) || 200000;
+  const W = 700, H = 290;
+  const padL = 62, padR = 24, padT = 22, padB = 40;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const maxY = maxX * 0.9;
+
+  const toX = v => padL + Math.min(1, Math.max(0, v / maxX)) * plotW;
+  const toY = v => padT + plotH - Math.min(1, Math.max(0, v / maxY)) * plotH;
+
+  // Build curve points including exact cliff edges
+  const sampleXs = [];
+  const step = maxX / 160;
+  for (let x = 0; x <= maxX; x += step) sampleXs.push(x);
+  TRAP_ZONES.forEach(z => {
+    if (z.start <= maxX) { sampleXs.push(z.start); sampleXs.push(z.start + 1); }
+    if (z.end <= maxX) sampleXs.push(z.end);
+  });
+  sampleXs.sort((a, b) => a - b);
+
+  const pts = sampleXs.map(x => {
+    const net = x - calcSeparateBonusTax(x).tax;
+    return `${toX(x).toFixed(1)},${toY(net).toFixed(1)}`;
+  }).join(' ');
+
+  // Trap zone shaded rectangles
+  let trapRects = '';
+  TRAP_ZONES.forEach(z => {
+    if (z.start < maxX) {
+      const x1 = toX(z.start);
+      const x2 = toX(Math.min(z.end, maxX));
+      trapRects += `
+        <rect x="${x1.toFixed(1)}" y="${padT}" width="${Math.max(3, x2 - x1).toFixed(1)}" height="${plotH}" fill="rgba(220,38,38,0.16)" />
+        <text x="${((x1 + x2)/2).toFixed(1)}" y="${padT + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">${z.label}</text>
+      `;
+    }
+  });
+
+  // Grid & axes
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const yVal = maxY * i / 4;
+    const y = toY(yVal);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${(yVal/10000).toFixed(0)}万</text>`;
+  }
+  for (let i = 0; i <= 5; i++) {
+    const xVal = maxX * i / 5;
+    const x = toX(xVal);
+    grid += `<text x="${x}" y="${H - 16}" text-anchor="middle" font-size="11" fill="#64748b">${(xVal/10000).toFixed(0)}万</text>`;
+  }
+
+  let curMarker = '';
+  if (curBonus <= maxX) {
+    const cx = toX(curBonus), cy = toY(curNet);
+    curMarker = `
+      <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="#1f5ca8" stroke-dasharray="4,3"/>
+      <circle cx="${cx}" cy="${cy}" r="5.5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      <text x="${Math.min(W - 110, Math.max(padL + 10, cx + 8))}" y="${Math.max(padT + 26, cy - 10)}" font-size="11.5" font-weight="700" fill="#1e293b">当前: 到手¥${fmt(curNet, 0)}</text>
+    `;
+  }
+
+  document.getElementById('bonusChartWrap').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="年终奖单独计税避坑折线图">
+      <rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="#ffffff"/>
+      ${grid}
+      ${trapRects}
+      <polyline fill="none" stroke="#1f5ca8" stroke-width="2.5" points="${pts}" />
+      ${curMarker}
+      <text x="${W/2}" y="${H - 2}" text-anchor="middle" font-size="11" fill="#64748b">税前年终奖金额（红色阴影区为单独计税盲区）</text>
+    </svg>
+  `;
+}
+
+loadInputs();
+calcMortgage();
+calcBonus();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

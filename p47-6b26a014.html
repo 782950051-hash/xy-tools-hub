@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>会议纪要与待办行动项整理工具</title>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #0f766e;
+    --primary-hover: #115e59;
+    --primary-soft: #f0fdfa;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --green: #15803d;
+    --green-soft: #dcfce7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --radius: 10px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #0f766e, #14b8a6);
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; }
+  .brand small { display: block; font-size: 11px; color: var(--muted); }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+  .btn-danger:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+  .layout {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 18px 20px 40px;
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* Sidebar Archive */
+  .sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .side-head {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .side-head h2 { font-size: 13.5px; font-weight: 700; }
+  .side-search { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .side-search input {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .side-search input:focus { border-color: var(--primary); }
+  .archive-list {
+    max-height: 540px;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .archive-item {
+    padding: 10px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--surface);
+  }
+  .archive-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .archive-item.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+  .archive-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; word-break: break-word; }
+  .archive-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    gap: 6px;
+  }
+  .tpl-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .side-foot {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: var(--surface-2);
+  }
+
+  /* Main Workspace */
+  .main-col { display: flex; flex-direction: column; gap: 16px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 20px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .section-head h2 {
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-head h2::before {
+    content: "";
+    width: 4px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--primary);
+    display: inline-block;
+  }
+
+  /* Template Selector */
+  .tpl-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .tpl-chip {
+    padding: 6px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tpl-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* Form Grid */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+  .field textarea { resize: vertical; min-height: 76px; }
+
+  /* Attendees Tags */
+  .attendee-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    align-items: center;
+  }
+  .att-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .att-chip button {
+    border: none;
+    background: none;
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .attendee-input {
+    border: none !important;
+    padding: 3px 4px !important;
+    min-width: 130px;
+    flex: 1;
+  }
+
+  /* Dynamic Lists (Agenda & Decisions) */
+  .list-stack { display: flex; flex-direction: column; gap: 10px; }
+  .agenda-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 12px;
+    background: var(--surface-2);
+  }
+  .agenda-top {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .agenda-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .agenda-top input {
+    flex: 1;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--surface);
+  }
+  .agenda-item textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-family: inherit;
+    min-height: 60px;
+    resize: vertical;
+    background: var(--surface);
+  }
+  .decision-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .decision-row input {
+    flex: 1;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 13px;
+  }
+
+  /* Action Items Table */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .filter-pill {
+    padding: 4px 11px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .filter-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .table-wrap { overflow-x: auto; }
+  table.action-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  table.action-table th {
+    text-align: left;
+    padding: 8px 10px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  table.action-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  table.action-table input, table.action-table select {
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-family: inherit;
+    background: var(--surface);
+  }
+  .st-待开始 { background: #f1f5f9 !important; color: #475569; font-weight: 600; }
+  .st-进行中 { background: var(--blue-soft) !important; color: var(--blue); font-weight: 600; }
+  .st-已完成 { background: var(--green-soft) !important; color: var(--green); font-weight: 600; }
+  .st-已阻塞 { background: var(--red-soft) !important; color: var(--red); font-weight: 600; }
+  .pri-高 { color: var(--red); font-weight: 700; }
+  .pri-中 { color: var(--amber); font-weight: 600; }
+  .pri-低 { color: var(--muted); }
+
+  /* Preview Box */
+  .preview-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    max-height: 280px;
+    overflow: auto;
+    color: var(--text);
+  }
+
+  /* Toast */
+  #toast-wrap {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .toast {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    border-left: 4px solid var(--primary);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .toast.ok { border-left-color: #22c55e; }
+  .toast.err { border-left-color: #ef4444; }
+
+  /* A4 Print View */
+  #print-sheet { display: none; }
+  @media print {
+    @page { size: A4; margin: 14mm 15mm; }
+    body { background: #fff; color: #000; }
+    header, .layout, #toast-wrap { display: none !important; }
+    #print-sheet {
+      display: block !important;
+      font-family: var(--sans);
+      color: #111827;
+      font-size: 11pt;
+      line-height: 1.6;
+    }
+    .p-header { border-bottom: 2px solid #0f766e; padding-bottom: 10px; margin-bottom: 14px; }
+    .p-title { font-size: 18pt; font-weight: 800; color: #0f172a; }
+    .p-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin-top: 8px; font-size: 9.5pt; color: #334155; }
+    .p-sec { margin-top: 14px; }
+    .p-sec h3 { font-size: 12pt; color: #0f766e; border-left: 4px solid #0f766e; padding-left: 8px; margin-bottom: 8px; }
+    .p-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 6px; }
+    .p-table th, .p-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    .p-table th { background: #f1f5f9; }
+    .p-ul { padding-left: 18px; }
+    .p-ul li { margin-bottom: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">纪</div>
+    <div>
+      <h1>会议纪要与待办行动项整理工具</h1>
+      <small>结构化模板 · 行动项跟踪筛选 · Markdown/纯文本一键复制 · 本地历史归档 · A4打印</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-primary" id="btnSaveArchive">保存到历史归档</button>
+    <button class="btn" id="btnCopyMd">复制 Markdown</button>
+    <button class="btn" id="btnCopyTxt">复制纯文本</button>
+    <button class="btn" id="btnPrintA4">A4 打印 / 导出PDF</button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="side-head">
+      <h2>历史会议归档 (<span id="archiveCount">0</span>)</h2>
+      <button class="btn btn-sm btn-primary" id="btnNewMeeting">+ 新建</button>
+    </div>
+    <div class="side-search">
+      <input type="text" id="archiveSearch" placeholder="搜索会议标题、参会人...">
+    </div>
+    <div class="archive-list" id="archiveList"></div>
+    <div class="side-foot">
+      <button class="btn btn-sm" id="btnExportJson" style="flex:1;">导出JSON备份</button>
+      <label class="btn btn-sm" style="flex:1;justify-content:center;cursor:pointer;">
+        导入备份
+        <input type="file" id="importJsonFile" accept=".json" style="display:none;">
+      </label>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN EDITOR -->
+  <main class="main-col">
+    <!-- 1. Template & Basic Info -->
+    <section class="card">
+      <div class="section-head">
+        <h2>会议基本信息与模板</h2>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="btnApplyTplContent">套用当前模板结构</button>
+          <button class="btn btn-sm btn-danger" id="btnDeleteCurrent">删除当前归档</button>
+        </div>
+      </div>
+
+      <div class="tpl-bar" id="tplBar">
+        <button class="tpl-chip active" data-tpl="周会">周会同步</button>
+        <button class="tpl-chip" data-tpl="项目评审">项目评审</button>
+        <button class="tpl-chip" data-tpl="复盘">项目复盘</button>
+        <button class="tpl-chip" data-tpl="1对1">1对1沟通</button>
+      </div>
+
+      <div class="meta-grid">
+        <div class="field" style="grid-column: span 2;">
+          <label>会议主题</label>
+          <input type="text" id="mTitle" placeholder="例如：Q4 产品增长与版本迭代周例会">
+        </div>
+        <div class="field">
+          <label>会议日期</label>
+          <input type="date" id="mDate">
+        </div>
+        <div class="field">
+          <label>起止时间</label>
+          <input type="text" id="mTime" placeholder="14:00 - 15:00">
+        </div>
+        <div class="field">
+          <label>会议地点 / 会议室</label>
+          <input type="text" id="mLocation" placeholder="3楼青松会议室 / 线上">
+        </div>
+        <div class="field">
+          <label>主持人</label>
+          <input type="text" id="mHost" placeholder="姓名">
+        </div>
+        <div class="field">
+          <label>记录人</label>
+          <input type="text" id="mRecorder" placeholder="姓名">
+        </div>
+        <div class="field full">
+          <label>参会人员（输入姓名后按回车添加）</label>
+          <div class="attendee-box" id="attendeeBox">
+            <input type="text" id="attendeeInput" class="attendee-input" placeholder="输入姓名按回车，如：张明...">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Agenda & Discussion -->
+    <section class="card">
+      <div class="section-head">
+        <h2>议程与讨论要点</h2>
+        <button class="btn btn-sm btn-primary" id="btnAddAgenda">+ 添加议题</button>
+      </div>
+      <div class="list-stack" id="agendaList"></div>
+    </section>
+
+    <!-- 3. Key Decisions -->
+    <section class="card">
+      <div class="section-head">
+        <h2>关键决议与结论</h2>
+        <button class="btn btn-sm btn-primary" id="btnAddDecision">+ 添加决议</button>
+      </div>
+      <div class="list-stack" id="decisionList"></div>
+    </section>
+
+    <!-- 4. Action Items -->
+    <section class="card">
+      <div class="section-head">
+        <h2>待办行动项 (Action Items)</h2>
+        <button class="btn btn-sm btn-primary" id="btnAddAction">+ 添加行动项</button>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-pill active" data-st="全部">全部</button>
+        <button class="filter-pill" data-st="待开始">待开始</button>
+        <button class="filter-pill" data-st="进行中">进行中</button>
+        <button class="filter-pill" data-st="已完成">已完成</button>
+        <button class="filter-pill" data-st="已阻塞">已阻塞</button>
+        <select id="ownerFilter" style="padding:4px 9px;border:1px solid var(--border);border-radius:99px;font-size:12px;">
+          <option value="全部">负责人: 全部</option>
+        </select>
+        <div class="stats-row" id="actionStats"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="action-table">
+          <thead>
+            <tr>
+              <th style="min-width:220px;">行动事项</th>
+              <th style="width:110px;">负责人</th>
+              <th style="width:132px;">截止日期</th>
+              <th style="width:82px;">优先级</th>
+              <th style="width:104px;">当前状态</th>
+              <th style="width:62px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="actionTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Output Preview -->
+    <section class="card">
+      <div class="section-head">
+        <h2>纪要摘要实时预览</h2>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm active" id="btnPrevMd">Markdown 视图</button>
+          <button class="btn btn-sm" id="btnPrevTxt">纯文本视图</button>
+        </div>
+      </div>
+      <div class="preview-box" id="summaryPreview"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Printable A4 Container -->
+<div id="print-sheet"></div>
+<div id="toast-wrap"></div>
+
+<script>
+(function() {
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = 'meeting_minutes_pro_v1';
+
+  let archive = [];
+  let currentId = null;
+  let statusFilter = '全部';
+  let ownerFilter = '全部';
+  let previewMode = 'md';
+  let deleteConfirmArmed = false;
+
+  const TEMPLATES = {
+    '周会': {
+      agendas: [
+        { topic: '上周重点目标完成情况同步', notes: '1. 核心指标达成进度：\n2. 延期事项及原因说明：' },
+        { topic: '本周核心工作排期与依赖协调', notes: '1. 本周必保交付项：\n2. 需跨部门配合事项：' },
+        { topic: '风险预警与阻塞项讨论', notes: '需要管理层决策或资源倾斜的事项：' }
+      ],
+      decisions: ['确认本周版本封板时间为周四 18:00']
+    },
+    '项目评审': {
+      agendas: [
+        { topic: '项目背景与核心目标界定', notes: '业务痛点、预期收益与验收口径：' },
+        { topic: '方案架构 / 交互原型评审意见', notes: '各团队提出的关键修改建议：' },
+        { topic: '排期里程碑与人力投入确认', notes: '开发、测试、上线各阶段时间节点：' }
+      ],
+      decisions: ['方案整体通过评审，按会议修订意见更新文档后进入开发']
+    },
+    '复盘': {
+      agendas: [
+        { topic: '目标回顾与实际结果对比', notes: '原定目标 vs 实际达成数据：' },
+        { topic: '亮点总结（做得好的地方）', notes: '值得沉淀为标准流程的做法：' },
+        { topic: '问题根因剖析与改进措施', notes: '核心短板、根因定位与后续防呆机制：' }
+      ],
+      decisions: ['将本次复盘改进项纳入下一周期标准检查清单']
+    },
+    '1对1': {
+      agendas: [
+        { topic: '近期工作状态与成就回顾', notes: '进展顺利的任务与个人亮点：' },
+        { topic: '当前挑战、卡点与所需支持', notes: '需要协助扫除的障碍：' },
+        { topic: '个人成长与下阶段目标对齐', notes: '能力提升方向与下月重点期望：' }
+      ],
+      decisions: ['下一次 1对1 沟通定于两周后同时间跟进进展']
+    }
+  };
+
+  function toast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+    el.textContent = msg;
+    $('toast-wrap').appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; }, 2200);
+    setTimeout(() => el.remove(), 2500);
+  }
+
+  function copyText(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(label, 'ok')).catch(() => fallbackCopy(text, label));
+    } else fallbackCopy(text, label);
+  }
+  function fallbackCopy(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(label, 'ok'); } catch (e) { toast('复制失败', 'err'); }
+    ta.remove();
+  }
+
+  function uid() { return 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+  function escHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function defaultDemoData() {
+    return [
+      {
+        id: 'demo_1',
+        template: '周会',
+        title: 'Q4 电商运营与系统迭代第12周例会',
+        date: '2026-12-05',
+        time: '14:00 - 15:00',
+        location: '3楼青松会议室',
+        host: '林致远',
+        recorder: '苏晴',
+        attendees: ['林致远', '苏晴', '陈浩', '周婷', '王磊'],
+        agendas: [
+          { topic: '上周核心转化率与订单履约复盘', notes: '1. 首页改版后点击率提升 11.4%，客单价稳定在 168 元。\n2. 华东仓大促期间发货时效出现 4 小时延迟，已完成排班优化。' },
+          { topic: '双十二大促活动页与结算链路联调', notes: '1. 满减与优惠券叠加逻辑已通过测试环境回归。\n2. 需压测峰值并发 3000 QPS，确保支付回调无超时。' },
+          { topic: '客服工单高频问题整理与话术更新', notes: '退换货运费说明需在商品详情页顶部增加醒目提示。' }
+        ],
+        decisions: [
+          '大促活动页定于 12 月 8 日 20:00 正式灰度发布，12 月 9 日全量上线',
+          '压测报告由陈浩在 12 月 7 日中午前同步至项目群确认',
+          '详情页退换货提示文案由周婷统一口径后交设计出图'
+        ],
+        actions: [
+          { task: '完成结算服务 3000 QPS 压力测试并输出报告', owner: '陈浩', due: '2026-12-07', priority: '高', status: '进行中' },
+          { task: '修订大促退换货规则文案并提交视觉排版', owner: '周婷', due: '2026-12-06', priority: '中', status: '已完成' },
+          { task: '核对华东仓大促期间备用物流运力排班表', owner: '王磊', due: '2026-12-08', priority: '高', status: '待开始' },
+          { task: '排查 iOS 端优惠券弹窗偶发遮挡问题', owner: '陈浩', due: '2026-12-06', priority: '高', status: '已阻塞' }
+        ],
+        updatedAt: '2026-12-05 15:10'
+      },
+      {
+        id: 'demo_2',
+        template: '项目评审',
+        title: '门店离线对账工具 V2.0 方案评审会',
+        date: '2026-12-02',
+        time: '10:30 - 11:30',
+        location: '2楼竹影会议室',
+        host: '林致远',
+        recorder: '苏晴',
+        attendees: ['林致远', '苏晴', '王磊'],
+        agendas: [
+          { topic: '多门店日结对账字段口径统一', notes: '统一储值实收、赠金、消费扣减与积分兑换四张明细表的对账维度。' },
+          { topic: '兼容 WPS 与 Office 公式规范', notes: '避免使用高版本独占函数，全部采用标准汇总与查找函数确保零报错。' }
+        ],
+        decisions: [
+          '确认 5 表联动方案，先在 2 家直营门店试运行一周'
+        ],
+        actions: [
+          { task: '输出 5 表联动对账模板初版并完成校验', owner: '王磊', due: '2026-12-04', priority: '高', status: '已完成' },
+          { task: '编写门店收银员操作指引文档', owner: '苏晴', due: '2026-12-06', priority: '中', status: '进行中' }
+        ],
+        updatedAt: '2026-12-02 11:45'
+      }
+    ];
+  }
+
+  function loadArchive() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      archive = raw ? JSON.parse(raw) : defaultDemoData();
+      if (!Array.isArray(archive) || !archive.length) archive = defaultDemoData();
+    } catch (e) {
+      archive = defaultDemoData();
+    }
+    currentId = archive[0].id;
+  }
+
+  function persistArchive() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(archive));
+  }
+
+  function getCurrent() {
+    return archive.find(m => m.id === currentId) || archive[0];
+  }
+
+  function renderArchiveList() {
+    const kw = $('archiveSearch').value.trim().toLowerCase();
+    const filtered = archive.filter(m => {
+      if (!kw) return true;
+      return (m.title || '').toLowerCase().includes(kw) ||
+             (m.attendees || []).join(' ').toLowerCase().includes(kw) ||
+             (m.template || '').toLowerCase().includes(kw);
+    });
+    $('archiveCount').textContent = archive.length;
+    const list = $('archiveList');
+    list.innerHTML = '';
+    if (!filtered.length) {
+      list.innerHTML = '<div style="text-align:center;padding:24px 8px;color:var(--muted);font-size:12px;">未找到匹配的会议归档</div>';
+      return;
+    }
+    filtered.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'archive-item' + (m.id === currentId ? ' active' : '');
+      const openTasks = (m.actions || []).filter(a => a.status !== '已完成').length;
+      div.innerHTML = `
+        <div class="archive-title">${escHtml(m.title || '未命名会议')}</div>
+        <div class="archive-meta">
+          <span><span class="tpl-tag">${escHtml(m.template)}</span> ${escHtml(m.date || '')}</span>
+          <span>待办 ${openTasks}</span>
+        </div>
+      `;
+      div.addEventListener('click', () => {
+        currentId = m.id;
+        deleteConfirmArmed = false;
+        $('btnDeleteCurrent').textContent = '删除当前归档';
+        renderAll();
+      });
+      list.appendChild(div);
+    });
+  }
+
+  function renderAttendees(m) {
+    const box = $('attendeeBox');
+    const input = $('attendeeInput');
+    box.querySelectorAll('.att-chip').forEach(el => el.remove());
+    (m.attendees || []).forEach((name, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'att-chip';
+      chip.innerHTML = `${escHtml(name)}<button type="button" title="移除">×</button>`;
+      chip.querySelector('button').addEventListener('click', () => {
+        m.attendees.splice(idx, 1);
+        persistArchive();
+        renderAttendees(m);
+        renderPreview();
+      });
+      box.insertBefore(chip, input);
+    });
+  }
+
+  function renderAgendas(m) {
+    const wrap = $('agendaList');
+    wrap.innerHTML = '';
+    (m.agendas || []).forEach((ag, idx) => {
+      const div = document.createElement('div');
+      div.className = 'agenda-item';
+      div.innerHTML = `
+        <div class="agenda-top">
+          <span class="agenda-num">${idx + 1}</span>
+          <input type="text" value="${escHtml(ag.topic)}" placeholder="议题名称...">
+          <button class="btn btn-sm btn-danger" type="button">删除</button>
+        </div>
+        <textarea placeholder="记录讨论要点、关键数据与各方意见...">${escHtml(ag.notes)}</textarea>
+      `;
+      div.querySelector('input').addEventListener('input', e => { ag.topic = e.target.value; persistArchive(); renderPreview(); });
+      div.querySelector('textarea').addEventListener('input', e => { ag.notes = e.target.value; persistArchive(); renderPreview(); });
+      div.querySelector('button').addEventListener('click', () => {
+        m.agendas.splice(idx, 1);
+        persistArchive();
+        renderAgendas(m);
+        renderPreview();
+      });
+      wrap.appendChild(div);
+    });
+  }
+
+  function renderDecisions(m) {
+    const wrap = $('decisionList');
+    wrap.innerHTML = '';
+    (m.decisions || []).forEach((dec, idx) => {
+      const row = document.createElement('div');
+      row.className = 'decision-row';
+      row.innerHTML = `
+        <span class="agenda-num" style="background:var(--blue);">${idx + 1}</span>
+        <input type="text" value="${escHtml(dec)}" placeholder="输入会议达成的决议或结论...">
+        <button class="btn btn-sm btn-danger" type="button">删除</button>
+      `;
+      row.querySelector('input').addEventListener('input', e => { m.decisions[idx] = e.target.value; persistArchive(); renderPreview(); });
+      row.querySelector('button').addEventListener('click', () => {
+        m.decisions.splice(idx, 1);
+        persistArchive();
+        renderDecisions(m);
+        renderPreview();
+      });
+      wrap.appendChild(row);
+    });
+  }
+
+  function renderActions(m) {
+    const actions = m.actions || [];
+    // Update owner filter options
+    const owners = Array.from(new Set(actions.map(a => a.owner).filter(Boolean)));
+    const sel = $('ownerFilter');
+    const prevOwner = ownerFilter;
+    sel.innerHTML = '<option value="全部">负责人: 全部</option>' + owners.map(o => `<option value="${escHtml(o)}">负责人: ${escHtml(o)}</option>`).join('');
+    sel.value = owners.includes(prevOwner) ? prevOwner : '全部';
+    ownerFilter = sel.value;
+
+    // Stats
+    const total = actions.length;
+    const done = actions.filter(a => a.status === '已完成').length;
+    const blocked = actions.filter(a => a.status === '已阻塞').length;
+    $('actionStats').textContent = `共 ${total} 项 · 已完成 ${done} · 已阻塞 ${blocked}`;
+
+    const tbody = $('actionTbody');
+    tbody.innerHTML = '';
+    actions.forEach((act, idx) => {
+      if (statusFilter !== '全部' && act.status !== statusFilter) return;
+      if (ownerFilter !== '全部' && act.owner !== ownerFilter) return;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" value="${escHtml(act.task)}" placeholder="具体行动项内容..."></td>
+        <td><input type="text" value="${escHtml(act.owner)}" placeholder="负责人"></td>
+        <td><input type="date" value="${escHtml(act.due)}"></td>
+        <td>
+          <select class="pri-${escHtml(act.priority)}">
+            <option value="高" ${act.priority === '高' ? 'selected' : ''}>高</option>
+            <option value="中" ${act.priority === '中' ? 'selected' : ''}>中</option>
+            <option value="低" ${act.priority === '低' ? 'selected' : ''}>低</option>
+          </select>
+        </td>
+        <td>
+          <select class="st-${escHtml(act.status)}">
+            <option value="待开始" ${act.status === '待开始' ? 'selected' : ''}>待开始</option>
+            <option value="进行中" ${act.status === '进行中' ? 'selected' : ''}>进行中</option>
+            <option value="已完成" ${act.status === '已完成' ? 'selected' : ''}>已完成</option>
+            <option value="已阻塞" ${act.status === '已阻塞' ? 'selected' : ''}>已阻塞</option>
+          </select>
+        </td>
+        <td><button class="btn btn-sm btn-danger" type="button">删</button></td>
+      `;
+      const inputs = tr.querySelectorAll('input');
+      const selects = tr.querySelectorAll('select');
+      inputs[0].addEventListener('input', e => { act.task = e.target.value; persistArchive(); renderPreview(); });
+      inputs[1].addEventListener('input', e => { act.owner = e.target.value; persistArchive(); renderPreview(); });
+      inputs[1].addEventListener('change', () => renderActions(m));
+      inputs[2].addEventListener('change', e => { act.due = e.target.value; persistArchive(); renderPreview(); });
+      selects[0].addEventListener('change', e => { act.priority = e.target.value; e.target.className = 'pri-' + act.priority; persistArchive(); renderPreview(); });
+      selects[1].addEventListener('change', e => { act.status = e.target.value; persistArchive(); renderActions(m); renderArchiveList(); renderPreview(); });
+      tr.querySelector('button').addEventListener('click', () => {
+        m.actions.splice(idx, 1);
+        persistArchive();
+        renderActions(m);
+        renderArchiveList();
+        renderPreview();
+      });
+      tbody.appendChild(tr);
+    });
+    if (!tbody.children.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">当前筛选条件下暂无行动项</td></tr>';
+    }
+  }
+
+  function buildMarkdown(m) {
+    const lines = [];
+    lines.push(`# ${m.title || '会议纪要'}`);
+    lines.push('');
+    lines.push(`- **会议类型**：${m.template || '-'}`);
+    lines.push(`- **日期时间**：${m.date || '-'} ${m.time || ''}`);
+    lines.push(`- **地点**：${m.location || '-'}`);
+    lines.push(`- **主持人 / 记录人**：${m.host || '-'} / ${m.recorder || '-'}`);
+    lines.push(`- **参会人员**：${(m.attendees || []).join('、') || '-'}`);
+    lines.push('');
+    lines.push('## 一、议程与讨论要点');
+    (m.agendas || []).forEach((ag, i) => {
+      lines.push(`### ${i + 1}. ${ag.topic || '未命名议题'}`);
+      lines.push(ag.notes ? ag.notes : '（无记录）');
+      lines.push('');
+    });
+    lines.push('## 二、关键决议');
+    (m.decisions || []).forEach((d, i) => { if (d.trim()) lines.push(`${i + 1}. ${d.trim()}`); });
+    lines.push('');
+    lines.push('## 三、待办行动项 (Action Items)');
+    lines.push('| 序号 | 行动事项 | 负责人 | 截止日期 | 优先级 | 状态 |');
+    lines.push('| --- | --- | --- | --- | --- | --- |');
+    (m.actions || []).forEach((a, i) => {
+      lines.push(`| ${i + 1} | ${a.task || '-'} | ${a.owner || '-'} | ${a.due || '-'} | ${a.priority} | ${a.status} |`);
+    });
+    return lines.join('\n');
+  }
+
+  function buildPlainText(m) {
+    const lines = [];
+    lines.push(`【会议纪要】${m.title || '未命名会议'}`);
+    lines.push(`类型：${m.template || '-'}  |  时间：${m.date || '-'} ${m.time || ''}`);
+    lines.push(`地点：${m.location || '-'}  |  主持：${m.host || '-'}  |  记录：${m.recorder || '-'}`);
+    lines.push(`参会：${(m.attendees || []).join('、') || '-'}`);
+    lines.push('----------------------------------------');
+    lines.push('一、议程与讨论要点');
+    (m.agendas || []).forEach((ag, i) => {
+      lines.push(`${i + 1}. ${ag.topic || '未命名议题'}`);
+      if (ag.notes) ag.notes.split('\n').forEach(l => lines.push('   ' + l));
+    });
+    lines.push('');
+    lines.push('二、关键决议');
+    (m.decisions || []).forEach((d, i) => { if (d.trim()) lines.push(`${i + 1}. ${d.trim()}`); });
+    lines.push('');
+    lines.push('三、待办行动项');
+    (m.actions || []).forEach((a, i) => {
+      lines.push(`${i + 1}. [${a.status}][${a.priority}] ${a.task || '-'} —— 负责人：${a.owner || '-'}，截止：${a.due || '-'}`);
+    });
+    return lines.join('\n');
+  }
+
+  function renderPreview() {
+    const m = getCurrent();
+    $('summaryPreview').textContent = previewMode === 'md' ? buildMarkdown(m) : buildPlainText(m);
+  }
+
+  function renderPrintSheet(m) {
+    $('print-sheet').innerHTML = `
+      <div class="p-header">
+        <div class="p-title">${escHtml(m.title || '会议纪要')}</div>
+        <div class="p-meta">
+          <div><strong>会议类型：</strong>${escHtml(m.template)}</div>
+          <div><strong>日期时间：</strong>${escHtml(m.date)} ${escHtml(m.time)}</div>
+          <div><strong>会议地点：</strong>${escHtml(m.location || '-')}</div>
+          <div><strong>主持 / 记录：</strong>${escHtml(m.host || '-')} / ${escHtml(m.recorder || '-')}</div>
+          <div style="grid-column:1/-1;"><strong>参会人员：</strong>${escHtml((m.attendees || []).join('、') || '-')}</div>
+        </div>
+      </div>
+      <div class="p-sec">
+        <h3>一、议程与讨论要点</h3>
+        ${(m.agendas || []).map((ag, i) => `<div style="margin-bottom:8px;"><strong>${i + 1}. ${escHtml(ag.topic)}</strong><div style="white-space:pre-wrap;padding-left:14px;color:#334155;">${escHtml(ag.notes)}</div></div>`).join('')}
+      </div>
+      <div class="p-sec">
+        <h3>二、关键决议与结论</h3>
+        <ul class="p-ul">${(m.decisions || []).filter(Boolean).map(d => `<li>${escHtml(d)}</li>`).join('')}</ul>
+      </div>
+      <div class="p-sec">
+        <h3>三、待办行动项</h3>
+        <table class="p-table">
+          <thead><tr><th style="width:40px;">序号</th><th>行动事项</th><th style="width:76px;">负责人</th><th style="width:94px;">截止日期</th><th style="width:52px;">优先级</th><th style="width:66px;">状态</th></tr></thead>
+          <tbody>
+            ${(m.actions || []).map((a, i) => `<tr><td>${i + 1}</td><td>${escHtml(a.task)}</td><td>${escHtml(a.owner)}</td><td>${escHtml(a.due)}</td><td>${escHtml(a.priority)}</td><td>${escHtml(a.status)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderAll() {
+    const m = getCurrent();
+    $('mTitle').value = m.title || '';
+    $('mDate').value = m.date || '';
+    $('mTime').value = m.time || '';
+    $('mLocation').value = m.location || '';
+    $('mHost').value = m.host || '';
+    $('mRecorder').value = m.recorder || '';
+    document.querySelectorAll('.tpl-chip').forEach(c => c.classList.toggle('active', c.dataset.tpl === m.template));
+    renderArchiveList();
+    renderAttendees(m);
+    renderAgendas(m);
+    renderDecisions(m);
+    renderActions(m);
+    renderPreview();
+  }
+
+  // Bind basic fields
+  [['mTitle', 'title'], ['mDate', 'date'], ['mTime', 'time'], ['mLocation', 'location'], ['mHost', 'host'], ['mRecorder', 'recorder']].forEach(([id, key]) => {
+    $(id).addEventListener('input', e => {
+      const m = getCurrent();
+      m[key] = e.target.value;
+      persistArchive();
+      if (key === 'title' || key === 'date') renderArchiveList();
+      renderPreview();
+    });
+  });
+
+  // Template selector
+  document.querySelectorAll('.tpl-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = getCurrent();
+      m.template = btn.dataset.tpl;
+      persistArchive();
+      document.querySelectorAll('.tpl-chip').forEach(c => c.classList.toggle('active', c === btn));
+      renderArchiveList();
+      renderPreview();
+    });
+  });
+
+  $('btnApplyTplContent').addEventListener('click', () => {
+    const m = getCurrent();
+    const tpl = TEMPLATES[m.template] || TEMPLATES['周会'];
+    m.agendas = tpl.agendas.map(a => ({ ...a }));
+    m.decisions = [...tpl.decisions];
+    persistArchive();
+    renderAgendas(m);
+    renderDecisions(m);
+    renderPreview();
+    toast(`已套用「${m.template}」标准议程模板`, 'ok');
+  });
+
+  // Attendees input
+  $('attendeeInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const val = e.target.value.trim();
+      if (!val) return;
+      const m = getCurrent();
+      if (!m.attendees.includes(val)) {
+        m.attendees.push(val);
+        persistArchive();
+        renderAttendees(m);
+        renderPreview();
+      }
+      e.target.value = '';
+    }
+  });
+
+  // Add buttons
+  $('btnAddAgenda').addEventListener('click', () => {
+    const m = getCurrent();
+    m.agendas.push({ topic: '', notes: '' });
+    persistArchive();
+    renderAgendas(m);
+    renderPreview();
+  });
+  $('btnAddDecision').addEventListener('click', () => {
+    const m = getCurrent();
+    m.decisions.push('');
+    persistArchive();
+    renderDecisions(m);
+    renderPreview();
+  });
+  $('btnAddAction').addEventListener('click', () => {
+    const m = getCurrent();
+    m.actions.push({ task: '', owner: m.attendees[0] || '', due: m.date || new Date().toISOString().slice(0, 10), priority: '中', status: '待开始' });
+    persistArchive();
+    renderActions(m);
+    renderArchiveList();
+    renderPreview();
+  });
+
+  // Status & Owner filters
+  document.querySelectorAll('.filter-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      statusFilter = btn.dataset.st;
+      renderActions(getCurrent());
+    });
+  });
+  $('ownerFilter').addEventListener('change', e => {
+    ownerFilter = e.target.value;
+    renderActions(getCurrent());
+  });
+
+  // Archive search & New & Save & Delete
+  $('archiveSearch').addEventListener('input', renderArchiveList);
+  $('btnNewMeeting').addEventListener('click', () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const tplName = '周会';
+    const tpl = TEMPLATES[tplName];
+    const item = {
+      id: uid(),
+      template: tplName,
+      title: `新会议纪要 (${today})`,
+      date: today,
+      time: '10:00 - 11:00',
+      location: '',
+      host: '',
+      recorder: '',
+      attendees: [],
+      agendas: tpl.agendas.map(a => ({ ...a })),
+      decisions: [...tpl.decisions],
+      actions: [{ task: '', owner: '', due: today, priority: '中', status: '待开始' }]
+    };
+    archive.unshift(item);
+    currentId = item.id;
+    persistArchive();
+    renderAll();
+    toast('已新建空白会议纪要', 'ok');
+  });
+
+  $('btnSaveArchive').addEventListener('click', () => {
+    persistArchive();
+    renderArchiveList();
+    toast('已保存到浏览器本地归档', 'ok');
+  });
+
+  $('btnDeleteCurrent').addEventListener('click', () => {
+    if (archive.length <= 1) { toast('至少保留一条会议记录', 'err'); return; }
+    if (!deleteConfirmArmed) {
+      deleteConfirmArmed = true;
+      $('btnDeleteCurrent').textContent = '再次点击确认删除';
+      toast('请再次点击按钮以确认删除当前归档', 'err');
+      setTimeout(() => { deleteConfirmArmed = false; $('btnDeleteCurrent').textContent = '删除当前归档'; }, 4000);
+      return;
+    }
+    archive = archive.filter(m => m.id !== currentId);
+    currentId = archive[0].id;
+    deleteConfirmArmed = false;
+    $('btnDeleteCurrent').textContent = '删除当前归档';
+    persistArchive();
+    renderAll();
+    toast('已删除该会议归档', 'ok');
+  });
+
+  // Preview mode & copy & print
+  $('btnPrevMd').addEventListener('click', () => {
+    previewMode = 'md';
+    $('btnPrevMd').classList.add('btn-primary');
+    $('btnPrevTxt').classList.remove('btn-primary');
+    renderPreview();
+  });
+  $('btnPrevTxt').addEventListener('click', () => {
+    previewMode = 'txt';
+    $('btnPrevTxt').classList.add('btn-primary');
+    $('btnPrevMd').classList.remove('btn-primary');
+    renderPreview();
+  });
+  $('btnCopyMd').addEventListener('click', () => copyText(buildMarkdown(getCurrent()), '已复制 Markdown 会议纪要'));
+  $('btnCopyTxt').addEventListener('click', () => copyText(buildPlainText(getCurrent()), '已复制纯文本会议纪要'));
+  $('btnPrintA4').addEventListener('click', () => {
+    renderPrintSheet(getCurrent());
+    window.print();
+  });
+
+  // Export & Import JSON backup
+  $('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(archive, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `meeting_archive_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('已导出全部历史归档 JSON', 'ok');
+  });
+  $('importJsonFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!Array.isArray(data) || !data.length) throw new Error('格式不正确');
+        archive = data;
+        currentId = archive[0].id;
+        persistArchive();
+        renderAll();
+        toast(`成功导入 ${archive.length} 条会议归档`, 'ok');
+      } catch (err) {
+        toast('导入失败：JSON 文件格式无效', 'err');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // Init
+  loadArchive();
+  $('btnPrevMd').classList.add('btn-primary');
+  renderAll();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

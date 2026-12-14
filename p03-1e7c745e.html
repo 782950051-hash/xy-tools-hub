@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教师课堂互动神器全家桶 - 离线大屏版</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #16a34a;
+    --success-soft: #f0fdf4;
+    --warning: #d97706;
+    --warning-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --purple: #7c3aed;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* 顶部导航栏 */
+  .topbar {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 16px rgba(30, 58, 138, 0.22);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .brand h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .brand span {
+    display: block;
+    font-size: 12px;
+    opacity: 0.85;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.22);
+    padding: 5px;
+    border-radius: 12px;
+    flex-wrap: wrap;
+  }
+
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.88);
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nav-tab:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+
+  .nav-tab.active {
+    background: #ffffff;
+    color: #1e3a8a;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-top {
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-top:hover {
+    background: rgba(255, 255, 255, 0.26);
+  }
+
+  /* 主容器 */
+  .main {
+    flex: 1;
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  .panel {
+    display: none;
+    animation: fadeIn 0.22s ease;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 通用卡片与按钮 */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    user-select: none;
+  }
+
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover:not(:disabled) { background: #15803d; }
+
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-warning:hover:not(:disabled) { background: #b45309; }
+
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+
+  .btn-outline {
+    background: #fff;
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: #cbd5e1;
+  }
+
+  .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+  .btn-lg { padding: 14px 32px; font-size: 18px; border-radius: 12px; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 960px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  input[type="text"], input[type="number"], select, textarea {
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  /* ========== 模块1：随机点名器 ========== */
+  .roll-stage {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 40px 24px;
+    text-align: center;
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .roll-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 30%, rgba(59, 130, 246, 0.25), transparent 65%);
+    pointer-events: none;
+  }
+
+  .roll-status {
+    font-size: 14px;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.18);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+    position: relative;
+  }
+
+  .roll-display {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    min-height: 110px;
+    align-items: center;
+    position: relative;
+  }
+
+  .roll-name-box {
+    font-size: clamp(44px, 6vw, 78px);
+    font-weight: 800;
+    letter-spacing: 4px;
+    padding: 14px 34px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+    transition: transform 0.15s, border-color 0.2s, background 0.2s;
+  }
+
+  .roll-name-box.rolling {
+    border-color: #60a5fa;
+    color: #bfdbfe;
+  }
+
+  .roll-name-box.winner {
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    border-color: #fde68a;
+    color: #fff;
+    transform: scale(1.06);
+    box-shadow: 0 10px 30px rgba(245, 158, 11, 0.45);
+  }
+
+  .roll-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 24px;
+    position: relative;
+  }
+
+  .control-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+
+  .switch-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  .switch-label input { width: 17px; height: 17px; accent-color: var(--primary); }
+
+  .history-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+
+  .tag {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .roster-textarea {
+    width: 100%;
+    min-height: 220px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+
+  /* ========== 模块2：智能分组器 ========== */
+  .group-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 16px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .groups-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .group-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--primary);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    transition: transform 0.2s;
+  }
+
+  .group-card:hover { transform: translateY(-2px); }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .group-name { font-size: 17px; font-weight: 700; }
+  .group-count {
+    font-size: 12px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .group-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .member-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* ========== 模块3：课堂大屏计时器 ========== */
+  .timer-container {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    padding: 9px 22px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .mode-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .timer-screen {
+    background: #0f172a;
+    color: #fff;
+    border-radius: 24px;
+    padding: 48px 24px 36px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+  }
+
+  .timer-screen.urgent {
+    background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%);
+    animation: pulseUrgent 1s infinite;
+  }
+
+  @keyframes pulseUrgent {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+    50% { box-shadow: 0 0 36px 8px rgba(220, 38, 38, 0.55); }
+  }
+
+  .timer-digits {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: clamp(72px, 14vw, 152px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timer-progress-wrap {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    margin-top: 28px;
+    overflow: hidden;
+  }
+
+  .timer-progress-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #38bdf8, #34d399);
+    transition: width 0.25s linear;
+  }
+
+  .timer-presets {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .timer-custom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+
+  .timer-custom input { width: 76px; text-align: center; font-weight: 700; }
+
+  /* ========== 模块4：课堂积分排行榜 ========== */
+  .score-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .leaderboard {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rank-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .rank-item:hover {
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+  }
+
+  .rank-item.top-1 { border-left: 6px solid #eab308; background: linear-gradient(90deg, #fefce8 0%, #fff 28%); }
+  .rank-item.top-2 { border-left: 6px solid #94a3b8; background: linear-gradient(90deg, #f8fafc 0%, #fff 28%); }
+  .rank-item.top-3 { border-left: 6px solid #d97706; background: linear-gradient(90deg, #fff7ed 0%, #fff 28%); }
+
+  .rank-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 180px;
+  }
+
+  .rank-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .top-1 .rank-badge { background: #eab308; color: #fff; }
+  .top-2 .rank-badge { background: #64748b; color: #fff; }
+  .top-3 .rank-badge { background: #d97706; color: #fff; }
+
+  .rank-name { font-size: 18px; font-weight: 700; }
+
+  .rank-bar-wrap {
+    flex: 1;
+    height: 12px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    min-width: 80px;
+  }
+
+  .rank-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #2563eb);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .rank-score-box {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--primary);
+    min-width: 72px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    position: relative;
+  }
+
+  .rank-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .float-delta {
+    position: absolute;
+    right: 6px;
+    top: -12px;
+    font-size: 18px;
+    font-weight: 800;
+    pointer-events: none;
+    animation: floatUp 0.8s ease forwards;
+  }
+
+  .float-delta.plus { color: var(--success); }
+  .float-delta.minus { color: var(--danger); }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-28px) scale(1.25); }
+  }
+
+  /* 提示条 */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 999;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .muted-hint {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">课</div>
+    <div>
+      <h1>教师课堂互动神器全家桶</h1>
+      <span>纯离线单文件大屏版 · 数据自动本地保存</span>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="roll">随机点名器</button>
+    <button class="nav-tab" data-tab="group">智能分组器</button>
+    <button class="nav-tab" data-tab="timer">大屏计时器</button>
+    <button class="nav-tab" data-tab="score">积分排行榜</button>
+  </nav>
+
+  <div class="topbar-actions">
+    <button class="btn-top" id="btnSoundToggle" title="切换提示音效">音效：开</button>
+    <button class="btn-top" id="btnFullscreen" title="大屏投影全屏模式">全屏投影</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ==================== 1. 随机点名器 ==================== -->
+  <section id="panel-roll" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="roll-stage">
+          <div class="roll-status" id="rollStatus">当前名单共 40 人 · 剩余可抽 40 人</div>
+          <div class="roll-display" id="rollDisplay">
+            <div class="roll-name-box">准备点名</div>
+          </div>
+          <div class="roll-controls">
+            <button class="btn btn-primary btn-lg" id="btnRollStart">开始点名 (空格)</button>
+            <button class="btn btn-outline btn-lg" id="btnRollResetPool">重置抽取池</button>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <div class="control-group">
+            <label for="rollCount">每次抽取：</label>
+            <select id="rollCount">
+              <option value="1" selected>1 人</option>
+              <option value="2">2 人</option>
+              <option value="3">3 人</option>
+              <option value="5">5 人</option>
+            </select>
+            <label class="switch-label">
+              <input type="checkbox" id="rollNoRepeat" checked>
+              不重复抽取
+            </label>
+          </div>
+          <div class="control-group">
+            <button class="btn btn-outline btn-sm" id="btnClearHistory">清空记录</button>
+          </div>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <div style="font-size: 14px; font-weight: 700; color: var(--text-muted);">已点名记录：</div>
+          <div class="history-tags" id="rollHistory">
+            <span class="muted-hint">暂无抽取记录</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>班级名单管理</span>
+          <span style="font-size: 13px; color: var(--primary);" id="rosterCountLabel">40 人</span>
+        </div>
+        <textarea id="rosterInput" class="roster-textarea" placeholder="每行输入一个姓名，也支持逗号或空格分隔..."></textarea>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+          <button class="btn btn-primary btn-sm" id="btnSaveRoster">应用并保存名单</button>
+          <button class="btn btn-outline btn-sm" id="btnLoadSample">载入示例班级</button>
+          <label class="btn btn-outline btn-sm" style="cursor: pointer;">
+            导入 TXT/CSV
+            <input type="file" id="rosterFileInput" accept=".txt,.csv" style="display: none;">
+          </label>
+          <button class="btn btn-outline btn-sm" id="btnClearRoster">清空</button>
+        </div>
+        <p class="muted-hint">提示：名单保存在当前浏览器本地，智能分组器与个人积分榜自动共享此名单。按键盘空格键可快速开始/停止点名。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 智能分组器 ==================== -->
+  <section id="panel-group" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>智能随机分组</span>
+        <span style="font-size: 13px; color: var(--text-muted);" id="groupRosterInfo">当前名单：40 人</span>
+      </div>
+
+      <div class="group-toolbar">
+        <div class="control-group">
+          <label for="groupMode">分组方式：</label>
+          <select id="groupMode">
+            <option value="byGroups">按小组数量</option>
+            <option value="bySize">按每组人数</option>
+          </select>
+          <input type="number" id="groupNumber" value="6" min="2" max="30" style="width: 82px;">
+          <span id="groupUnitLabel">组</span>
+        </div>
+
+        <button class="btn btn-primary" id="btnGenerateGroups">一键随机分组</button>
+        <button class="btn btn-outline" id="btnReshuffleGroups">重新洗牌</button>
+        <button class="btn btn-success" id="btnSyncGroupsToScore">同步到积分榜</button>
+        <button class="btn btn-outline" id="btnCopyGroups">复制分组文本</button>
+        <button class="btn btn-outline" id="btnExportGroups">导出分组名单</button>
+      </div>
+
+      <div class="groups-grid" id="groupsGrid">
+        <div class="muted-hint">点击上方「一键随机分组」按钮，立即将当前班级名单打乱并均匀分配。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 大屏计时器 ==================== -->
+  <section id="panel-timer" class="panel">
+    <div class="card timer-container">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnModeCountdown">倒计时模式</button>
+        <button class="mode-btn" id="btnModeStopwatch">正计时模式</button>
+      </div>
+
+      <div class="timer-screen" id="timerScreen">
+        <div class="timer-digits" id="timerDigits">05:00</div>
+        <div class="timer-progress-wrap" id="timerProgressWrap">
+          <div class="timer-progress-bar" id="timerProgressBar"></div>
+        </div>
+      </div>
+
+      <div id="countdownSettings">
+        <div class="timer-presets">
+          <button class="btn btn-outline preset-btn" data-min="1">1 分钟</button>
+          <button class="btn btn-outline preset-btn" data-min="3">3 分钟</button>
+          <button class="btn btn-outline preset-btn" data-min="5">5 分钟</button>
+          <button class="btn btn-outline preset-btn" data-min="10">10 分钟</button>
+          <button class="btn btn-outline preset-btn" data-min="15">15 分钟</button>
+        </div>
+
+        <div class="timer-custom">
+          <span>自定义时长：</span>
+          <input type="number" id="customMin" value="5" min="0" max="180"> 分
+          <input type="number" id="customSec" value="0" min="0" max="59"> 秒
+          <button class="btn btn-outline btn-sm" id="btnApplyCustomTime">设定时间</button>
+          <span style="margin-left: 12px;">结束铃声：</span>
+          <select id="bellStyle">
+            <option value="school">清脆下课铃</option>
+            <option value="chime">三声提示音</option>
+            <option value="bell">双音电铃</option>
+          </select>
+          <button class="btn btn-outline btn-sm" id="btnTestBell">试听铃声</button>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+        <button class="btn btn-primary btn-lg" id="btnTimerToggle">开始计时</button>
+        <button class="btn btn-outline btn-lg" id="btnTimerReset">重置</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. 积分排行榜 ==================== -->
+  <section id="panel-score" class="panel">
+    <div class="card">
+      <div class="score-toolbar">
+        <div class="control-group">
+          <div class="mode-switch" style="margin-bottom: 0;">
+            <button class="mode-btn active" id="btnScoreModeGroup">小组排行</button>
+            <button class="mode-btn" id="btnScoreModeStudent">个人排行</button>
+          </div>
+          <input type="text" id="newScoreItemName" placeholder="输入新小组或学生姓名..." style="width: 210px;">
+          <button class="btn btn-primary btn-sm" id="btnAddScoreItem">添加</button>
+        </div>
+
+        <div class="control-group">
+          <button class="btn btn-outline btn-sm" id="btnImportRosterToScore">从班级名单导入个人</button>
+          <button class="btn btn-success btn-sm" id="btnExportScoreCsv">导出 CSV 成绩单</button>
+          <button class="btn btn-danger btn-sm" id="btnResetScores">全部清零</button>
+        </div>
+      </div>
+
+      <div class="leaderboard" id="leaderboard"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>教师课堂互动神器全家桶 · 本地离线运行，无需联网，刷新自动保留数据</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ==================== 默认数据与本地存储 ====================
+  const STORAGE_KEYS = {
+    roster: "classroom_kit_roster_v1",
+    scoreGroups: "classroom_kit_score_groups_v1",
+    scoreStudents: "classroom_kit_score_students_v1"
+  };
+
+  const SAMPLE_ROSTER = [
+    "陈思远", "林婉清", "张宇轩", "李若曦", "王梓涵", "刘嘉豪", "赵子墨", "黄诗涵",
+    "周明哲", "吴雨桐", "徐浩然", "孙欣怡", "胡俊杰", "朱可馨", "高天宇", "林语嫣",
+    "何瑞霖", "郭芷若", "马泽宇", "罗思琪", "梁景行", "宋依诺", "郑博文", "谢安琪",
+    "韩承志", "唐羽墨", "冯嘉怡", "于子昂", "董舒雅", "萧逸尘", "程语汐", "曹致远",
+    "袁明朗", "邓清欢", "许沐辰", "傅思瑶", "沈嘉木", "曾令仪", "彭宇航", "吕知夏"
+  ];
+
+  const DEFAULT_GROUPS = [
+    { id: "g1", name: "第 1 组（星辰队）", score: 12 },
+    { id: "g2", name: "第 2 组（启航队）", score: 15 },
+    { id: "g3", name: "第 3 组（飞跃队）", score: 9 },
+    { id: "g4", name: "第 4 组（致远队）", score: 14 },
+    { id: "g5", name: "第 5 组（凌云队）", score: 11 },
+    { id: "g6", name: "第 6 组（逐梦队）", score: 10 }
+  ];
+
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) audioCtx = new AudioContext();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  // ==================== Web Audio API 本地音效合成 ====================
+  function playTick() {
+    if (!soundEnabled) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(680, ctx.currentTime);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.05);
+  }
+
+  function playWinChime() {
+    if (!soundEnabled) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      const t = ctx.currentTime + i * 0.09;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
+  }
+
+  function playScoreTone(isPlus) {
+    if (!soundEnabled) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    const now = ctx.currentTime;
+    if (isPlus) {
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+    } else {
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.14);
+    }
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.19);
+  }
+
+  function playTimerBell(style) {
+    if (!soundEnabled) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    if (style === "school") {
+      // 清脆下课铃（西敏寺钟声风格四音循环）
+      const melody = [
+        [659.25, 0.0, 0.45],
+        [523.25, 0.42, 0.45],
+        [587.33, 0.84, 0.45],
+        [392.00, 1.26, 0.75],
+        [392.00, 2.05, 0.42],
+        [587.33, 2.47, 0.42],
+        [659.25, 2.89, 0.42],
+        [523.25, 3.31, 0.90]
+      ];
+      melody.forEach(([freq, offset, dur]) => {
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        overtone.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + offset);
+        overtone.frequency.setValueAtTime(freq * 2, now + offset);
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.linearRampToValueAtTime(0.18, now + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+        osc.connect(gain);
+        overtone.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        overtone.start(now + offset);
+        osc.stop(now + offset + dur + 0.02);
+        overtone.stop(now + offset + dur + 0.02);
+      });
+    } else if (style === "chime") {
+      // 三声清脆叮叮叮
+      [0, 0.35, 0.7].forEach((offset) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1046.5, now + offset);
+        gain.gain.setValueAtTime(0.2, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.34);
+      });
+    } else {
+      // 双音电铃
+      for (let i = 0; i < 6; i++) {
+        const t = now + i * 0.16;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(i % 2 === 0 ? 880 : 1174.66, t);
+        gain.gain.setValueAtTime(0.08, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.15);
+      }
+    }
+  }
+
+  // ==================== Toast 与顶部控制 ====================
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  document.querySelectorAll(".nav-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  document.getElementById("btnSoundToggle").addEventListener("click", (e) => {
+    soundEnabled = !soundEnabled;
+    e.target.textContent = soundEnabled ? "音效：开" : "音效：关";
+    showToast(soundEnabled ? "已开启课堂提示音效" : "已静音");
+  });
+
+  document.getElementById("btnFullscreen").addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => showToast("当前浏览器不支持一键全屏，请按 F11"));
+    } else {
+      document.exitFullscreen();
+    }
+  });
+
+  // ==================== 通用名单管理 ====================
+  let roster = [];
+  let remainingPool = [];
+  let rollHistory = [];
+
+  function parseNames(raw) {
+    return raw
+      .split(/[\n\r,，、;\t]+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+  }
+
+  function loadRoster() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.roster);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          roster = parsed;
+        }
+      }
+    } catch (e) {}
+    if (roster.length === 0) roster = [...SAMPLE_ROSTER];
+    remainingPool = [...roster];
+    document.getElementById("rosterInput").value = roster.join("\n");
+    updateRosterIndicators();
+  }
+
+  function saveRoster(newList) {
+    roster = newList;
+    remainingPool = [...roster];
+    rollHistory = [];
+    try {
+      localStorage.setItem(STORAGE_KEYS.roster, JSON.stringify(roster));
+    } catch (e) {}
+    document.getElementById("rosterInput").value = roster.join("\n");
+    updateRosterIndicators();
+    renderRollHistory();
+  }
+
+  function updateRosterIndicators() {
+    document.getElementById("rosterCountLabel").textContent = roster.length + " 人";
+    document.getElementById("groupRosterInfo").textContent = "当前名单：" + roster.length + " 人";
+    const noRepeat = document.getElementById("rollNoRepeat").checked;
+    const poolLen = noRepeat ? remainingPool.length : roster.length;
+    document.getElementById("rollStatus").textContent =
+      `当前名单共 ${roster.length} 人 · 剩余可抽 ${poolLen} 人`;
+  }
+
+  document.getElementById("btnSaveRoster").addEventListener("click", () => {
+    const names = parseNames(document.getElementById("rosterInput").value);
+    if (names.length === 0) {
+      showToast("请先输入至少一个学生姓名");
+      return;
+    }
+    saveRoster(names);
+    showToast(`已保存 ${names.length} 人名单`);
+  });
+
+  document.getElementById("btnLoadSample").addEventListener("click", () => {
+    saveRoster([...SAMPLE_ROSTER]);
+    showToast("已载入 40 人示例班级名单");
+  });
+
+  document.getElementById("btnClearRoster").addEventListener("click", () => {
+    document.getElementById("rosterInput").value = "";
+    showToast("已清空输入框，可粘贴新名单后点击保存");
+  });
+
+  document.getElementById("rosterFileInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const names = parseNames(ev.target.result || "");
+      if (names.length > 0) {
+        saveRoster(names);
+        showToast(`成功导入 ${names.length} 人名单`);
+      } else {
+        showToast("文件中未识别到有效姓名");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file, "UTF-8");
+  });
+
+  // ==================== 模块1：随机点名器逻辑 ====================
+  let isRolling = false;
+  let rollInterval = null;
+
+  function renderRollDisplay(names, stateClass) {
+    const container = document.getElementById("rollDisplay");
+    container.innerHTML = "";
+    names.forEach((n) => {
+      const div = document.createElement("div");
+      div.className = "roll-name-box" + (stateClass ? " " + stateClass : "");
+      div.textContent = n;
+      container.appendChild(div);
+    });
+  }
+
+  function renderRollHistory() {
+    const el = document.getElementById("rollHistory");
+    if (rollHistory.length === 0) {
+      el.innerHTML = '<span class="muted-hint">暂无抽取记录</span>';
+      return;
+    }
+    el.innerHTML = rollHistory
+      .map((name, idx) => `<span class="tag">${rollHistory.length - idx}. ${escapeHtml(name)}</span>`)
+      .join("");
+  }
+
+  function pickRandomUnique(sourceArr, count) {
+    const copy = [...sourceArr];
+    const picked = [];
+    const n = Math.min(count, copy.length);
+    for (let i = 0; i < n; i++) {
+      const idx = Math.floor(Math.random() * copy.length);
+      picked.push(copy.splice(idx, 1)[0]);
+    }
+    return picked;
+  }
+
+  function toggleRoll() {
+    const btn = document.getElementById("btnRollStart");
+    const count = parseInt(document.getElementById("rollCount").value, 10) || 1;
+    const noRepeat = document.getElementById("rollNoRepeat").checked;
+
+    if (!isRolling) {
+      if (roster.length === 0) {
+        showToast("名单为空，请先在右侧添加名单");
+        return;
+      }
+      let pool = noRepeat ? remainingPool : roster;
+      if (pool.length === 0) {
+        remainingPool = [...roster];
+        pool = remainingPool;
+        showToast("所有同学均已抽过，已自动重置新一轮抽取池");
+      }
+      isRolling = true;
+      btn.textContent = "停止点名 (空格)";
+      btn.classList.remove("btn-primary");
+      btn.classList.add("btn-danger");
+
+      rollInterval = setInterval(() => {
+        const preview = pickRandomUnique(pool, count);
+        renderRollDisplay(preview, "rolling");
+        playTick();
+      }, 65);
+    } else {
+      clearInterval(rollInterval);
+      isRolling = false;
+      btn.textContent = "开始点名 (空格)";
+      btn.classList.remove("btn-danger");
+      btn.classList.add("btn-primary");
+
+      const pool = noRepeat ? remainingPool : roster;
+      const winners = pickRandomUnique(pool, count);
+      if (noRepeat) {
+        winners.forEach((w) => {
+          const idx = remainingPool.indexOf(w);
+          if (idx > -1) remainingPool.splice(idx, 1);
+        });
+      }
+      winners.forEach((w) => rollHistory.unshift(w));
+      renderRollDisplay(winners, "winner");
+      renderRollHistory();
+      updateRosterIndicators();
+      playWinChime();
+    }
+  }
+
+  document.getElementById("btnRollStart").addEventListener("click", toggleRoll);
+  document.getElementById("rollNoRepeat").addEventListener("change", updateRosterIndicators);
+
+  document.getElementById("btnRollResetPool").addEventListener("click", () => {
+    if (isRolling) toggleRoll();
+    remainingPool = [...roster];
+    updateRosterIndicators();
+    renderRollDisplay(["已重置"], "");
+    showToast("抽取池已重置，全体同学重新参与抽取");
+  });
+
+  document.getElementById("btnClearHistory").addEventListener("click", () => {
+    rollHistory = [];
+    renderRollHistory();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && document.getElementById("panel-roll").classList.contains("active")) {
+      const tag = document.activeElement.tagName;
+      if (tag !== "TEXTAREA" && tag !== "INPUT" && tag !== "SELECT") {
+        e.preventDefault();
+        toggleRoll();
+      }
+    }
+  });
+
+  // ==================== 模块2：智能分组器逻辑 ====================
+  let currentGroups = [];
+  const GROUP_COLORS = ["#2563eb", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0891b2", "#dc2626", "#4f46e5"];
+
+  document.getElementById("groupMode").addEventListener("change", (e) => {
+    document.getElementById("groupUnitLabel").textContent = e.target.value === "byGroups" ? "组" : "人/组";
+  });
+
+  function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function generateGroups() {
+    if (roster.length < 2) {
+      showToast("名单人数不足，请至少保留 2 名同学");
+      return;
+    }
+    const mode = document.getElementById("groupMode").value;
+    const val = Math.max(1, parseInt(document.getElementById("groupNumber").value, 10) || 4);
+    const shuffled = shuffleArray(roster);
+    let numGroups = mode === "byGroups" ? Math.min(val, shuffled.length) : Math.max(1, Math.ceil(shuffled.length / val));
+
+    currentGroups = Array.from({ length: numGroups }, (_, idx) => ({
+      name: `第 ${idx + 1} 组`,
+      members: []
+    }));
+
+    shuffled.forEach((student, idx) => {
+      currentGroups[idx % numGroups].members.push(student);
+    });
+
+    renderGroups();
+    playWinChime();
+    showToast(`已完成随机分组，共 ${numGroups} 组`);
+  }
+
+  function renderGroups() {
+    const grid = document.getElementById("groupsGrid");
+    if (currentGroups.length === 0) {
+      grid.innerHTML = '<div class="muted-hint">尚未生成分组</div>';
+      return;
+    }
+    grid.innerHTML = currentGroups
+      .map((g, i) => {
+        const color = GROUP_COLORS[i % GROUP_COLORS.length];
+        const membersHtml = g.members.map((m) => `<span class="member-pill">${escapeHtml(m)}</span>`).join("");
+        return `
+          <div class="group-card" style="border-top-color: ${color};">
+            <div class="group-header">
+              <span class="group-name" style="color: ${color};">${escapeHtml(g.name)}</span>
+              <span class="group-count">${g.members.length} 人</span>
+            </div>
+            <div class="group-members">${membersHtml}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  document.getElementById("btnGenerateGroups").addEventListener("click", generateGroups);
+  document.getElementById("btnReshuffleGroups").addEventListener("click", generateGroups);
+
+  document.getElementById("btnCopyGroups").addEventListener("click", () => {
+    if (currentGroups.length === 0) {
+      showToast("请先生成分组");
+      return;
+    }
+    const text = currentGroups.map((g) => `${g.name}（${g.members.length}人）：${g.members.join("、")}`).join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast("分组名单已复制到剪贴板"));
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("分组名单已复制到剪贴板");
+    }
+  });
+
+  document.getElementById("btnExportGroups").addEventListener("click", () => {
+    if (currentGroups.length === 0) {
+      showToast("请先生成分组");
+      return;
+    }
+    const rows = [["组别", "人数", "成员名单"]];
+    currentGroups.forEach((g) => rows.push([g.name, g.members.length, g.members.join("、")]));
+    downloadCsv(rows, "课堂智能分组名单.csv");
+    showToast("已导出分组名单 CSV");
+  });
+
+  document.getElementById("btnSyncGroupsToScore").addEventListener("click", () => {
+    if (currentGroups.length === 0) {
+      showToast("请先生成分组");
+      return;
+    }
+    scoreGroups = currentGroups.map((g, idx) => ({
+      id: "grp_" + Date.now() + "_" + idx,
+      name: `${g.name}（${g.members.slice(0, 2).join("、")}${g.members.length > 2 ? "等" : ""}）`,
+      score: 0
+    }));
+    saveScores();
+    scoreMode = "group";
+    updateScoreModeUI();
+    renderLeaderboard();
+    showToast("已将当前分组同步到积分排行榜！");
+  });
+
+  // ==================== 模块3：课堂大屏计时器逻辑 ====================
+  let timerMode = "countdown"; // countdown | stopwatch
+  let timerRunning = false;
+  let timerTotalSec = 300;
+  let timerCurrentSec = 300;
+  let timerHandle = null;
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const secs = s % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+  }
+
+  function updateTimerUI() {
+    const digits = document.getElementById("timerDigits");
+    const screen = document.getElementById("timerScreen");
+    const bar = document.getElementById("timerProgressBar");
+    digits.textContent = formatTime(timerCurrentSec);
+
+    if (timerMode === "countdown") {
+      document.getElementById("timerProgressWrap").style.display = "block";
+      const pct = timerTotalSec > 0 ? (timerCurrentSec / timerTotalSec) * 100 : 0;
+      bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+      if (timerCurrentSec <= 10 && timerCurrentSec > 0 && timerRunning) {
+        screen.classList.add("urgent");
+      } else {
+        screen.classList.remove("urgent");
+      }
+    } else {
+      document.getElementById("timerProgressWrap").style.display = "none";
+      screen.classList.remove("urgent");
+    }
+  }
+
+  function stopTimer() {
+    clearInterval(timerHandle);
+    timerRunning = false;
+    const btn = document.getElementById("btnTimerToggle");
+    btn.textContent = "开始计时";
+    btn.classList.remove("btn-warning");
+    btn.classList.add("btn-primary");
+    document.getElementById("timerScreen").classList.remove("urgent");
+  }
+
+  function setCountdownSeconds(sec) {
+    stopTimer();
+    timerTotalSec = Math.max(1, sec);
+    timerCurrentSec = timerTotalSec;
+    updateTimerUI();
+  }
+
+  document.getElementById("btnModeCountdown").addEventListener("click", () => {
+    stopTimer();
+    timerMode = "countdown";
+    document.getElementById("btnModeCountdown").classList.add("active");
+    document.getElementById("btnModeStopwatch").classList.remove("active");
+    document.getElementById("countdownSettings").style.display = "block";
+    timerCurrentSec = timerTotalSec;
+    updateTimerUI();
+  });
+
+  document.getElementById("btnModeStopwatch").addEventListener("click", () => {
+    stopTimer();
+    timerMode = "stopwatch";
+    document.getElementById("btnModeStopwatch").classList.add("active");
+    document.getElementById("btnModeCountdown").classList.remove("active");
+    document.getElementById("countdownSettings").style.display = "none";
+    timerCurrentSec = 0;
+    updateTimerUI();
+  });
+
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const m = parseInt(btn.dataset.min, 10);
+      document.getElementById("customMin").value = m;
+      document.getElementById("customSec").value = 0;
+      setCountdownSeconds(m * 60);
+    });
+  });
+
+  document.getElementById("btnApplyCustomTime").addEventListener("click", () => {
+    const m = Math.max(0, parseInt(document.getElementById("customMin").value, 10) || 0);
+    const s = Math.max(0, Math.min(59, parseInt(document.getElementById("customSec").value, 10) || 0));
+    const total = m * 60 + s;
+    if (total <= 0) {
+      showToast("请设定大于 0 秒的倒计时");
+      return;
+    }
+    setCountdownSeconds(total);
+    showToast(`倒计时已设定为 ${formatTime(total)}`);
+  });
+
+  document.getElementById("btnTestBell").addEventListener("click", () => {
+    playTimerBell(document.getElementById("bellStyle").value);
+  });
+
+  document.getElementById("btnTimerToggle").addEventListener("click", () => {
+    const btn = document.getElementById("btnTimerToggle");
+    if (!timerRunning) {
+      if (timerMode === "countdown" && timerCurrentSec <= 0) {
+        timerCurrentSec = timerTotalSec;
+      }
+      timerRunning = true;
+      btn.textContent = "暂停计时";
+      btn.classList.remove("btn-primary");
+      btn.classList.add("btn-warning");
+      timerHandle = setInterval(() => {
+        if (timerMode === "countdown") {
+          timerCurrentSec--;
+          if (timerCurrentSec <= 5 && timerCurrentSec > 0) playTick();
+          updateTimerUI();
+          if (timerCurrentSec <= 0) {
+            stopTimer();
+            playTimerBell(document.getElementById("bellStyle").value);
+            showToast("时间到！");
+          }
+        } else {
+          timerCurrentSec++;
+          updateTimerUI();
+        }
+      }, 1000);
+      updateTimerUI();
+    } else {
+      stopTimer();
+    }
+  });
+
+  document.getElementById("btnTimerReset").addEventListener("click", () => {
+    stopTimer();
+    timerCurrentSec = timerMode === "countdown" ? timerTotalSec : 0;
+    updateTimerUI();
+  });
+
+  // ==================== 模块4：课堂积分排行榜逻辑 ====================
+  let scoreMode = "group"; // group | student
+  let scoreGroups = [];
+  let scoreStudents = [];
+
+  function loadScores() {
+    try {
+      const g = localStorage.getItem(STORAGE_KEYS.scoreGroups);
+      scoreGroups = g ? JSON.parse(g) : JSON.parse(JSON.stringify(DEFAULT_GROUPS));
+      const s = localStorage.getItem(STORAGE_KEYS.scoreStudents);
+      scoreStudents = s ? JSON.parse(s) : roster.slice(0, 10).map((name, i) => ({
+        id: "stu_" + i,
+        name,
+        score: Math.floor(Math.random() * 6) + 2
+      }));
+    } catch (e) {
+      scoreGroups = JSON.parse(JSON.stringify(DEFAULT_GROUPS));
+      scoreStudents = [];
+    }
+  }
+
+  function saveScores() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.scoreGroups, JSON.stringify(scoreGroups));
+      localStorage.setItem(STORAGE_KEYS.scoreStudents, JSON.stringify(scoreStudents));
+    } catch (e) {}
+  }
+
+  function getActiveScoreList() {
+    return scoreMode === "group" ? scoreGroups : scoreStudents;
+  }
+
+  function updateScoreModeUI() {
+    document.getElementById("btnScoreModeGroup").classList.toggle("active", scoreMode === "group");
+    document.getElementById("btnScoreModeStudent").classList.toggle("active", scoreMode === "student");
+  }
+
+  function renderLeaderboard(flashId, flashDelta) {
+    const list = getActiveScoreList();
+    list.sort((a, b) => b.score - a.score);
+    const maxScore = Math.max(10, ...list.map((x) => x.score));
+    const container = document.getElementById("leaderboard");
+
+    if (list.length === 0) {
+      container.innerHTML = '<div class="muted-hint">当前排行暂无数据，可手动添加或从班级名单导入。</div>';
+      return;
+    }
+
+    container.innerHTML = list
+      .map((item, idx) => {
+        const topClass = idx === 0 ? "top-1" : idx === 1 ? "top-2" : idx === 2 ? "top-3" : "";
+        const pct = Math.max(4, Math.min(100, Math.round((Math.max(0, item.score) / maxScore) * 100)));
+        const deltaHtml =
+          flashId === item.id && flashDelta
+            ? `<span class="float-delta ${flashDelta > 0 ? "plus" : "minus"}">${flashDelta > 0 ? "+" + flashDelta : flashDelta}</span>`
+            : "";
+        return `
+          <div class="rank-item ${topClass}">
+            <div class="rank-left">
+              <div class="rank-badge">${idx + 1}</div>
+              <div class="rank-name">${escapeHtml(item.name)}</div>
+            </div>
+            <div class="rank-bar-wrap">
+              <div class="rank-bar" style="width: ${pct}%;"></div>
+            </div>
+            <div class="rank-score-box">
+              ${item.score} 分
+              ${deltaHtml}
+            </div>
+            <div class="rank-actions">
+              <button class="btn btn-success btn-sm" data-score-id="${item.id}" data-delta="1">+1</button>
+              <button class="btn btn-success btn-sm" data-score-id="${item.id}" data-delta="2">+2</button>
+              <button class="btn btn-primary btn-sm" data-score-id="${item.id}" data-delta="5">+5</button>
+              <button class="btn btn-outline btn-sm" data-score-id="${item.id}" data-delta="-1">-1</button>
+              <button class="btn btn-outline btn-sm" data-del-id="${item.id}" title="删除此项">删</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  document.getElementById("leaderboard").addEventListener("click", (e) => {
+    const scoreBtn = e.target.closest("[data-score-id]");
+    if (scoreBtn) {
+      const id = scoreBtn.dataset.scoreId;
+      const delta = parseInt(scoreBtn.dataset.delta, 10);
+      const list = getActiveScoreList();
+      const target = list.find((x) => x.id === id);
+      if (target) {
+        target.score += delta;
+        saveScores();
+        playScoreTone(delta > 0);
+        renderLeaderboard(id, delta);
+      }
+      return;
+    }
+    const delBtn = e.target.closest("[data-del-id]");
+    if (delBtn) {
+      const id = delBtn.dataset.delId;
+      if (scoreMode === "group") {
+        scoreGroups = scoreGroups.filter((x) => x.id !== id);
+      } else {
+        scoreStudents = scoreStudents.filter((x) => x.id !== id);
+      }
+      saveScores();
+      renderLeaderboard();
+    }
+  });
+
+  document.getElementById("btnScoreModeGroup").addEventListener("click", () => {
+    scoreMode = "group";
+    updateScoreModeUI();
+    renderLeaderboard();
+  });
+
+  document.getElementById("btnScoreModeStudent").addEventListener("click", () => {
+    scoreMode = "student";
+    updateScoreModeUI();
+    renderLeaderboard();
+  });
+
+  document.getElementById("btnAddScoreItem").addEventListener("click", () => {
+    const input = document.getElementById("newScoreItemName");
+    const name = input.value.trim();
+    if (!name) {
+      showToast("请输入名称");
+      return;
+    }
+    const list = getActiveScoreList();
+    list.push({ id: "item_" + Date.now(), name, score: 0 });
+    input.value = "";
+    saveScores();
+    renderLeaderboard();
+    showToast(`已添加：${name}`);
+  });
+
+  document.getElementById("btnImportRosterToScore").addEventListener("click", () => {
+    if (roster.length === 0) {
+      showToast("班级名单为空");
+      return;
+    }
+    scoreStudents = roster.map((name, i) => ({ id: "stu_" + Date.now() + "_" + i, name, score: 0 }));
+    scoreMode = "student";
+    saveScores();
+    updateScoreModeUI();
+    renderLeaderboard();
+    showToast(`已从班级名单导入 ${roster.length} 名学生到个人积分榜`);
+  });
+
+  document.getElementById("btnResetScores").addEventListener("click", () => {
+    const list = getActiveScoreList();
+    list.forEach((item) => (item.score = 0));
+    saveScores();
+    renderLeaderboard();
+    showToast("当前榜单积分已全部清零");
+  });
+
+  document.getElementById("btnExportScoreCsv").addEventListener("click", () => {
+    const list = [...getActiveScoreList()].sort((a, b) => b.score - a.score);
+    if (list.length === 0) {
+      showToast("当前榜单无数据可导出");
+      return;
+    }
+    const rows = [["排名", scoreMode === "group" ? "小组名称" : "学生姓名", "当前积分"]];
+    list.forEach((item, idx) => rows.push([idx + 1, item.name, item.score]));
+    downloadCsv(rows, scoreMode === "group" ? "课堂小组积分成绩单.csv" : "课堂个人积分成绩单.csv");
+    showToast("已导出 CSV 成绩单（支持 Excel 直接打开）");
+  });
+
+  // ==================== 工具函数 ====================
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function downloadCsv(rows, filename) {
+    const csvContent =
+      "\uFEFF" +
+      rows
+        .map((r) =>
+          r
+            .map((cell) => {
+              const s = String(cell).replace(/"/g, '""');
+              return /[",\n]/.test(s) ? `"${s}"` : s;
+            })
+            .join(",")
+        )
+        .join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // ==================== 初始化 ====================
+  loadRoster();
+  loadScores();
+  updateTimerUI();
+  renderLeaderboard();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

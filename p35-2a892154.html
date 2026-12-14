@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英文简历与学术 CV 生成器（ATS 友好离线版）</title>
+<style>
+  :root {
+    --bg: #eef2f6;
+    --panel: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #dde3ec;
+    --primary: #1e3a8a;
+    --primary-hover: #172554;
+    --accent: #0284c7;
+    --danger: #dc2626;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .app-header {
+    background: #0f172a;
+    color: #fff;
+    padding: 13px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #1e3a8a);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; letter-spacing: 0.5px;
+  }
+  .brand h1 { font-size: 16.5px; font-weight: 700; }
+  .brand span { font-size: 12px; color: #94a3b8; display: block; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #fff;
+    color: var(--text);
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-dark { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+  .btn-dark:hover { background: #334155; }
+  .btn-outline { border-color: var(--border); background: #fff; color: var(--text); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-danger-ghost { color: var(--danger); background: transparent; border-color: #fecaca; }
+  .btn-danger-ghost:hover { background: #fef2f2; }
+  .btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 450px 1fr;
+    gap: 20px;
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 18px;
+    align-items: start;
+  }
+
+  .editor-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 74px;
+    max-height: calc(100vh - 92px);
+    overflow-y: auto;
+  }
+
+  .tpl-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tpl-card {
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 9px;
+    background: #f8fafc;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .tpl-card:hover { border-color: #93c5fd; }
+  .tpl-card.active { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+  .tpl-card strong { display: block; font-size: 12.5px; color: #0f172a; }
+  .tpl-card small { font-size: 10.5px; color: var(--muted); }
+
+  .style-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-radius: 9px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 14px;
+  }
+  .style-controls label { font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 3px; }
+  .style-controls select {
+    width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: #fff;
+  }
+
+  .acc-section {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .acc-header {
+    background: #f8fafc;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #eef2f6;
+    gap: 6px;
+  }
+  .acc-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .acc-title small { font-weight: 500; color: var(--muted); font-size: 11px; }
+  .acc-tools { display: flex; gap: 4px; align-items: center; }
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #475569;
+    border-radius: 5px;
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn:hover { background: #eff6ff; color: #2563eb; border-color: #93c5fd; }
+  .acc-body { padding: 12px; }
+  .acc-body.collapsed { display: none; }
+
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field { margin-bottom: 8px; }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; font-weight: 500; }
+  .field input, .field textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 12.5px;
+    color: var(--text);
+    font-family: inherit;
+    background: #fff;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.1);
+  }
+  .field textarea { min-height: 74px; resize: vertical; line-height: 1.45; }
+
+  .entry-card {
+    border: 1px solid #e2e8f0;
+    background: #fcfdff;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .entry-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  /* Preview Pane */
+  .preview-pane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .preview-bar {
+    width: 210mm;
+    max-width: 100%;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    box-shadow: var(--shadow);
+  }
+
+  /* A4 Resume Canvas */
+  .a4-resume {
+    width: 210mm;
+    min-height: 297mm;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+    padding: 14mm 15mm;
+    color: #111827;
+    border-radius: 3px;
+  }
+
+  /* Template 1: Harvard Classic */
+  .tpl-harvard {
+    font-family: Georgia, "Times New Roman", "Songti SC", serif;
+    line-height: 1.38;
+  }
+  .tpl-harvard .cv-header { text-align: center; margin-bottom: 12px; }
+  .tpl-harvard .cv-name { font-size: 22px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #000; }
+  .tpl-harvard .cv-role { font-size: 11.5px; color: #374151; margin-top: 2px; font-style: italic; }
+  .tpl-harvard .cv-contact { font-size: 10.5px; color: #1f2937; margin-top: 4px; }
+  .tpl-harvard .cv-sec { margin-top: 11px; }
+  .tpl-harvard .cv-sec-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    border-bottom: 1.2px solid #111;
+    padding-bottom: 2px;
+    margin-bottom: 6px;
+    color: #000;
+  }
+  .tpl-harvard .cv-row-top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 11px; }
+  .tpl-harvard .cv-row-sub { display: flex; justify-content: space-between; align-items: baseline; font-style: italic; font-size: 10.5px; color: #333; margin-bottom: 2px; }
+  .tpl-harvard .cv-bullets { padding-left: 16px; margin: 3px 0 7px 0; font-size: 10.5px; }
+  .tpl-harvard .cv-bullets li { margin-bottom: 2px; }
+
+  /* Template 2: Modern Tech */
+  .tpl-tech {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+    line-height: 1.4;
+  }
+  .tpl-tech .cv-header {
+    border-left: 4px solid #1d4ed8;
+    padding-left: 12px;
+    margin-bottom: 14px;
+  }
+  .tpl-tech .cv-name { font-size: 23px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px; }
+  .tpl-tech .cv-role { font-size: 12px; font-weight: 600; color: #1d4ed8; margin-top: 1px; }
+  .tpl-tech .cv-contact { font-size: 10.5px; color: #475569; margin-top: 5px; }
+  .tpl-tech .cv-sec { margin-top: 12px; }
+  .tpl-tech .cv-sec-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #1d4ed8;
+    border-bottom: 1.5px solid #dbeafe;
+    padding-bottom: 3px;
+    margin-bottom: 7px;
+  }
+  .tpl-tech .cv-row-top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 11px; color: #0f172a; }
+  .tpl-tech .cv-row-sub { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.3px; color: #475569; margin-bottom: 3px; }
+  .tpl-tech .cv-bullets { padding-left: 16px; margin: 3px 0 8px 0; font-size: 10.3px; color: #1e293b; }
+  .tpl-tech .cv-bullets li { margin-bottom: 2.5px; }
+
+  /* Template 3: Academic CV */
+  .tpl-academic {
+    font-family: "Times New Roman", Georgia, serif;
+    line-height: 1.42;
+  }
+  .tpl-academic .cv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #1f2937;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .tpl-academic .cv-name { font-size: 22px; font-weight: 700; color: #111; }
+  .tpl-academic .cv-role { font-size: 11px; color: #374151; margin-top: 2px; }
+  .tpl-academic .cv-contact { font-size: 10px; color: #374151; text-align: right; line-height: 1.45; }
+  .tpl-academic .cv-sec { margin-top: 12px; }
+  .tpl-academic .cv-sec-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #111;
+    background: #f3f4f6;
+    padding: 3px 8px;
+    border-left: 3px solid #1f2937;
+    margin-bottom: 7px;
+  }
+  .tpl-academic .cv-row-top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 11px; }
+  .tpl-academic .cv-row-sub { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.5px; color: #374151; font-style: italic; margin-bottom: 2px; }
+  .tpl-academic .cv-bullets { padding-left: 16px; margin: 3px 0 8px 0; font-size: 10.5px; }
+  .tpl-academic .cv-bullets li { margin-bottom: 2px; }
+
+  .cv-item { margin-bottom: 7px; break-inside: avoid; }
+  .cv-pub-item { font-size: 10.5px; margin-bottom: 5px; padding-left: 18px; text-indent: -18px; break-inside: avoid; }
+  .cv-skill-row { font-size: 10.5px; margin-bottom: 3px; }
+  .cv-skill-row strong { color: #0f172a; }
+
+  /* Font scale modifiers */
+  .scale-compact { font-size: 92%; }
+  .scale-normal { font-size: 100%; }
+  .scale-spacious { font-size: 107%; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.25s ease;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1220px) {
+    .workspace { grid-template-columns: 1fr; }
+    .editor-panel { position: static; max-height: none; }
+    .a4-resume { width: 100%; min-height: auto; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    body { background: #fff; }
+    .app-header, .editor-panel, .preview-bar, .toast { display: none !important; }
+    .workspace { display: block; padding: 0; margin: 0; max-width: none; }
+    .preview-pane { display: block; }
+    .a4-resume {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0;
+      box-shadow: none;
+      border-radius: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-badge">CV</div>
+    <div>
+      <h1>英文简历与学术 CV 生成器</h1>
+      <span>Harvard / Modern Tech / Academic CV 三大 ATS 模板 · 中文引导填写 · 模块自由排序 · JSON 备份</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-dark" onclick="loadDemo('tech')">载入求职示例</button>
+    <button class="btn btn-dark" onclick="loadDemo('academic')">载入学术CV示例</button>
+    <button class="btn btn-dark" onclick="exportJson()">导出 JSON</button>
+    <button class="btn btn-dark" onclick="document.getElementById('jsonFileInput').click()">导入 JSON</button>
+    <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="importJson(event)">
+    <button class="btn btn-primary" onclick="window.print()">一键打印 / 导出 PDF</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="editor-panel">
+    <div class="tpl-bar" id="tplBar">
+      <button class="tpl-card active" data-tpl="harvard" onclick="setTemplate('harvard')">
+        <strong>Harvard Classic</strong>
+        <small>金融/咨询/留学经典</small>
+      </button>
+      <button class="tpl-card" data-tpl="tech" onclick="setTemplate('tech')">
+        <strong>Modern Tech</strong>
+        <small>互联网/算法/外企</small>
+      </button>
+      <button class="tpl-card" data-tpl="academic" onclick="setTemplate('academic')">
+        <strong>Academic CV</strong>
+        <small>申博/套磁/科研学术</small>
+      </button>
+    </div>
+
+    <div class="style-controls">
+      <div>
+        <label>排版字号密度</label>
+        <select id="scaleSelect" onchange="updateStyle()">
+          <option value="compact">紧凑（内容多时单页装下）</option>
+          <option value="normal" selected>标准（推荐 A4 单页）</option>
+          <option value="spacious">舒展（留白更多）</option>
+        </select>
+      </div>
+      <div>
+        <label>页边距（打印安全区）</label>
+        <select id="marginSelect" onchange="updateStyle()">
+          <option value="11mm 12mm">窄边距 (11mm)</option>
+          <option value="14mm 15mm" selected>标准边距 (14mm)</option>
+          <option value="17mm 18mm">宽边距 (17mm)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Basic Info -->
+    <div class="acc-section">
+      <div class="acc-header">
+        <div class="acc-title" onclick="toggleCollapse('basicBody')">基本信息 <small>Header & Contact</small></div>
+      </div>
+      <div class="acc-body" id="basicBody">
+        <div class="field-grid">
+          <div class="field">
+            <label>英文姓名 (Full Name)</label>
+            <input id="f_name" oninput="syncProfile()">
+          </div>
+          <div class="field">
+            <label>目标岗位 / 头衔 (Headline)</label>
+            <input id="f_role" oninput="syncProfile()">
+          </div>
+          <div class="field">
+            <label>邮箱 (Email)</label>
+            <input id="f_email" oninput="syncProfile()">
+          </div>
+          <div class="field">
+            <label>电话 (Phone)</label>
+            <input id="f_phone" oninput="syncProfile()">
+          </div>
+          <div class="field">
+            <label>所在城市 (Location)</label>
+            <input id="f_location" oninput="syncProfile()">
+          </div>
+          <div class="field">
+            <label>主页 / GitHub / ORCID</label>
+            <input id="f_link" oninput="syncProfile()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Reorderable Sections -->
+    <div id="sectionsEditor"></div>
+  </aside>
+
+  <section class="preview-pane">
+    <div class="preview-bar">
+      <span id="previewInfo">实时 A4 预览 · 纯文本排版，完美通过欧美企业与高校 ATS 机筛</span>
+      <span>提示：打印弹窗中勾选「背景图形」，取消「页眉和页脚」即可导出无水印高清 PDF</span>
+    </div>
+    <div class="a4-resume tpl-harvard scale-normal" id="resumeCanvas"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEMO_TECH = {
+  template: "harvard",
+  profile: {
+    name: "LIN CHEN",
+    role: "Software Engineer & Applied Machine Learning Candidate",
+    email: "lin.chen.dev@example.com",
+    phone: "+86 138-0013-8000",
+    location: "Shanghai, China",
+    link: "github.com/linchen-dev"
+  },
+  sections: [
+    {
+      id: "education",
+      cnName: "教育背景",
+      title: "Education",
+      visible: true,
+      type: "entries",
+      items: [
+        {
+          org: "Shanghai Jiao Tong University",
+          location: "Shanghai, China",
+          role: "M.S. in Computer Science (GPA: 3.88 / 4.00)",
+          date: "Sep 2023 – Jun 2026",
+          bullets: "Relevant Coursework: Distributed Systems, Deep Learning, Natural Language Processing, Database Internals.\nHonors: National Scholarship (Top 2%), Outstanding Graduate Student Award."
+        },
+        {
+          org: "Zhejiang University",
+          location: "Hangzhou, China",
+          role: "B.Eng. in Software Engineering (GPA: 3.82 / 4.00)",
+          date: "Sep 2019 – Jun 2023",
+          bullets: "Senior Thesis: Low-Latency Retrieval-Augmented Generation for Code Search (Distinction)."
+        }
+      ]
+    },
+    {
+      id: "experience",
+      cnName: "实习与工作经历",
+      title: "Experience",
+      visible: true,
+      type: "entries",
+      items: [
+        {
+          org: "ByteCloud Technologies",
+          location: "Shanghai, China",
+          role: "Backend & AI Infrastructure Intern",
+          date: "Jun 2025 – Sep 2025",
+          bullets: "Architected an asynchronous batch-inference gateway in Go and Python, reducing P99 tail latency by 38% across 120M daily requests.\nImplemented dynamic KV-cache eviction policies that increased GPU throughput by 1.7x while keeping accuracy loss under 0.2%.\nBuilt Prometheus/Grafana observability dashboards and automated canary rollbacks, cutting incident MTTR from 25 min to 4 min."
+        },
+        {
+          org: "FinSight Analytics",
+          location: "Remote",
+          role: "Data Engineering Intern",
+          date: "Jul 2024 – Oct 2024",
+          bullets: "Redesigned daily ETL pipelines using Apache Spark and SQL, shrinking nightly report generation window from 3.5 hours to 42 minutes.\nDeveloped automated schema-drift validation checks covering 65+ production tables, preventing 14 downstream pipeline failures."
+        }
+      ]
+    },
+    {
+      id: "projects",
+      cnName: "核心项目经历",
+      title: "Selected Projects",
+      visible: true,
+      type: "entries",
+      items: [
+        {
+          org: "FastVec — Lightweight Hybrid Vector Search Engine",
+          location: "C++ / Python",
+          role: "Creator & Lead Developer",
+          date: "Jan 2025 – May 2025",
+          bullets: "Implemented HNSW graph indexing combined with BM25 lexical scoring in C++20 with Python bindings via pybind11.\nBenchmarked on 2M embeddings with 96.4% recall@10 at 4.2ms median query latency on a single 16-core CPU node."
+        }
+      ]
+    },
+    {
+      id: "publications",
+      cnName: "学术论文与成果",
+      title: "Publications",
+      visible: true,
+      type: "publications",
+      items: [
+        {
+          citation: "L. Chen, M. Zhang, and Y. Wang, \"Adaptive Token Pruning for Long-Context Code Retrieval,\" in Proceedings of ACL Findings, 2025."
+        }
+      ]
+    },
+    {
+      id: "skills",
+      cnName: "技能与证书",
+      title: "Skills & Languages",
+      visible: true,
+      type: "skills",
+      items: [
+        { label: "Programming", value: "Python, Go, C++, SQL, TypeScript, Shell" },
+        { label: "Systems & ML", value: "PyTorch, Docker, Kubernetes, Redis, PostgreSQL, Apache Spark, Linux" },
+        { label: "Languages", value: "Chinese (Native), English (Fluent, TOEFL 109 / GRE 328)" }
+      ]
+    }
+  ]
+};
+
+const DEMO_ACADEMIC = {
+  template: "academic",
+  profile: {
+    name: "YUXUAN WANG",
+    role: "Ph.D. Applicant in Computational Biology & Bioinformatics",
+    email: "yuxuan.wang@univ.edu.cn",
+    phone: "+86 139-2210-4455",
+    location: "Beijing, China",
+    link: "orcid.org/0000-0002-1234-5678"
+  },
+  sections: [
+    {
+      id: "education",
+      cnName: "教育背景",
+      title: "Education",
+      visible: true,
+      type: "entries",
+      items: [
+        {
+          org: "Tsinghua University",
+          location: "Beijing, China",
+          role: "M.S. in Bioinformatics, School of Life Sciences (GPA: 3.94 / 4.00)",
+          date: "Sep 2023 – Jun 2026",
+          bullets: "Advisor: Prof. Jianming Liu | Research Focus: Single-Cell Multi-Omics & Graph Neural Networks.\nThesis: Cross-Modal Representation Learning for Spatial Transcriptomics."
+        },
+        {
+          org: "Fudan University",
+          location: "Shanghai, China",
+          role: "B.S. in Biological Sciences, Minor in Statistics (GPA: 3.89 / 4.00)",
+          date: "Sep 2019 – Jun 2023",
+          bullets: "Graduated with First-Class Honors (Top 5% of cohort)."
+        }
+      ]
+    },
+    {
+      id: "publications",
+      cnName: "学术论文与成果",
+      title: "Publications & Preprints",
+      visible: true,
+      type: "publications",
+      items: [
+        { citation: "[1] Y. Wang*, H. Li, and J. Liu, \"SpaGraph: Interpretable Graph Attention for Spatial Transcriptomics Deconvolution,\" Bioinformatics, vol. 41, no. 4, pp. 112–121, 2025. (*First Author)" },
+        { citation: "[2] H. Li, Y. Wang, and J. Liu, \"Benchmarking Foundation Models on Perturbation Prediction,\" Nature Computational Science (Under Revision), 2025." },
+        { citation: "[3] Y. Wang and Q. Sun, \"Fast Bayesian Inference for Single-Cell Trajectory Reconstruction,\" Poster Presentation at RECOMB, 2024." }
+      ]
+    },
+    {
+      id: "experience",
+      cnName: "科研与教学经历",
+      title: "Research & Teaching Experience",
+      visible: true,
+      type: "entries",
+      items: [
+        {
+          org: "Laboratory of Computational Genomics, Tsinghua University",
+          location: "Beijing, China",
+          role: "Graduate Research Assistant",
+          date: "Sep 2023 – Present",
+          bullets: "Designed a self-supervised multimodal encoder integrating 1.2M single-cell RNA-seq and ATAC-seq profiles.\nMaintained an open-source Python package (spagraph) with 650+ GitHub stars and comprehensive unit tests."
+        },
+        {
+          org: "School of Life Sciences, Tsinghua University",
+          location: "Beijing, China",
+          role: "Teaching Assistant — Statistical Methods in Genomics",
+          date: "Spring 2025",
+          bullets: "Led weekly R/Python lab sessions for 60 graduate students and graded homework and final projects."
+        }
+      ]
+    },
+    {
+      id: "projects",
+      cnName: "获奖与荣誉",
+      title: "Honors & Awards",
+      visible: true,
+      type: "entries",
+      items: [
+        {
+          org: "National Graduate Scholarship, Ministry of Education",
+          location: "Top 1.5%",
+          role: "Awardee",
+          date: "2025",
+          bullets: "Awarded for outstanding research publications and academic excellence."
+        }
+      ]
+    },
+    {
+      id: "skills",
+      cnName: "技术栈与语言",
+      title: "Technical Skills",
+      visible: true,
+      type: "skills",
+      items: [
+        { label: "Computational", value: "Python (PyTorch, Scanpy, scikit-learn), R (Seurat, Bioconductor), C++, Linux HPC, Slurm" },
+        { label: "Languages", value: "Mandarin (Native), English (IELTS 8.0, GRE 330)" }
+      ]
+    }
+  ]
+};
+
+let cvData = JSON.parse(JSON.stringify(DEMO_TECH));
+let collapsedMap = {};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function saveLocal() {
+  try { localStorage.setItem("w4_en_cv_data", JSON.stringify(cvData)); } catch (e) {}
+}
+
+function loadProfileToInputs() {
+  const p = cvData.profile;
+  document.getElementById("f_name").value = p.name || "";
+  document.getElementById("f_role").value = p.role || "";
+  document.getElementById("f_email").value = p.email || "";
+  document.getElementById("f_phone").value = p.phone || "";
+  document.getElementById("f_location").value = p.location || "";
+  document.getElementById("f_link").value = p.link || "";
+}
+
+function syncProfile() {
+  cvData.profile = {
+    name: document.getElementById("f_name").value,
+    role: document.getElementById("f_role").value,
+    email: document.getElementById("f_email").value,
+    phone: document.getElementById("f_phone").value,
+    location: document.getElementById("f_location").value,
+    link: document.getElementById("f_link").value
+  };
+  saveLocal();
+  renderPreview();
+}
+
+function setTemplate(tpl) {
+  cvData.template = tpl;
+  document.querySelectorAll("#tplBar .tpl-card").forEach(b => b.classList.toggle("active", b.dataset.tpl === tpl));
+  saveLocal();
+  renderPreview();
+}
+
+function updateStyle() {
+  const canvas = document.getElementById("resumeCanvas");
+  const scale = document.getElementById("scaleSelect").value;
+  const margin = document.getElementById("marginSelect").value;
+  canvas.classList.remove("scale-compact", "scale-normal", "scale-spacious");
+  canvas.classList.add("scale-" + scale);
+  canvas.style.padding = margin;
+}
+
+function toggleCollapse(id) {
+  collapsedMap[id] = !collapsedMap[id];
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle("collapsed", !!collapsedMap[id]);
+}
+
+function moveSection(idx, dir) {
+  const target = idx + dir;
+  if (target < 0 || target >= cvData.sections.length) return;
+  const tmp = cvData.sections[idx];
+  cvData.sections[idx] = cvData.sections[target];
+  cvData.sections[target] = tmp;
+  saveLocal();
+  renderEditor();
+  renderPreview();
+  showToast("已调整模块顺序");
+}
+
+function toggleSectionVisible(idx) {
+  cvData.sections[idx].visible = !cvData.sections[idx].visible;
+  saveLocal();
+  renderEditor();
+  renderPreview();
+}
+
+function updateSectionTitle(idx, val) {
+  cvData.sections[idx].title = val;
+  saveLocal();
+  renderPreview();
+}
+
+function addItem(secIdx) {
+  const sec = cvData.sections[secIdx];
+  if (sec.type === "entries") {
+    sec.items.push({ org: "Organization / School", location: "City, Country", role: "Role / Degree", date: "2025 – Present", bullets: "Quantified achievement with action verb and clear metric." });
+  } else if (sec.type === "publications") {
+    sec.items.push({ citation: "Author(s), \"Paper Title,\" Conference / Journal, Year." });
+  } else {
+    sec.items.push({ label: "Category", value: "Skill 1, Skill 2, Skill 3" });
+  }
+  saveLocal();
+  renderEditor();
+  renderPreview();
+}
+
+function removeItem(secIdx, itemIdx) {
+  cvData.sections[secIdx].items.splice(itemIdx, 1);
+  saveLocal();
+  renderEditor();
+  renderPreview();
+}
+
+function updateItemField(secIdx, itemIdx, field, val) {
+  cvData.sections[secIdx].items[itemIdx][field] = val;
+  saveLocal();
+  renderPreview();
+}
+
+function renderEditor() {
+  const host = document.getElementById("sectionsEditor");
+  host.innerHTML = cvData.sections.map((sec, sIdx) => {
+    const bodyId = "sec_body_" + sec.id;
+    const isCollapsed = !!collapsedMap[bodyId];
+    let itemsHtml = "";
+    if (sec.type === "entries") {
+      itemsHtml = sec.items.map((it, iIdx) => `
+        <div class="entry-card">
+          <div class="entry-card-top">
+            <span>条目 #${iIdx + 1}</span>
+            <button class="btn btn-danger-ghost btn-sm" onclick="removeItem(${sIdx}, ${iIdx})">删除</button>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label>学校 / 公司 / 项目名</label><input value="${escapeHtml(it.org)}" oninput="updateItemField(${sIdx},${iIdx},'org',this.value)"></div>
+            <div class="field"><label>地点 / 技术栈</label><input value="${escapeHtml(it.location)}" oninput="updateItemField(${sIdx},${iIdx},'location',this.value)"></div>
+            <div class="field"><label>学位 / 职位 / 角色</label><input value="${escapeHtml(it.role)}" oninput="updateItemField(${sIdx},${iIdx},'role',this.value)"></div>
+            <div class="field"><label>起止时间 (英文)</label><input value="${escapeHtml(it.date)}" oninput="updateItemField(${sIdx},${iIdx},'date',this.value)"></div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>要点描述（每行一条 bullet point）</label>
+            <textarea oninput="updateItemField(${sIdx},${iIdx},'bullets',this.value)">${escapeHtml(it.bullets)}</textarea>
+          </div>
+        </div>
+      `).join("");
+    } else if (sec.type === "publications") {
+      itemsHtml = sec.items.map((it, iIdx) => `
+        <div class="entry-card">
+          <div class="entry-card-top">
+            <span>论文 / 成果 #${iIdx + 1}</span>
+            <button class="btn btn-danger-ghost btn-sm" onclick="removeItem(${sIdx}, ${iIdx})">删除</button>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>英文引用格式 (IEEE / APA / Nature)</label>
+            <textarea oninput="updateItemField(${sIdx},${iIdx},'citation',this.value)">${escapeHtml(it.citation)}</textarea>
+          </div>
+        </div>
+      `).join("");
+    } else {
+      itemsHtml = sec.items.map((it, iIdx) => `
+        <div class="entry-card">
+          <div class="entry-card-top">
+            <span>技能分组 #${iIdx + 1}</span>
+            <button class="btn btn-danger-ghost btn-sm" onclick="removeItem(${sIdx}, ${iIdx})">删除</button>
+          </div>
+          <div class="field-grid">
+            <div class="field" style="margin-bottom:0;"><label>分类名 (如 Programming)</label><input value="${escapeHtml(it.label)}" oninput="updateItemField(${sIdx},${iIdx},'label',this.value)"></div>
+            <div class="field" style="margin-bottom:0;"><label>技能列表</label><input value="${escapeHtml(it.value)}" oninput="updateItemField(${sIdx},${iIdx},'value',this.value)"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    return `
+      <div class="acc-section" style="opacity:${sec.visible ? 1 : 0.55}">
+        <div class="acc-header">
+          <div class="acc-title" onclick="toggleCollapse('${bodyId}')">${escapeHtml(sec.cnName)} <small>${escapeHtml(sec.title)}</small></div>
+          <div class="acc-tools">
+            <button class="icon-btn" title="上移模块" onclick="moveSection(${sIdx}, -1)">↑</button>
+            <button class="icon-btn" title="下移模块" onclick="moveSection(${sIdx}, 1)">↓</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleSectionVisible(${sIdx})">${sec.visible ? "隐藏" : "显示"}</button>
+          </div>
+        </div>
+        <div class="acc-body ${isCollapsed ? "collapsed" : ""}" id="${bodyId}">
+          <div class="field">
+            <label>英文模块标题 (Section Heading)</label>
+            <input value="${escapeHtml(sec.title)}" oninput="updateSectionTitle(${sIdx}, this.value)">
+          </div>
+          ${itemsHtml}
+          <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center;" onclick="addItem(${sIdx})">+ 添加一条${escapeHtml(sec.cnName)}</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderPreview() {
+  const canvas = document.getElementById("resumeCanvas");
+  canvas.classList.remove("tpl-harvard", "tpl-tech", "tpl-academic");
+  canvas.classList.add("tpl-" + cvData.template);
+
+  const p = cvData.profile;
+  const contacts = [p.email, p.phone, p.location, p.link].filter(Boolean).map(escapeHtml);
+
+  let headerHtml = "";
+  if (cvData.template === "academic") {
+    headerHtml = `
+      <div class="cv-header">
+        <div>
+          <div class="cv-name">${escapeHtml(p.name)}</div>
+          ${p.role ? `<div class="cv-role">${escapeHtml(p.role)}</div>` : ""}
+        </div>
+        <div class="cv-contact">${contacts.join("<br>")}</div>
+      </div>
+    `;
+  } else {
+    headerHtml = `
+      <div class="cv-header">
+        <div class="cv-name">${escapeHtml(p.name)}</div>
+        ${p.role ? `<div class="cv-role">${escapeHtml(p.role)}</div>` : ""}
+        <div class="cv-contact">${contacts.join("  |  ")}</div>
+      </div>
+    `;
+  }
+
+  let bodyHtml = "";
+  cvData.sections.filter(s => s.visible && s.items.length > 0).forEach(sec => {
+    let secInner = "";
+    if (sec.type === "entries") {
+      secInner = sec.items.map(it => {
+        const lines = (it.bullets || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const ul = lines.length ? `<ul class="cv-bullets">${lines.map(l => `<li>${escapeHtml(l)}</li>`).join("")}</ul>` : "";
+        return `
+          <div class="cv-item">
+            <div class="cv-row-top"><span>${escapeHtml(it.org)}</span><span>${escapeHtml(it.location)}</span></div>
+            <div class="cv-row-sub"><span>${escapeHtml(it.role)}</span><span>${escapeHtml(it.date)}</span></div>
+            ${ul}
+          </div>
+        `;
+      }).join("");
+    } else if (sec.type === "publications") {
+      secInner = sec.items.map(it => `<div class="cv-pub-item">${escapeHtml(it.citation)}</div>`).join("");
+    } else {
+      secInner = sec.items.map(it => `<div class="cv-skill-row"><strong>${escapeHtml(it.label)}:</strong> ${escapeHtml(it.value)}</div>`).join("");
+    }
+
+    bodyHtml += `
+      <div class="cv-sec">
+        <div class="cv-sec-title">${escapeHtml(sec.title)}</div>
+        ${secInner}
+      </div>
+    `;
+  });
+
+  canvas.innerHTML = headerHtml + bodyHtml;
+}
+
+function loadDemo(which) {
+  cvData = JSON.parse(JSON.stringify(which === "academic" ? DEMO_ACADEMIC : DEMO_TECH));
+  setTemplate(cvData.template);
+  loadProfileToInputs();
+  renderEditor();
+  renderPreview();
+  showToast(which === "academic" ? "已载入学术 CV 示例数据" : "已载入英文求职简历示例数据");
+}
+
+function exportJson() {
+  const blob = new Blob([JSON.stringify(cvData, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (cvData.profile.name || "resume").replace(/\s+/g, "_") + "_CV.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("已导出 JSON 备份文件");
+}
+
+function importJson(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed.profile || !Array.isArray(parsed.sections)) throw new Error("格式无效");
+      cvData = parsed;
+      setTemplate(cvData.template || "harvard");
+      loadProfileToInputs();
+      renderEditor();
+      renderPreview();
+      showToast("已成功导入简历 JSON 数据");
+    } catch (e) {
+      showToast("JSON 文件格式不正确，请检查");
+    }
+  };
+  reader.readAsText(file, "utf-8");
+  ev.target.value = "";
+}
+
+// Init from localStorage if available
+try {
+  const saved = localStorage.getItem("w4_en_cv_data");
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed && parsed.profile && Array.isArray(parsed.sections)) cvData = parsed;
+  }
+} catch (e) {}
+
+setTemplate(cvData.template || "harvard");
+loadProfileToInputs();
+renderEditor();
+renderPreview();
+updateStyle();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

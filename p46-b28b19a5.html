@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON与文本对比去重格式化工具</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --warn: #d97706;
+    --warn-bg: #fef3c7;
+    --code-bg: #f8fafc;
+    --json-key: #0369a1;
+    --json-str: #15803d;
+    --json-num: #c2410c;
+    --json-bool: #7c3aed;
+    --json-null: #64748b;
+    --radius: 10px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #60a5fa;
+    --primary-soft: rgba(59, 130, 246, 0.15);
+    --success: #4ade80;
+    --success-bg: rgba(22, 163, 74, 0.22);
+    --danger: #f87171;
+    --danger-bg: rgba(220, 38, 38, 0.22);
+    --warn: #fbbf24;
+    --warn-bg: rgba(217, 119, 6, 0.22);
+    --code-bg: #0f172a;
+    --json-key: #38bdf8;
+    --json-str: #4ade80;
+    --json-num: #fb923c;
+    --json-bool: #c084fc;
+    --json-null: #94a3b8;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.5px;
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .brand small {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .tabs {
+    display: flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 7px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge-offline {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--success-bg);
+    color: var(--success);
+    font-weight: 600;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: #fff;
+  }
+  .btn-danger:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: var(--danger-bg);
+  }
+  main {
+    flex: 1;
+    max-width: 1520px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 20px 32px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .toolbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow);
+  }
+  .toolbar-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--border);
+    margin: 0 4px;
+  }
+  select, input[type="text"] {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12.5px;
+    font-family: inherit;
+    outline: none;
+  }
+  select:focus, input[type="text"]:focus, textarea:focus {
+    border-color: var(--primary);
+  }
+  label.chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .split-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 960px) {
+    .split-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .meta-text {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+  textarea.code-area {
+    width: 100%;
+    min-height: 460px;
+    border: none;
+    resize: vertical;
+    padding: 14px;
+    background: var(--code-bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    outline: none;
+    tab-size: 2;
+  }
+  .status-bar {
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-2);
+  }
+  .status-ok { color: var(--success); font-weight: 600; }
+  .status-err { color: var(--danger); font-weight: 600; }
+  .sub-tabs {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px;
+  }
+  .sub-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .sub-tab.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .json-output {
+    min-height: 460px;
+    max-height: 640px;
+    overflow: auto;
+    padding: 14px;
+    background: var(--code-bg);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .json-pre {
+    white-space: pre;
+    word-break: normal;
+  }
+  .j-key { color: var(--json-key); }
+  .j-str { color: var(--json-str); }
+  .j-num { color: var(--json-num); }
+  .j-bool { color: var(--json-bool); font-weight: 600; }
+  .j-null { color: var(--json-null); font-style: italic; }
+
+  /* Collapsible JSON Tree */
+  .tree-node { padding-left: 18px; position: relative; }
+  .tree-root { padding-left: 0; }
+  .tree-row {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .tree-row:hover { background: var(--primary-soft); }
+  .tree-toggle {
+    display: inline-block;
+    width: 14px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 11px;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .tree-badge {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+  .tree-children.collapsed { display: none; }
+
+  /* Diff Viewer */
+  .diff-stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-family: var(--mono);
+  }
+  .pill-add { background: var(--success-bg); color: var(--success); }
+  .pill-del { background: var(--danger-bg); color: var(--danger); }
+  .pill-mod { background: var(--warn-bg); color: var(--warn); }
+  .pill-eq  { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+
+  .diff-inputs textarea.code-area { min-height: 220px; }
+  .diff-table-wrap {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .diff-scroll {
+    max-height: 480px;
+    overflow: auto;
+    background: var(--code-bg);
+  }
+  table.diff-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    table-layout: fixed;
+  }
+  table.diff-table td {
+    padding: 3px 8px;
+    vertical-align: top;
+    white-space: pre-wrap;
+    word-break: break-all;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  td.ln {
+    width: 44px;
+    text-align: right;
+    color: var(--text-muted);
+    user-select: none;
+    border-right: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  td.sign {
+    width: 22px;
+    text-align: center;
+    user-select: none;
+    font-weight: 700;
+  }
+  tr.d-add td.cell-r { background: var(--success-bg); }
+  tr.d-del td.cell-l { background: var(--danger-bg); }
+  tr.d-mod td.cell-l { background: var(--danger-bg); }
+  tr.d-mod td.cell-r { background: var(--success-bg); }
+  tr.d-add td.cell-l, tr.d-del td.cell-r { background: rgba(148, 163, 184, 0.08); }
+  mark.inline-del {
+    background: rgba(220, 38, 38, 0.32);
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+  mark.inline-add {
+    background: rgba(22, 163, 74, 0.32);
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  /* Batch Text Tools */
+  .ops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .op-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+  }
+  .op-box h3 {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .op-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .op-row + .op-row { margin-top: 8px; }
+  .op-row input[type="text"] { flex: 1; min-width: 90px; }
+
+  /* Toast */
+  #toast-container {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .toast {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    border-left: 4px solid var(--primary);
+    animation: slideIn 0.2s ease-out;
+  }
+  .toast.ok { border-left-color: #22c55e; }
+  .toast.err { border-left-color: #ef4444; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">{ }</div>
+    <div>
+      <h1>JSON与文本对比去重格式化工具</h1>
+      <small>JSON校验折叠树 · 双栏差异高亮 · 批量去重排序与正则提取</small>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="json">JSON 格式化与树形</button>
+    <button class="tab-btn" data-tab="diff">双栏文本对比 Diff</button>
+    <button class="tab-btn" data-tab="batch">批量去重与正则清洗</button>
+  </nav>
+  <div class="header-actions">
+    <span class="badge-offline">纯本地离线运行</span>
+    <button class="btn" id="themeToggle">切换深色</button>
+  </div>
+</header>
+
+<main>
+  <!-- MODULE 1: JSON -->
+  <section id="panel-json" class="panel active">
+    <div class="toolbar">
+      <button class="btn btn-primary" id="btnJsonFormat">格式化美化</button>
+      <button class="btn" id="btnJsonMinify">压缩为一行</button>
+      <button class="btn" id="btnJsonSortKeys">按键名排序</button>
+      <button class="btn" id="btnJsonEscape">转义字符串</button>
+      <button class="btn" id="btnJsonUnescape">反转义</button>
+      <div class="toolbar-sep"></div>
+      <label class="meta-text">缩进:</label>
+      <select id="jsonIndent">
+        <option value="2" selected>2 空格</option>
+        <option value="4">4 空格</option>
+        <option value="tab">Tab 制表符</option>
+      </select>
+      <div class="toolbar-sep"></div>
+      <button class="btn" id="btnJsonSample">载入示例数据</button>
+      <button class="btn" id="btnJsonCopy">复制结果</button>
+      <button class="btn" id="btnJsonDownload">下载 .json</button>
+      <button class="btn btn-danger" id="btnJsonClear">清空</button>
+    </div>
+
+    <div class="split-2">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">JSON 输入区</span>
+          <span class="meta-text" id="jsonInMeta">0 字符 · 0 行</span>
+        </div>
+        <textarea id="jsonInput" class="code-area" spellcheck="false" placeholder="在此粘贴 JSON 文本，支持实时校验与解析..."></textarea>
+        <div class="status-bar">
+          <span id="jsonStatus" class="status-ok">等待输入</span>
+          <span class="meta-text" id="jsonPathHint">点击右侧树节点可复制 JSONPath</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-jview="tree">折叠树形视图</button>
+            <button class="sub-tab" data-jview="code">高亮源码视图</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" id="jsonSearch" placeholder="搜索键名或值..." style="width:150px;">
+            <button class="btn" id="btnTreeExpand">全部展开</button>
+            <button class="btn" id="btnTreeCollapse">全部折叠</button>
+          </div>
+        </div>
+        <div id="jsonOutput" class="json-output"></div>
+        <div class="status-bar">
+          <span class="meta-text" id="jsonOutMeta">节点统计: -</span>
+          <span class="meta-text" id="jsonCopiedPath"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 2: DIFF -->
+  <section id="panel-diff" class="panel">
+    <div class="toolbar">
+      <button class="btn btn-primary" id="btnDiffRun">立即对比</button>
+      <button class="btn" id="btnDiffSwap">交换左右</button>
+      <button class="btn" id="btnDiffSample">载入对比示例</button>
+      <button class="btn" id="btnDiffCopyReport">复制差异摘要</button>
+      <button class="btn btn-danger" id="btnDiffClear">清空</button>
+      <div class="toolbar-sep"></div>
+      <label class="chk"><input type="checkbox" id="diffIgnoreSpace"> 忽略首尾空格</label>
+      <label class="chk"><input type="checkbox" id="diffIgnoreCase"> 忽略大小写</label>
+      <label class="chk"><input type="checkbox" id="diffOnlyChanged"> 仅看差异行</label>
+      <div class="diff-stats" id="diffStats">
+        <span class="pill pill-add">+0 新增</span>
+        <span class="pill pill-del">-0 删除</span>
+        <span class="pill pill-mod">~0 修改</span>
+        <span class="pill pill-eq">=0 相同</span>
+      </div>
+    </div>
+
+    <div class="split-2 diff-inputs">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">原文本 (左侧基准 A)</span>
+          <span class="meta-text" id="diffMetaA">0 行</span>
+        </div>
+        <textarea id="diffLeft" class="code-area" spellcheck="false" placeholder="粘贴旧版本 / 基准文本..."></textarea>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">新文本 (右侧对比 B)</span>
+          <span class="meta-text" id="diffMetaB">0 行</span>
+        </div>
+        <textarea id="diffRight" class="code-area" spellcheck="false" placeholder="粘贴新版本 / 待对比文本..."></textarea>
+      </div>
+    </div>
+
+    <div class="diff-table-wrap">
+      <div class="card-head">
+        <span class="card-title">双栏逐行差异对比结果（支持行内字符级高亮）</span>
+        <span class="meta-text">红色为删除/变更前，绿色为新增/变更后</span>
+      </div>
+      <div class="diff-scroll">
+        <table class="diff-table" id="diffTable">
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 3: BATCH TEXT -->
+  <section id="panel-batch" class="panel">
+    <div class="ops-grid">
+      <div class="op-box">
+        <h3>1. 去重与排序</h3>
+        <div class="op-row">
+          <button class="btn btn-primary" data-op="dedup">按行去重</button>
+          <button class="btn" data-op="dedupCount">去重+频次统计</button>
+          <button class="btn" data-op="onlyDup">仅保留重复项</button>
+        </div>
+        <div class="op-row">
+          <button class="btn" data-op="sortAsc">升序 A-Z</button>
+          <button class="btn" data-op="sortDesc">降序 Z-A</button>
+          <button class="btn" data-op="sortLen">按长度排序</button>
+          <button class="btn" data-op="reverse">行倒序</button>
+        </div>
+      </div>
+
+      <div class="op-box">
+        <h3>2. 清洗与前后缀</h3>
+        <div class="op-row">
+          <button class="btn" data-op="trim">去首尾空格</button>
+          <button class="btn" data-op="removeEmpty">去空行</button>
+          <button class="btn" data-op="upper">转大写</button>
+          <button class="btn" data-op="lower">转小写</button>
+          <button class="btn" data-op="addLineNum">加序号</button>
+        </div>
+        <div class="op-row">
+          <input type="text" id="batchPrefix" placeholder="前缀 (如 ')">
+          <input type="text" id="batchSuffix" placeholder="后缀 (如 ',)">
+          <button class="btn" id="btnWrapAffix">添加前后缀</button>
+        </div>
+      </div>
+
+      <div class="op-box">
+        <h3>3. 分隔符批量互转</h3>
+        <div class="op-row">
+          <select id="delimFrom">
+            <option value="\n">来源: 换行</option>
+            <option value=",">来源: 英文逗号 ,</option>
+            <option value="，">来源: 中文逗号 ，</option>
+            <option value=";">来源: 分号 ;</option>
+            <option value="\t">来源: 制表符 Tab</option>
+            <option value=" ">来源: 空格</option>
+            <option value="|">来源: 竖线 |</option>
+          </select>
+          <select id="delimTo">
+            <option value=", ">目标: 逗号+空格</option>
+            <option value=",">目标: 英文逗号 ,</option>
+            <option value="\n">目标: 换行</option>
+            <option value=";">目标: 分号 ;</option>
+            <option value="\t">目标: 制表符 Tab</option>
+            <option value=" | ">目标: 竖线 |</option>
+          </select>
+          <button class="btn btn-primary" id="btnDelimConvert">转换</button>
+        </div>
+        <div class="op-row">
+          <button class="btn" id="btnToSqlIn">转为 SQL IN ('a','b')</button>
+          <button class="btn" id="btnToJsonArr">转为 JSON 数组</button>
+        </div>
+      </div>
+
+      <div class="op-box">
+        <h3>4. 正则提取与替换</h3>
+        <div class="op-row">
+          <input type="text" id="regexPattern" placeholder="输入正则表达式，如 [a-z0-9._%+-]+@[a-z0-9.-]+">
+          <input type="text" id="regexReplace" placeholder="替换为(提取留空)" style="max-width:120px;">
+        </div>
+        <div class="op-row">
+          <select id="regexPreset">
+            <option value="">常用提取预设...</option>
+            <option value="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}">提取邮箱地址</option>
+            <option value="1[3-9]\d{9}">提取11位手机号</option>
+            <option value="\d+(?:\.\d+)?">提取所有数字/金额</option>
+            <option value="\b(?:\d{1,3}\.){3}\d{1,3}\b">提取IPv4地址</option>
+            <option value="\[([^\]]+)\]">提取中括号内容</option>
+          </select>
+          <button class="btn btn-primary" id="btnRegexExtract">正则提取</button>
+          <button class="btn" id="btnRegexReplace">正则替换</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="btnBatchSample">载入批量示例</button>
+      <button class="btn" id="btnBatchApplyBack">结果回填到左侧继续处理</button>
+      <button class="btn btn-primary" id="btnBatchCopy">复制结果</button>
+      <button class="btn" id="btnBatchDownload">下载 .txt</button>
+      <button class="btn btn-danger" id="btnBatchClear">清空</button>
+      <span class="meta-text" id="batchDiffSummary" style="margin-left:auto;"></span>
+    </div>
+
+    <div class="split-2">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">原始文本输入</span>
+          <span class="meta-text" id="batchInMeta">0 行 · 0 字符</span>
+        </div>
+        <textarea id="batchInput" class="code-area" spellcheck="false" placeholder="每行一条数据，或粘贴待提取、去重、转换的原始文本..."></textarea>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">处理结果输出</span>
+          <span class="meta-text" id="batchOutMeta">0 行 · 0 字符</span>
+        </div>
+        <textarea id="batchOutput" class="code-area" spellcheck="false" placeholder="处理后的结果将显示在此处..."></textarea>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast-container"></div>
+
+<script>
+(function() {
+  const $ = id => document.getElementById(id);
+
+  function toast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+    el.textContent = msg;
+    $('toast-container').appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; }, 2200);
+    setTimeout(() => el.remove(), 2500);
+  }
+
+  function copyText(text, label = '已复制到剪贴板') {
+    if (!text) { toast('内容为空，无可复制内容', 'err'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(label, 'ok')).catch(() => fallbackCopy(text, label));
+    } else {
+      fallbackCopy(text, label);
+    }
+  }
+  function fallbackCopy(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast(label, 'ok'); } catch (e) { toast('复制失败，请手动 Ctrl+C', 'err'); }
+    ta.remove();
+  }
+
+  function downloadFile(content, filename, mime = 'text/plain;charset=utf-8') {
+    if (!content) { toast('没有可下载的内容', 'err'); return; }
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('已开始下载 ' + filename, 'ok');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // Theme Toggle
+  const savedTheme = localStorage.getItem('tx_tool_theme') || 'light';
+  if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    $('themeToggle').textContent = '切换浅色';
+  }
+  $('themeToggle').addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    $('themeToggle').textContent = isDark ? '切换深色' : '切换浅色';
+    localStorage.setItem('tx_tool_theme', isDark ? 'light' : 'dark');
+  });
+
+  // Main Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      $('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  /* ==================== MODULE 1: JSON ==================== */
+  let currentJsonView = 'tree';
+  let parsedJsonCache = null;
+  let lastFormattedText = '';
+
+  const SAMPLE_JSON = {
+    project: "离线效率工具套件",
+    version: "2.4.0",
+    updatedAt: "2026-12-05T09:30:00+08:00",
+    active: true,
+    maintainer: null,
+    summary: { totalOrders: 3, totalAmount: 1456.5, currency: "CNY" },
+    orders: [
+      { id: "ORD-1001", customer: "林晓峰", items: ["咖啡豆", "滤纸"], amount: 188.5, paid: true },
+      { id: "ORD-1002", customer: "周明月", items: ["手冲壶"], amount: 368.0, paid: true },
+      { id: "ORD-1003", customer: "陈志远", items: ["磨豆机", "电子秤"], amount: 900.0, paid: false }
+    ],
+    tags: ["离线", "格式化", "树形视图"]
+  };
+
+  function getIndent() {
+    const v = $('jsonIndent').value;
+    return v === 'tab' ? '\t' : Number(v);
+  }
+
+  function countNodes(val) {
+    if (val === null || typeof val !== 'object') return 1;
+    let c = 1;
+    const vals = Array.isArray(val) ? val : Object.values(val);
+    for (const v of vals) c += countNodes(v);
+    return c;
+  }
+
+  function sortObjectKeys(val) {
+    if (Array.isArray(val)) return val.map(sortObjectKeys);
+    if (val !== null && typeof val === 'object') {
+      const out = {};
+      Object.keys(val).sort().forEach(k => { out[k] = sortObjectKeys(val[k]); });
+      return out;
+    }
+    return val;
+  }
+
+  function highlightJson(jsonStr) {
+    const esc = escapeHtml(jsonStr);
+    return esc.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, match => {
+      let cls = 'j-num';
+      if (/^"/.test(match)) {
+        cls = /:$/.test(match) ? 'j-key' : 'j-str';
+      } else if (/true|false/.test(match)) {
+        cls = 'j-bool';
+      } else if (/null/.test(match)) {
+        cls = 'j-null';
+      }
+      return '<span class="' + cls + '">' + match + '</span>';
+    });
+  }
+
+  function buildTreeDom(val, keyName, path, searchKw) {
+    const isObj = val !== null && typeof val === 'object';
+    const wrap = document.createElement('div');
+    wrap.className = path === '$' ? 'tree-node tree-root' : 'tree-node';
+
+    const row = document.createElement('div');
+    row.className = 'tree-row';
+    const kw = (searchKw || '').trim().toLowerCase();
+
+    let matchHighlight = false;
+    if (kw) {
+      if (keyName !== null && String(keyName).toLowerCase().includes(kw)) matchHighlight = true;
+      if (!isObj && String(val).toLowerCase().includes(kw)) matchHighlight = true;
+    }
+    if (matchHighlight) row.style.background = 'var(--warn-bg)';
+
+    if (isObj) {
+      const isArr = Array.isArray(val);
+      const entries = isArr ? val.map((v, i) => [i, v]) : Object.entries(val);
+      const toggle = document.createElement('span');
+      toggle.className = 'tree-toggle';
+      toggle.textContent = entries.length ? '▼' : '·';
+      row.appendChild(toggle);
+
+      if (keyName !== null) {
+        const kSpan = document.createElement('span');
+        kSpan.className = 'j-key';
+        kSpan.textContent = typeof keyName === 'number' ? '[' + keyName + ']' : '"' + keyName + '"';
+        row.appendChild(kSpan);
+        const colon = document.createElement('span');
+        colon.textContent = ': ';
+        row.appendChild(colon);
+      }
+
+      const openBr = document.createElement('span');
+      openBr.textContent = isArr ? '[' : '{';
+      row.appendChild(openBr);
+
+      const badge = document.createElement('span');
+      badge.className = 'tree-badge';
+      badge.textContent = isArr ? entries.length + ' 项' : entries.length + ' 键';
+      row.appendChild(badge);
+
+      const children = document.createElement('div');
+      children.className = 'tree-children';
+      entries.forEach(([k, v]) => {
+        const childPath = isArr ? `${path}[${k}]` : (/^[a-zA-Z_$][\w$]*$/.test(k) ? `${path}.${k}` : `${path}["${k}"]`);
+        children.appendChild(buildTreeDom(v, k, childPath, searchKw));
+      });
+
+      const closeRow = document.createElement('div');
+      closeRow.style.paddingLeft = '18px';
+      closeRow.textContent = isArr ? ']' : '}';
+      children.appendChild(closeRow);
+
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!entries.length) return;
+        const collapsed = children.classList.toggle('collapsed');
+        toggle.textContent = collapsed ? '▶' : '▼';
+      });
+      row.addEventListener('click', () => {
+        copyText(path, '已复制路径: ' + path);
+        $('jsonCopiedPath').textContent = '路径: ' + path;
+      });
+
+      wrap.appendChild(row);
+      wrap.appendChild(children);
+    } else {
+      const spacer = document.createElement('span');
+      spacer.className = 'tree-toggle';
+      spacer.textContent = '';
+      row.appendChild(spacer);
+
+      if (keyName !== null) {
+        const kSpan = document.createElement('span');
+        kSpan.className = 'j-key';
+        kSpan.textContent = typeof keyName === 'number' ? '[' + keyName + ']' : '"' + keyName + '"';
+        row.appendChild(kSpan);
+        const colon = document.createElement('span');
+        colon.textContent = ': ';
+        row.appendChild(colon);
+      }
+
+      const vSpan = document.createElement('span');
+      if (typeof val === 'string') { vSpan.className = 'j-str'; vSpan.textContent = '"' + val + '"'; }
+      else if (typeof val === 'number') { vSpan.className = 'j-num'; vSpan.textContent = String(val); }
+      else if (typeof val === 'boolean') { vSpan.className = 'j-bool'; vSpan.textContent = String(val); }
+      else { vSpan.className = 'j-null'; vSpan.textContent = 'null'; }
+      row.appendChild(vSpan);
+
+      row.addEventListener('click', () => {
+        copyText(path, '已复制路径: ' + path);
+        $('jsonCopiedPath').textContent = '路径: ' + path;
+      });
+      wrap.appendChild(row);
+    }
+    return wrap;
+  }
+
+  function renderJsonOutput() {
+    const raw = $('jsonInput').value;
+    const lines = raw ? raw.split('\n').length : 0;
+    $('jsonInMeta').textContent = `${raw.length} 字符 · ${lines} 行`;
+
+    if (!raw.trim()) {
+      parsedJsonCache = null;
+      lastFormattedText = '';
+      $('jsonStatus').className = 'status-ok';
+      $('jsonStatus').textContent = '等待输入';
+      $('jsonOutput').innerHTML = '<div class="meta-text" style="padding:12px;">在左侧粘贴或点击“载入示例数据”即可实时解析</div>';
+      $('jsonOutMeta').textContent = '节点统计: 0';
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(raw);
+      parsedJsonCache = parsed;
+      lastFormattedText = JSON.stringify(parsed, null, getIndent());
+      $('jsonStatus').className = 'status-ok';
+      $('jsonStatus').textContent = 'JSON 格式校验通过';
+      $('jsonOutMeta').textContent = `节点统计: ${countNodes(parsed)} 个节点 · 输出 ${lastFormattedText.length} 字符`;
+
+      const out = $('jsonOutput');
+      out.innerHTML = '';
+      if (currentJsonView === 'tree') {
+        out.appendChild(buildTreeDom(parsed, null, '$', $('jsonSearch').value));
+      } else {
+        const pre = document.createElement('pre');
+        pre.className = 'json-pre';
+        pre.innerHTML = highlightJson(lastFormattedText);
+        out.appendChild(pre);
+      }
+    } catch (err) {
+      parsedJsonCache = null;
+      $('jsonStatus').className = 'status-err';
+      $('jsonStatus').textContent = '解析错误: ' + err.message;
+      $('jsonOutput').innerHTML = `<div style="color:var(--danger);padding:10px;white-space:pre-wrap;">JSON 语法错误：\n${escapeHtml(err.message)}</div>`;
+      $('jsonOutMeta').textContent = '解析失败';
+    }
+  }
+
+  document.querySelectorAll('.sub-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentJsonView = btn.dataset.jview;
+      renderJsonOutput();
+    });
+  });
+
+  $('jsonInput').addEventListener('input', renderJsonOutput);
+  $('jsonIndent').addEventListener('change', renderJsonOutput);
+  $('jsonSearch').addEventListener('input', renderJsonOutput);
+
+  $('btnJsonFormat').addEventListener('click', () => {
+    if (parsedJsonCache === null) { toast('请先输入合法的 JSON', 'err'); return; }
+    $('jsonInput').value = JSON.stringify(parsedJsonCache, null, getIndent());
+    renderJsonOutput();
+    toast('已完成格式化美化', 'ok');
+  });
+  $('btnJsonMinify').addEventListener('click', () => {
+    if (parsedJsonCache === null) { toast('请先输入合法的 JSON', 'err'); return; }
+    $('jsonInput').value = JSON.stringify(parsedJsonCache);
+    renderJsonOutput();
+    toast('已压缩为单行 JSON', 'ok');
+  });
+  $('btnJsonSortKeys').addEventListener('click', () => {
+    if (parsedJsonCache === null) { toast('请先输入合法的 JSON', 'err'); return; }
+    $('jsonInput').value = JSON.stringify(sortObjectKeys(parsedJsonCache), null, getIndent());
+    renderJsonOutput();
+    toast('已按键名字母顺序排序', 'ok');
+  });
+  $('btnJsonEscape').addEventListener('click', () => {
+    const raw = $('jsonInput').value;
+    if (!raw) { toast('输入为空', 'err'); return; }
+    $('jsonInput').value = JSON.stringify(raw);
+    renderJsonOutput();
+    toast('已转义为 JSON 字符串', 'ok');
+  });
+  $('btnJsonUnescape').addEventListener('click', () => {
+    const raw = $('jsonInput').value.trim();
+    if (!raw) { toast('输入为空', 'err'); return; }
+    try {
+      const unesc = JSON.parse(raw);
+      if (typeof unesc === 'string') {
+        $('jsonInput').value = unesc;
+        renderJsonOutput();
+        toast('已反转义', 'ok');
+      } else {
+        toast('当前内容不是转义后的字符串', 'err');
+      }
+    } catch (e) { toast('反转义失败: ' + e.message, 'err'); }
+  });
+  $('btnJsonSample').addEventListener('click', () => {
+    $('jsonInput').value = JSON.stringify(SAMPLE_JSON, null, 2);
+    renderJsonOutput();
+    toast('已载入示例 JSON 数据', 'ok');
+  });
+  $('btnJsonCopy').addEventListener('click', () => copyText(lastFormattedText || $('jsonInput').value, '已复制格式化 JSON'));
+  $('btnJsonDownload').addEventListener('click', () => downloadFile(lastFormattedText || $('jsonInput').value, 'formatted.json', 'application/json;charset=utf-8'));
+  $('btnJsonClear').addEventListener('click', () => { $('jsonInput').value = ''; renderJsonOutput(); toast('已清空 JSON 区'); });
+
+  $('btnTreeExpand').addEventListener('click', () => {
+    document.querySelectorAll('.tree-children').forEach(el => el.classList.remove('collapsed'));
+    document.querySelectorAll('.tree-toggle').forEach(el => { if (el.textContent === '▶') el.textContent = '▼'; });
+  });
+  $('btnTreeCollapse').addEventListener('click', () => {
+    document.querySelectorAll('.tree-children').forEach((el, idx) => { if (idx > 0) el.classList.add('collapsed'); });
+    document.querySelectorAll('.tree-toggle').forEach((el, idx) => { if (idx > 0 && el.textContent === '▼') el.textContent = '▶'; });
+  });
+
+  /* ==================== MODULE 2: DIFF ==================== */
+  let lastDiffRows = [];
+
+  function normalizeLine(s) {
+    let out = s;
+    if ($('diffIgnoreSpace').checked) out = out.trim();
+    if ($('diffIgnoreCase').checked) out = out.toLowerCase();
+    return out;
+  }
+
+  function computeLineDiff(aLines, bLines) {
+    const n = aLines.length, m = bLines.length;
+    const aNorm = aLines.map(normalizeLine);
+    const bNorm = bLines.map(normalizeLine);
+    // LCS DP table
+    const dp = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        if (aNorm[i] === bNorm[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
+        else dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+      }
+    }
+    const ops = [];
+    let i = 0, j = 0;
+    while (i < n && j < m) {
+      if (aNorm[i] === bNorm[j]) {
+        ops.push({ type: 'eq', lNum: i + 1, rNum: j + 1, l: aLines[i], r: bLines[j] });
+        i++; j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        ops.push({ type: 'del', lNum: i + 1, rNum: '', l: aLines[i], r: '' });
+        i++;
+      } else {
+        ops.push({ type: 'add', lNum: '', rNum: j + 1, l: '', r: bLines[j] });
+        j++;
+      }
+    }
+    while (i < n) { ops.push({ type: 'del', lNum: i + 1, rNum: '', l: aLines[i], r: '' }); i++; }
+    while (j < m) { ops.push({ type: 'add', lNum: '', rNum: j + 1, l: '', r: bLines[j] }); j++; }
+
+    // Pair consecutive del + add into mod rows
+    const paired = [];
+    let k = 0;
+    while (k < ops.length) {
+      if (ops[k].type === 'del') {
+        const dels = [], adds = [];
+        while (k < ops.length && ops[k].type === 'del') { dels.push(ops[k]); k++; }
+        while (k < ops.length && ops[k].type === 'add') { adds.push(ops[k]); k++; }
+        const maxLen = Math.max(dels.length, adds.length);
+        for (let p = 0; p < maxLen; p++) {
+          if (dels[p] && adds[p]) {
+            paired.push({ type: 'mod', lNum: dels[p].lNum, rNum: adds[p].rNum, l: dels[p].l, r: adds[p].r });
+          } else if (dels[p]) {
+            paired.push(dels[p]);
+          } else {
+            paired.push(adds[p]);
+          }
+        }
+      } else {
+        paired.push(ops[k]);
+        k++;
+      }
+    }
+    return paired;
+  }
+
+  function inlineCharDiff(a, b) {
+    let prefix = 0;
+    const minLen = Math.min(a.length, b.length);
+    while (prefix < minLen && a[prefix] === b[prefix]) prefix++;
+    let suffix = 0;
+    while (suffix < minLen - prefix && a[a.length - 1 - suffix] === b[b.length - 1 - suffix]) suffix++;
+    const aMid = a.slice(prefix, a.length - suffix);
+    const bMid = b.slice(prefix, b.length - suffix);
+    const leftHtml = escapeHtml(a.slice(0, prefix)) + (aMid ? `<mark class="inline-del">${escapeHtml(aMid)}</mark>` : '') + escapeHtml(a.slice(a.length - suffix));
+    const rightHtml = escapeHtml(b.slice(0, prefix)) + (bMid ? `<mark class="inline-add">${escapeHtml(bMid)}</mark>` : '') + escapeHtml(b.slice(b.length - suffix));
+    return [leftHtml, rightHtml];
+  }
+
+  function runDiff() {
+    const leftText = $('diffLeft').value;
+    const rightText = $('diffRight').value;
+    const aLines = leftText ? leftText.split('\n') : [];
+    const bLines = rightText ? rightText.split('\n') : [];
+    $('diffMetaA').textContent = aLines.length + ' 行';
+    $('diffMetaB').textContent = bLines.length + ' 行';
+
+    const rows = computeLineDiff(aLines, bLines);
+    lastDiffRows = rows;
+    const onlyChanged = $('diffOnlyChanged').checked;
+    let cAdd = 0, cDel = 0, cMod = 0, cEq = 0;
+    const tbody = $('diffTable').querySelector('tbody');
+    tbody.innerHTML = '';
+
+    rows.forEach(row => {
+      if (row.type === 'add') cAdd++;
+      else if (row.type === 'del') cDel++;
+      else if (row.type === 'mod') cMod++;
+      else cEq++;
+
+      if (onlyChanged && row.type === 'eq') return;
+      const tr = document.createElement('tr');
+      tr.className = 'd-' + row.type;
+
+      let lHtml = escapeHtml(row.l);
+      let rHtml = escapeHtml(row.r);
+      if (row.type === 'mod') {
+        [lHtml, rHtml] = inlineCharDiff(row.l, row.r);
+      }
+      const lSign = row.type === 'del' || row.type === 'mod' ? '-' : '';
+      const rSign = row.type === 'add' || row.type === 'mod' ? '+' : '';
+
+      tr.innerHTML = `
+        <td class="ln">${row.lNum}</td>
+        <td class="sign" style="color:var(--danger)">${lSign}</td>
+        <td class="cell-l">${lHtml}</td>
+        <td class="ln">${row.rNum}</td>
+        <td class="sign" style="color:var(--success)">${rSign}</td>
+        <td class="cell-r">${rHtml}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    $('diffStats').innerHTML = `
+      <span class="pill pill-add">+${cAdd} 新增</span>
+      <span class="pill pill-del">-${cDel} 删除</span>
+      <span class="pill pill-mod">~${cMod} 修改</span>
+      <span class="pill pill-eq">=${cEq} 相同</span>
+    `;
+  }
+
+  $('btnDiffRun').addEventListener('click', () => { runDiff(); toast('对比完成', 'ok'); });
+  ['diffLeft', 'diffRight', 'diffIgnoreSpace', 'diffIgnoreCase', 'diffOnlyChanged'].forEach(id => {
+    $(id).addEventListener(id.startsWith('diffIgnore') || id === 'diffOnlyChanged' ? 'change' : 'input', runDiff);
+  });
+  $('btnDiffSwap').addEventListener('click', () => {
+    const tmp = $('diffLeft').value;
+    $('diffLeft').value = $('diffRight').value;
+    $('diffRight').value = tmp;
+    runDiff();
+    toast('已交换左右文本', 'ok');
+  });
+  $('btnDiffSample').addEventListener('click', () => {
+    $('diffLeft').value = `server_host=192.168.1.10\nserver_port=8080\nmax_connections=200\ncache_enabled=false\nlog_level=INFO\ntimeout_sec=30\nlegacy_mode=true`;
+    $('diffRight').value = `server_host=192.168.1.12\nserver_port=8080\nmax_connections=500\ncache_enabled=true\nlog_level=WARN\ntimeout_sec=30\ncompression=gzip`;
+    runDiff();
+    toast('已载入配置对比示例', 'ok');
+  });
+  $('btnDiffCopyReport').addEventListener('click', () => {
+    const report = lastDiffRows.filter(r => r.type !== 'eq').map(r => {
+      if (r.type === 'del') return `- [L${r.lNum}] ${r.l}`;
+      if (r.type === 'add') return `+ [R${r.rNum}] ${r.r}`;
+      return `~ [L${r.lNum}->R${r.rNum}]\n  - ${r.l}\n  + ${r.r}`;
+    }).join('\n');
+    copyText(report || '两侧文本完全一致，无差异。', '已复制差异摘要');
+  });
+  $('btnDiffClear').addEventListener('click', () => {
+    $('diffLeft').value = '';
+    $('diffRight').value = '';
+    runDiff();
+    toast('已清空对比区');
+  });
+
+  /* ==================== MODULE 3: BATCH TEXT ==================== */
+  function updateBatchMeta() {
+    const inVal = $('batchInput').value;
+    const outVal = $('batchOutput').value;
+    const inLines = inVal ? inVal.split('\n').length : 0;
+    const outLines = outVal ? outVal.split('\n').length : 0;
+    $('batchInMeta').textContent = `${inLines} 行 · ${inVal.length} 字符`;
+    $('batchOutMeta').textContent = `${outLines} 行 · ${outVal.length} 字符`;
+    if (inLines || outLines) {
+      $('batchDiffSummary').textContent = `输入 ${inLines} 行 → 输出 ${outLines} 行 (变化 ${outLines - inLines >= 0 ? '+' : ''}${outLines - inLines})`;
+    } else {
+      $('batchDiffSummary').textContent = '';
+    }
+  }
+
+  function setBatchOut(text, msg) {
+    $('batchOutput').value = text;
+    updateBatchMeta();
+    if (msg) toast(msg, 'ok');
+  }
+
+  function getLines() {
+    return $('batchInput').value.replace(/\r\n/g, '\n').split('\n');
+  }
+
+  document.querySelectorAll('[data-op]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const op = btn.dataset.op;
+      const lines = getLines();
+      if (!$('batchInput').value) { toast('请先输入原始文本', 'err'); return; }
+      let res = [];
+      if (op === 'dedup') {
+        const seen = new Set();
+        res = lines.filter(l => { if (seen.has(l)) return false; seen.add(l); return true; });
+        setBatchOut(res.join('\n'), `去重完成，移除 ${lines.length - res.length} 条重复行`);
+      } else if (op === 'dedupCount') {
+        const map = new Map();
+        lines.forEach(l => map.set(l, (map.get(l) || 0) + 1));
+        res = Array.from(map.entries()).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}\t(${v}次)`);
+        setBatchOut(res.join('\n'), `已统计 ${res.length} 个唯一项频次`);
+      } else if (op === 'onlyDup') {
+        const map = new Map();
+        lines.forEach(l => map.set(l, (map.get(l) || 0) + 1));
+        res = Array.from(map.entries()).filter(([, v]) => v > 1).map(([k, v]) => `${k}\t(重复${v}次)`);
+        setBatchOut(res.join('\n'), `共筛出 ${res.length} 个重复项`);
+      } else if (op === 'sortAsc') {
+        res = [...lines].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+        setBatchOut(res.join('\n'), '已按升序排列');
+      } else if (op === 'sortDesc') {
+        res = [...lines].sort((a, b) => b.localeCompare(a, 'zh-CN'));
+        setBatchOut(res.join('\n'), '已按降序排列');
+      } else if (op === 'sortLen') {
+        res = [...lines].sort((a, b) => a.length - b.length);
+        setBatchOut(res.join('\n'), '已按字符长度排序');
+      } else if (op === 'reverse') {
+        res = [...lines].reverse();
+        setBatchOut(res.join('\n'), '已倒序排列');
+      } else if (op === 'trim') {
+        res = lines.map(l => l.trim());
+        setBatchOut(res.join('\n'), '已去除每行首尾空格');
+      } else if (op === 'removeEmpty') {
+        res = lines.filter(l => l.trim() !== '');
+        setBatchOut(res.join('\n'), `已移除 ${lines.length - res.length} 个空行`);
+      } else if (op === 'upper') {
+        setBatchOut($('batchInput').value.toUpperCase(), '已全部转为大写');
+      } else if (op === 'lower') {
+        setBatchOut($('batchInput').value.toLowerCase(), '已全部转为小写');
+      } else if (op === 'addLineNum') {
+        res = lines.map((l, i) => `${i + 1}. ${l}`);
+        setBatchOut(res.join('\n'), '已添加行序号');
+      }
+    });
+  });
+
+  $('btnWrapAffix').addEventListener('click', () => {
+    if (!$('batchInput').value) { toast('请先输入原始文本', 'err'); return; }
+    const pre = $('batchPrefix').value;
+    const suf = $('batchSuffix').value;
+    setBatchOut(getLines().map(l => pre + l + suf).join('\n'), '已批量添加前后缀');
+  });
+
+  function decodeEsc(s) {
+    return s.replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+  }
+
+  $('btnDelimConvert').addEventListener('click', () => {
+    const raw = $('batchInput').value;
+    if (!raw) { toast('请先输入原始文本', 'err'); return; }
+    const fromD = decodeEsc($('delimFrom').value);
+    const toD = decodeEsc($('delimTo').value);
+    const parts = raw.split(fromD).map(s => s.trim()).filter(Boolean);
+    setBatchOut(parts.join(toD), `已转换 ${parts.length} 个分段`);
+  });
+
+  $('btnToSqlIn').addEventListener('click', () => {
+    const items = getLines().map(s => s.trim()).filter(Boolean);
+    if (!items.length) { toast('输入为空', 'err'); return; }
+    const out = '(' + items.map(s => "'" + s.replace(/'/g, "''") + "'").join(', ') + ')';
+    setBatchOut(out, `已生成 SQL IN 列表 (${items.length} 项)`);
+  });
+
+  $('btnToJsonArr').addEventListener('click', () => {
+    const items = getLines().map(s => s.trim()).filter(Boolean);
+    if (!items.length) { toast('输入为空', 'err'); return; }
+    setBatchOut(JSON.stringify(items, null, 2), `已生成 JSON 数组 (${items.length} 项)`);
+  });
+
+  $('regexPreset').addEventListener('change', () => {
+    if ($('regexPreset').value) $('regexPattern').value = $('regexPreset').value;
+  });
+
+  $('btnRegexExtract').addEventListener('click', () => {
+    const raw = $('batchInput').value;
+    const pat = $('regexPattern').value;
+    if (!raw || !pat) { toast('请输入原文和正则表达式', 'err'); return; }
+    try {
+      const re = new RegExp(pat, 'g');
+      const matches = raw.match(re) || [];
+      setBatchOut(matches.join('\n'), `正则提取完成，共命中 ${matches.length} 条`);
+    } catch (e) { toast('正则表达式语法错误: ' + e.message, 'err'); }
+  });
+
+  $('btnRegexReplace').addEventListener('click', () => {
+    const raw = $('batchInput').value;
+    const pat = $('regexPattern').value;
+    const rep = $('regexReplace').value;
+    if (!raw || !pat) { toast('请输入原文和正则表达式', 'err'); return; }
+    try {
+      const re = new RegExp(pat, 'g');
+      setBatchOut(raw.replace(re, rep), '正则替换完成');
+    } catch (e) { toast('正则表达式语法错误: ' + e.message, 'err'); }
+  });
+
+  $('btnBatchSample').addEventListener('click', () => {
+    $('batchInput').value = [
+      '  zhangsan@example.com  ',
+      'lisi@company.cn',
+      'zhangsan@example.com',
+      '',
+      '联系电话：13800138000，备用：13912345678',
+      'wangwu@studio.org',
+      'lisi@company.cn',
+      '服务器节点 192.168.10.21 状态正常，延迟 18.5 ms',
+      'chenliu@example.com'
+    ].join('\n');
+    updateBatchMeta();
+    toast('已载入批量清洗示例文本', 'ok');
+  });
+
+  $('btnBatchApplyBack').addEventListener('click', () => {
+    if (!$('batchOutput').value) { toast('右侧结果为空', 'err'); return; }
+    $('batchInput').value = $('batchOutput').value;
+    updateBatchMeta();
+    toast('已将结果回填至左侧输入框', 'ok');
+  });
+  $('btnBatchCopy').addEventListener('click', () => copyText($('batchOutput').value, '已复制处理结果'));
+  $('btnBatchDownload').addEventListener('click', () => downloadFile($('batchOutput').value, 'processed_text.txt'));
+  $('btnBatchClear').addEventListener('click', () => { $('batchInput').value = ''; $('batchOutput').value = ''; updateBatchMeta(); toast('已清空文本区'); });
+  $('batchInput').addEventListener('input', updateBatchMeta);
+  $('batchOutput').addEventListener('input', updateBatchMeta);
+
+  // Initialize with demo data on load
+  $('jsonInput').value = JSON.stringify(SAMPLE_JSON, null, 2);
+  renderJsonOutput();
+  $('btnDiffSample').click();
+  $('btnBatchSample').click();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>敏感证件防盗斜纹水印与打码脱敏工具</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --danger: #dc2626;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Bar */
+  .topbar {
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #10b981, #2563eb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .privacy-pill {
+    font-size: 11px;
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-success {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+  .btn-success:hover:not(:disabled) { background: #047857; }
+  .btn-soft {
+    background: var(--primary-soft);
+    border-color: #bfdbfe;
+    color: var(--primary);
+  }
+  .btn-soft:hover { background: #dbeafe; }
+  .btn-danger-outline {
+    color: var(--danger);
+    border-color: #fecaca;
+    background: #fff;
+  }
+  .btn-danger-outline:hover:not(:disabled) { background: #fef2f2; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+  /* Main Layout */
+  .workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .sidebar {
+    width: 390px;
+    min-width: 350px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 15px;
+    overflow-y: auto;
+    max-height: calc(100vh - 56px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .section {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 13px;
+    background: #fff;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-title .sub {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  /* Controls */
+  label.field-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  label.field-label strong { color: var(--text); font-weight: 600; }
+  input[type="text"], select {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    background: #fff;
+  }
+  input[type="text"]:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .preset-chip {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .preset-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .preset-chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: 2px solid #cbd5e1;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.active { border-color: var(--primary); box-shadow: 0 0 0 2px #bfdbfe; }
+  input[type="color"] {
+    width: 28px;
+    height: 24px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 1px;
+    cursor: pointer;
+    background: #fff;
+  }
+
+  /* Redact tool buttons */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tool-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    padding: 8px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s;
+  }
+  .tool-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .tool-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.24);
+  }
+
+  .toggle-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #334155;
+    cursor: pointer;
+  }
+  .toggle-inline input { accent-color: var(--primary); width: 15px; height: 15px; }
+
+  .exif-banner {
+    font-size: 11.5px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: var(--success-soft);
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    line-height: 1.45;
+  }
+
+  /* Preview Stage */
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: auto;
+    max-height: calc(100vh - 56px);
+    position: relative;
+  }
+  .stage-bar {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .stage-info {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .canvas-frame {
+    position: relative;
+    background:
+      linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+      linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+      linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+  }
+  .canvas-frame.drag-over {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+  }
+  #editorCanvas {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 175px);
+    width: auto;
+    height: auto;
+    border-radius: 6px;
+    touch-action: none;
+    user-select: none;
+  }
+  .empty-dropzone {
+    width: 560px;
+    max-width: 90vw;
+    height: 340px;
+    border: 2px dashed #94a3b8;
+    border-radius: 12px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+    padding: 24px;
+    color: var(--muted);
+  }
+  .empty-dropzone h2 { font-size: 16px; color: var(--text); }
+  .empty-dropzone p { font-size: 13px; line-height: 1.6; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">盾</div>
+    <h1>敏感证件防盗斜纹水印与打码脱敏工具</h1>
+    <span class="privacy-pill">100% 离线本地处理 · 照片不上传 · 自动剥离 EXIF</span>
+  </div>
+  <div class="topbar-actions">
+    <label class="btn btn-sm" for="fileInput" style="margin:0;">上传证件照片</label>
+    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" style="display:none;">
+    <button class="btn btn-soft btn-sm" id="btnDemoCard">生成示例证件卡片</button>
+    <button class="btn btn-success btn-sm" id="btnExportTop" disabled>导出高清脱敏图</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- Left Control Panel -->
+  <aside class="sidebar">
+    <!-- 1. Watermark Text & Presets -->
+    <div class="section">
+      <div class="section-title">
+        <span>1. 防盗斜纹水印设置</span>
+        <label class="toggle-inline">
+          <input type="checkbox" id="wmEnabled" checked>
+          <span>开启水印</span>
+        </label>
+      </div>
+
+      <label class="field-label">快捷用途预设（点击一键填入）</label>
+      <div class="row-wrap" style="margin-bottom:9px;">
+        <button class="preset-chip active" data-text="仅供办理租房使用，他用无效">租房专用</button>
+        <button class="preset-chip" data-text="仅供入职政审使用，复印无效">入职政审</button>
+        <button class="preset-chip" data-text="仅供银行开户使用，他用无效">银行开户</button>
+        <button class="preset-chip" data-text="仅供办理宽带/通讯业务使用，他用无效">通讯宽带</button>
+        <button class="preset-chip" data-text="仅供签证及资格审核使用，复印无效">签证审核</button>
+      </div>
+
+      <label class="field-label">自定义水印文字</label>
+      <input type="text" id="wmText" value="仅供办理租房使用，他用无效" placeholder="输入防盗用途说明...">
+      <div style="margin-top:7px;">
+        <label class="toggle-inline">
+          <input type="checkbox" id="wmAppendDate">
+          <span>自动附加今日日期（防止过期挪用）</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 2. Watermark Fine Controls -->
+    <div class="section">
+      <div class="section-title">
+        <span>2. 水印样式精细调节</span>
+        <span class="sub">交错满屏铺排</span>
+      </div>
+
+      <div style="margin-bottom:9px;">
+        <label class="field-label"><span>水印字号</span><strong id="valSize">26 px</strong></label>
+        <input type="range" id="wmSize" min="12" max="72" value="26">
+      </div>
+      <div class="grid-2" style="margin-bottom:9px;">
+        <div>
+          <label class="field-label"><span>水平间距</span><strong id="valGapX">90 px</strong></label>
+          <input type="range" id="wmGapX" min="20" max="260" value="90">
+        </div>
+        <div>
+          <label class="field-label"><span>行间距</span><strong id="valGapY">95 px</strong></label>
+          <input type="range" id="wmGapY" min="30" max="240" value="95">
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:9px;">
+        <div>
+          <label class="field-label"><span>透明度</span><strong id="valAlpha">28%</strong></label>
+          <input type="range" id="wmAlpha" min="5" max="80" value="28">
+        </div>
+        <div>
+          <label class="field-label"><span>倾斜角度</span><strong id="valAngle">-28°</strong></label>
+          <input type="range" id="wmAngle" min="-60" max="60" value="-28">
+        </div>
+      </div>
+
+      <label class="field-label">水印颜色</label>
+      <div class="swatch-row">
+        <div class="swatch active" data-color="#475569" style="background:#475569;" title="经典防盗灰"></div>
+        <div class="swatch" data-color="#dc2626" style="background:#dc2626;" title="警示红"></div>
+        <div class="swatch" data-color="#1d4ed8" style="background:#1d4ed8;" title="公文蓝"></div>
+        <div class="swatch" data-color="#0f172a" style="background:#0f172a;" title="纯黑"></div>
+        <div class="swatch" data-color="#ffffff" style="background:#ffffff;" title="纯白"></div>
+        <input type="color" id="wmColor" value="#475569" title="自定义颜色">
+      </div>
+    </div>
+
+    <!-- 3. Redaction / Mosaic Tools -->
+    <div class="section">
+      <div class="section-title">
+        <span>3. 隐私打码与涂黑脱敏</span>
+        <span class="sub" id="opCountTag">已打码: 0 处</span>
+      </div>
+
+      <div class="tool-grid">
+        <button class="tool-btn active" data-tool="rect-mosaic">矩形框 · 马赛克</button>
+        <button class="tool-btn" data-tool="rect-black">矩形框 · 涂黑遮挡</button>
+        <button class="tool-btn" data-tool="brush-mosaic">画笔 · 马赛克</button>
+        <button class="tool-btn" data-tool="brush-black">画笔 · 涂黑遮挡</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label class="field-label"><span>马赛克粒度</span><strong id="valMosaic">14 px</strong></label>
+          <input type="range" id="mosaicSize" min="6" max="36" value="14">
+        </div>
+        <div>
+          <label class="field-label"><span>画笔粗细</span><strong id="valBrush">28 px</strong></label>
+          <input type="range" id="brushSize" min="8" max="80" value="28">
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-sm" id="btnUndo" style="flex:1;" disabled>撤销上一步 (Ctrl+Z)</button>
+        <button class="btn btn-danger-outline btn-sm" id="btnClearRedact" disabled>清空打码</button>
+      </div>
+    </div>
+
+    <!-- 4. Privacy & Export -->
+    <div class="section">
+      <div class="section-title">
+        <span>4. 剥离 EXIF 并导出高清图片</span>
+      </div>
+      <div class="exif-banner" id="exifBanner">
+        纯本地 Canvas 重绘编码：导出时自动剥离照片中的 EXIF 拍摄设备、GPS 定位与时间等全部隐私元数据。
+      </div>
+      <div class="grid-2" style="margin-top:10px;margin-bottom:10px;">
+        <div>
+          <label class="field-label">导出格式</label>
+          <select id="exportFormat">
+            <option value="image/jpeg">高清 JPG（推荐）</option>
+            <option value="image/png">无损 PNG（原画）</option>
+          </select>
+        </div>
+        <div id="qualityWrap">
+          <label class="field-label"><span>JPG 画质</span><strong id="valQuality">92%</strong></label>
+          <input type="range" id="exportQuality" min="60" max="100" value="92">
+        </div>
+      </div>
+      <button class="btn btn-success" id="btnExport" style="width:100%;padding:10px;" disabled>一键剥离 EXIF 并下载脱敏图片</button>
+    </div>
+  </aside>
+
+  <!-- Right Interactive Canvas Stage -->
+  <main class="stage" id="dropStage">
+    <div class="stage-bar">
+      <div class="stage-info" id="stageInfo">提示：直接在下方证件图片上拖动鼠标即可框选或涂抹打码</div>
+      <div class="row">
+        <span class="stage-info" id="dimInfo">尺寸: -- × --</span>
+      </div>
+    </div>
+
+    <div class="empty-dropzone" id="emptyDropzone">
+      <h2>上传证件照片，或点击一键体验</h2>
+      <p>支持身份证、营业执照、房产证、驾驶证、毕业证等各类敏感照片。<br>所有处理均在您的浏览器本地完成，断网也能正常使用，绝不上传服务器。</p>
+      <div class="row">
+        <label class="btn btn-primary" for="fileInput" style="margin:0;">选择本地证件照片</label>
+        <button class="btn btn-soft" id="btnDemoCardCenter">生成示例证件卡片</button>
+      </div>
+    </div>
+
+    <div class="canvas-frame" id="canvasFrame" style="display:none;">
+      <canvas id="editorCanvas"></canvas>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+
+  // State
+  const sourceCanvas = document.createElement('canvas');
+  const sourceCtx = sourceCanvas.getContext('2d');
+  const editorCanvas = el('editorCanvas');
+  const ctx = editorCanvas.getContext('2d');
+  const tempCanvas = document.createElement('canvas');
+  const tempCtx = tempCanvas.getContext('2d');
+
+  let hasImage = false;
+  let currentFileName = '证件脱敏图';
+  let currentTool = 'rect-mosaic'; // rect-mosaic | rect-black | brush-mosaic | brush-black
+  let redactions = [];
+  let activeOp = null;
+  let isDrawing = false;
+
+  // Mosaic cache keyed by blockSize
+  let mosaicCache = { blockSize: 0, canvas: null, w: 0, h: 0 };
+
+  function showToast(msg) {
+    const t = el('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function getTodayString() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function updateUIState() {
+    el('emptyDropzone').style.display = hasImage ? 'none' : 'flex';
+    el('canvasFrame').style.display = hasImage ? 'flex' : 'none';
+    el('btnExport').disabled = !hasImage;
+    el('btnExportTop').disabled = !hasImage;
+    el('btnUndo').disabled = redactions.length === 0;
+    el('btnClearRedact').disabled = redactions.length === 0;
+    el('opCountTag').textContent = `已打码: ${redactions.length} 处`;
+    editorCanvas.style.cursor = currentTool.startsWith('rect') ? 'crosshair' : 'cell';
+  }
+
+  function getMosaicCanvas(blockSize) {
+    const W = sourceCanvas.width;
+    const H = sourceCanvas.height;
+    const bs = Math.max(4, Math.round(blockSize * (Math.max(W, H) / 1000)));
+    if (mosaicCache.canvas && mosaicCache.blockSize === bs && mosaicCache.w === W && mosaicCache.h === H) {
+      return mosaicCache.canvas;
+    }
+    const c = document.createElement('canvas');
+    const sw = Math.max(1, Math.round(W / bs));
+    const sh = Math.max(1, Math.round(H / bs));
+    c.width = sw;
+    c.height = sh;
+    const cctx = c.getContext('2d');
+    cctx.imageSmoothingEnabled = true;
+    cctx.drawImage(sourceCanvas, 0, 0, sw, sh);
+    mosaicCache = { blockSize: bs, canvas: c, w: W, h: H };
+    return c;
+  }
+
+  function drawRedactionOp(targetCtx, op, isPreview = false) {
+    const W = sourceCanvas.width;
+    const H = sourceCanvas.height;
+
+    if (op.type === 'rect') {
+      const rx = Math.min(op.x, op.x + op.w);
+      const ry = Math.min(op.y, op.y + op.h);
+      const rw = Math.abs(op.w);
+      const rh = Math.abs(op.h);
+      if (rw < 2 || rh < 2) return;
+
+      if (op.mode === 'black') {
+        targetCtx.save();
+        targetCtx.fillStyle = '#0f172a';
+        targetCtx.fillRect(rx, ry, rw, rh);
+        targetCtx.restore();
+      } else {
+        const mc = getMosaicCanvas(op.blockSize);
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(rx, ry, rw, rh);
+        targetCtx.clip();
+        targetCtx.imageSmoothingEnabled = false;
+        targetCtx.drawImage(mc, 0, 0, mc.width, mc.height, 0, 0, W, H);
+        targetCtx.restore();
+      }
+      if (isPreview) {
+        targetCtx.save();
+        targetCtx.strokeStyle = '#2563eb';
+        targetCtx.lineWidth = Math.max(2, Math.round(Math.max(W, H) / 400));
+        targetCtx.setLineDash([8, 5]);
+        targetCtx.strokeRect(rx, ry, rw, rh);
+        targetCtx.restore();
+      }
+    } else if (op.type === 'brush' && op.points.length > 0) {
+      const radius = op.radius * (Math.max(W, H) / 1000);
+      if (op.mode === 'black') {
+        targetCtx.save();
+        targetCtx.strokeStyle = '#0f172a';
+        targetCtx.fillStyle = '#0f172a';
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        targetCtx.lineWidth = radius * 2;
+        if (op.points.length === 1) {
+          targetCtx.beginPath();
+          targetCtx.arc(op.points[0].x, op.points[0].y, radius, 0, Math.PI * 2);
+          targetCtx.fill();
+        } else {
+          targetCtx.beginPath();
+          targetCtx.moveTo(op.points[0].x, op.points[0].y);
+          for (let i = 1; i < op.points.length; i++) targetCtx.lineTo(op.points[i].x, op.points[i].y);
+          targetCtx.stroke();
+        }
+        targetCtx.restore();
+      } else {
+        // Brush mosaic via offscreen mask
+        if (tempCanvas.width !== W || tempCanvas.height !== H) {
+          tempCanvas.width = W;
+          tempCanvas.height = H;
+        }
+        tempCtx.clearRect(0, 0, W, H);
+        tempCtx.save();
+        tempCtx.globalCompositeOperation = 'source-over';
+        tempCtx.strokeStyle = '#000';
+        tempCtx.fillStyle = '#000';
+        tempCtx.lineCap = 'round';
+        tempCtx.lineJoin = 'round';
+        tempCtx.lineWidth = radius * 2;
+        if (op.points.length === 1) {
+          tempCtx.beginPath();
+          tempCtx.arc(op.points[0].x, op.points[0].y, radius, 0, Math.PI * 2);
+          tempCtx.fill();
+        } else {
+          tempCtx.beginPath();
+          tempCtx.moveTo(op.points[0].x, op.points[0].y);
+          for (let i = 1; i < op.points.length; i++) tempCtx.lineTo(op.points[i].x, op.points[i].y);
+          tempCtx.stroke();
+        }
+        tempCtx.globalCompositeOperation = 'source-in';
+        tempCtx.imageSmoothingEnabled = false;
+        const mc = getMosaicCanvas(op.blockSize);
+        tempCtx.drawImage(mc, 0, 0, mc.width, mc.height, 0, 0, W, H);
+        tempCtx.restore();
+        targetCtx.drawImage(tempCanvas, 0, 0);
+      }
+    }
+  }
+
+  function drawWatermark(targetCtx, W, H) {
+    if (!el('wmEnabled').checked) return;
+    let text = (el('wmText').value || '').trim();
+    if (!text) return;
+    if (el('wmAppendDate').checked) {
+      text += ` (${getTodayString()})`;
+    }
+
+    const scaleFactor = Math.max(W, H) / 1000;
+    const fontSize = Math.max(10, parseInt(el('wmSize').value, 10) * scaleFactor);
+    const gapX = Math.max(15, parseInt(el('wmGapX').value, 10) * scaleFactor);
+    const gapY = Math.max(20, parseInt(el('wmGapY').value, 10) * scaleFactor);
+    const alpha = (parseInt(el('wmAlpha').value, 10) || 28) / 100;
+    const angleDeg = parseInt(el('wmAngle').value, 10) || 0;
+    const color = el('wmColor').value || '#475569';
+
+    targetCtx.save();
+    targetCtx.globalAlpha = alpha;
+    targetCtx.fillStyle = color;
+    targetCtx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif`;
+    targetCtx.textBaseline = 'middle';
+    targetCtx.textAlign = 'left';
+
+    const textW = targetCtx.measureText(text).width;
+    const stepX = textW + gapX;
+    const stepY = fontSize + gapY;
+
+    const diag = Math.hypot(W, H);
+    targetCtx.translate(W / 2, H / 2);
+    targetCtx.rotate((angleDeg * Math.PI) / 180);
+
+    let rowIdx = 0;
+    for (let y = -diag; y <= diag; y += stepY) {
+      const stagger = (rowIdx % 2 === 1) ? stepX / 2 : 0;
+      for (let x = -diag - stagger; x <= diag; x += stepX) {
+        targetCtx.fillText(text, x, y);
+      }
+      rowIdx++;
+    }
+    targetCtx.restore();
+  }
+
+  function render() {
+    if (!hasImage) return;
+    const W = sourceCanvas.width;
+    const H = sourceCanvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(sourceCanvas, 0, 0);
+
+    for (const op of redactions) {
+      drawRedactionOp(ctx, op, false);
+    }
+    if (activeOp) {
+      drawRedactionOp(ctx, activeOp, true);
+    }
+    drawWatermark(ctx, W, H);
+  }
+
+  function loadImageFromCanvasOrImg(imgObj, width, height, fileName, exifStatusText) {
+    sourceCanvas.width = width;
+    sourceCanvas.height = height;
+    sourceCtx.clearRect(0, 0, width, height);
+    sourceCtx.drawImage(imgObj, 0, 0, width, height);
+
+    editorCanvas.width = width;
+    editorCanvas.height = height;
+    mosaicCache = { blockSize: 0, canvas: null, w: 0, h: 0 };
+    redactions = [];
+    activeOp = null;
+    hasImage = true;
+    currentFileName = fileName || '证件脱敏图';
+
+    el('dimInfo').textContent = `原图分辨率: ${width} × ${height} px`;
+    if (exifStatusText) el('exifBanner').textContent = exifStatusText;
+    updateUIState();
+    render();
+  }
+
+  // Detect JPEG EXIF APP1 marker in raw ArrayBuffer
+  function detectExifInBuffer(buf) {
+    const view = new DataView(buf);
+    if (view.byteLength < 12 || view.getUint16(0) !== 0xFFD8) return false;
+    let offset = 2;
+    const limit = Math.min(view.byteLength - 4, 65536);
+    while (offset < limit) {
+      const marker = view.getUint16(offset);
+      offset += 2;
+      if (marker === 0xFFE1) {
+        // Check "Exif" ASCII
+        if (offset + 6 < view.byteLength && view.getUint32(offset + 2) === 0x45786966) {
+          return true;
+        }
+      }
+      if ((marker & 0xFF00) !== 0xFF00) break;
+      const segLen = view.getUint16(offset);
+      if (segLen < 2) break;
+      offset += segLen;
+    }
+    return false;
+  }
+
+  function handleFile(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      showToast('请上传 JPG、PNG 或 WebP 格式的图片');
+      return;
+    }
+    const baseName = file.name.replace(/\.[^.]+$/, '');
+
+    // Check EXIF header locally
+    const bufReader = new FileReader();
+    bufReader.onload = ev => {
+      const hasExif = detectExifInBuffer(ev.target.result);
+      const exifMsg = hasExif
+        ? '已检测到原始照片包含 EXIF/拍摄元数据：导出时将通过纯本地 Canvas 重绘彻底剥离，确保零隐私残留。'
+        : '照片未检出敏感 EXIF 头，且导出时会通过本地 Canvas 全新编码，确保无设备及 GPS 隐私残留。';
+
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        loadImageFromCanvasOrImg(img, img.naturalWidth, img.naturalHeight, baseName, exifMsg);
+        URL.revokeObjectURL(url);
+        showToast('照片已载入，可直接框选或涂抹打码');
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showToast('图片解析失败，请更换图片重试');
+      };
+      img.src = url;
+    };
+    bufReader.readAsArrayBuffer(file.slice(0, 65536));
+  }
+
+  // Generate realistic synthetic demo ID card for instant testing
+  function generateDemoCard() {
+    const W = 1000, H = 630;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d');
+
+    // Card background gradient
+    const grad = g.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#eef7ff');
+    grad.addColorStop(0.5, '#f8fbff');
+    grad.addColorStop(1, '#e0f2fe');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+
+    // Subtle guilloche security rings
+    g.save();
+    g.strokeStyle = 'rgba(59, 130, 246, 0.08)';
+    g.lineWidth = 2;
+    for (let r = 60; r <= 360; r += 26) {
+      g.beginPath();
+      g.arc(760, 290, r, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.restore();
+
+    // Border & Top banner
+    g.strokeStyle = '#93c5fd';
+    g.lineWidth = 6;
+    g.strokeRect(18, 18, W - 36, H - 36);
+
+    g.fillStyle = '#1e40af';
+    g.font = 'bold 28px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+    g.fillText('示例证件卡片（虚拟演示样本 · 非真实证件）', 52, 78);
+
+    g.fillStyle = '#e0f2fe';
+    g.fillRect(52, 98, W - 104, 3);
+
+    // Fields
+    const drawField = (label, value, x, y, valSize = 26) => {
+      g.fillStyle = '#0284c7';
+      g.font = '600 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+      g.fillText(label, x, y);
+      g.fillStyle = '#0f172a';
+      g.font = `600 ${valSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+      g.fillText(value, x + 108, y);
+    };
+
+    drawField('姓  名', '张 示 例', 58, 168, 30);
+    drawField('性  别', '男', 58, 230);
+    drawField('民  族', '汉', 280, 230);
+    drawField('出  生', '1992 年 08 月 18 日', 58, 292);
+    drawField('住  址', '示例省示例市高新区科技大道', 58, 358, 24);
+    g.fillStyle = '#0f172a';
+    g.font = '600 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+    g.fillText('88 号创新大厦 A 座 1206 室', 166, 396);
+
+    // Portrait placeholder box
+    g.fillStyle = '#dbeafe';
+    g.strokeStyle = '#60a5fa';
+    g.lineWidth = 2;
+    g.fillRect(680, 130, 240, 300);
+    g.strokeRect(680, 130, 240, 300);
+
+    // Stylized silhouette
+    g.fillStyle = '#64748b';
+    g.beginPath();
+    g.arc(800, 232, 52, 0, Math.PI * 2);
+    g.fill();
+    g.beginPath();
+    g.ellipse(800, 375, 86, 68, 0, Math.PI, 0);
+    g.fill();
+
+    g.fillStyle = '#1e3a8a';
+    g.font = '600 18px "PingFang SC", sans-serif';
+    g.textAlign = 'center';
+    g.fillText('演示头像区', 800, 412);
+    g.textAlign = 'left';
+
+    // ID Number line
+    g.fillStyle = '#0284c7';
+    g.font = '600 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+    g.fillText('证件号码', 58, 525);
+    g.fillStyle = '#0f172a';
+    g.font = 'bold 34px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    g.fillText('110101 19920818 123X', 190, 527);
+
+    // Hint footer
+    g.fillStyle = '#64748b';
+    g.font = '16px "PingFang SC", sans-serif';
+    g.fillText('可尝试用鼠标在上方“证件号码”或“住址”区域拖动框选马赛克/涂黑打码', 58, 582);
+
+    loadImageFromCanvasOrImg(
+      c,
+      W,
+      H,
+      '示例证件_防盗脱敏',
+      '已载入内置虚拟示例证件卡片：导出时将生成纯净无 EXIF 元数据的高清图片。'
+    );
+    showToast('已生成示例证件卡片，可立即体验斜纹水印与打码脱敏');
+  }
+
+  // Coordinate mapping from pointer event to native canvas coordinates
+  function getCanvasPos(e) {
+    const rect = editorCanvas.getBoundingClientRect();
+    const scaleX = editorCanvas.width / rect.width;
+    const scaleY = editorCanvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  editorCanvas.addEventListener('pointerdown', e => {
+    if (!hasImage) return;
+    e.preventDefault();
+    editorCanvas.setPointerCapture(e.pointerId);
+    const pos = getCanvasPos(e);
+    isDrawing = true;
+    const mode = currentTool.endsWith('black') ? 'black' : 'mosaic';
+    const blockSize = parseInt(el('mosaicSize').value, 10) || 14;
+    const radius = parseInt(el('brushSize').value, 10) || 28;
+
+    if (currentTool.startsWith('rect')) {
+      activeOp = { type: 'rect', mode, x: pos.x, y: pos.y, w: 0, h: 0, blockSize };
+    } else {
+      activeOp = { type: 'brush', mode, points: [pos], radius, blockSize };
+    }
+    render();
+  });
+
+  editorCanvas.addEventListener('pointermove', e => {
+    if (!isDrawing || !activeOp) return;
+    e.preventDefault();
+    const pos = getCanvasPos(e);
+    if (activeOp.type === 'rect') {
+      activeOp.w = pos.x - activeOp.x;
+      activeOp.h = pos.y - activeOp.y;
+    } else {
+      const last = activeOp.points[activeOp.points.length - 1];
+      if (Math.hypot(pos.x - last.x, pos.y - last.y) >= 3) {
+        activeOp.points.push(pos);
+      }
+    }
+    render();
+  });
+
+  function finishStroke() {
+    if (!isDrawing || !activeOp) return;
+    isDrawing = false;
+    const validRect = activeOp.type === 'rect' && (Math.abs(activeOp.w) >= 4 && Math.abs(activeOp.h) >= 4);
+    const validBrush = activeOp.type === 'brush' && activeOp.points.length >= 1;
+    if (validRect || validBrush) {
+      redactions.push(activeOp);
+    }
+    activeOp = null;
+    updateUIState();
+    render();
+  }
+
+  editorCanvas.addEventListener('pointerup', finishStroke);
+  editorCanvas.addEventListener('pointercancel', finishStroke);
+
+  // Undo & Clear
+  function undoRedact() {
+    if (redactions.length === 0) return;
+    redactions.pop();
+    updateUIState();
+    render();
+  }
+  el('btnUndo').addEventListener('click', undoRedact);
+  el('btnClearRedact').addEventListener('click', () => {
+    redactions = [];
+    updateUIState();
+    render();
+    showToast('已清空所有打码区域');
+  });
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      e.preventDefault();
+      undoRedact();
+    }
+  });
+
+  // Watermark controls
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      el('wmText').value = chip.dataset.text;
+      render();
+    });
+  });
+
+  document.querySelectorAll('.swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+      el('wmColor').value = sw.dataset.color;
+      render();
+    });
+  });
+
+  el('wmColor').addEventListener('input', () => {
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    render();
+  });
+
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTool = btn.dataset.tool;
+      updateUIState();
+    });
+  });
+
+  const sliderMap = [
+    ['wmSize', 'valSize', v => `${v} px`],
+    ['wmGapX', 'valGapX', v => `${v} px`],
+    ['wmGapY', 'valGapY', v => `${v} px`],
+    ['wmAlpha', 'valAlpha', v => `${v}%`],
+    ['wmAngle', 'valAngle', v => `${v}°`],
+    ['mosaicSize', 'valMosaic', v => `${v} px`],
+    ['brushSize', 'valBrush', v => `${v} px`],
+    ['exportQuality', 'valQuality', v => `${v}%`]
+  ];
+  for (const [id, valId, fmt] of sliderMap) {
+    el(id).addEventListener('input', e => {
+      el(valId).textContent = fmt(e.target.value);
+      if (id.startsWith('wm')) render();
+    });
+  }
+
+  ['wmEnabled', 'wmText', 'wmAppendDate'].forEach(id => {
+    el(id).addEventListener('input', render);
+    el(id).addEventListener('change', render);
+  });
+
+  el('exportFormat').addEventListener('change', e => {
+    el('qualityWrap').style.opacity = e.target.value === 'image/jpeg' ? '1' : '0.4';
+  });
+
+  // Upload & Drag-and-Drop
+  el('fileInput').addEventListener('change', e => {
+    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  const stage = el('dropStage');
+  stage.addEventListener('dragover', e => {
+    e.preventDefault();
+    el('canvasFrame').classList.add('drag-over');
+  });
+  stage.addEventListener('dragleave', () => {
+    el('canvasFrame').classList.remove('drag-over');
+  });
+  stage.addEventListener('drop', e => {
+    e.preventDefault();
+    el('canvasFrame').classList.remove('drag-over');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  // Demo card buttons
+  el('btnDemoCard').addEventListener('click', generateDemoCard);
+  el('btnDemoCardCenter').addEventListener('click', generateDemoCard);
+
+  // Export clean EXIF-stripped image
+  function exportImage() {
+    if (!hasImage) return;
+    render(); // Ensure final clean state without preview dash
+    const mime = el('exportFormat').value;
+    const quality = (parseInt(el('exportQuality').value, 10) || 92) / 100;
+    const ext = mime === 'image/png' ? 'png' : 'jpg';
+
+    editorCanvas.toBlob(blob => {
+      if (!blob) {
+        showToast('导出失败，请重试');
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentFileName}_防盗脱敏_${getTodayString()}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`已剥离 EXIF 并导出 ${ext.toUpperCase()}（${(blob.size / 1024).toFixed(1)} KB）`);
+    }, mime, mime === 'image/jpeg' ? quality : undefined);
+  }
+
+  el('btnExport').addEventListener('click', exportImage);
+  el('btnExportTop').addEventListener('click', exportImage);
+
+  // Auto-generate demo card on first load so user sees immediate rich workspace
+  generateDemoCard();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

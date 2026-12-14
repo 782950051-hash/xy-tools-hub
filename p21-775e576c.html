@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宠物自制鲜食钙磷比计算器</title>
+<style>
+  :root {
+    --bg: #f6f8f5;
+    --card: #ffffff;
+    --primary: #2d6a4f;
+    --primary-light: #e8f5ee;
+    --primary-hover: #1b4332;
+    --accent: #d97706;
+    --danger: #dc2626;
+    --safe: #16a34a;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --radius: 14px;
+    --shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 48px;
+  }
+  header {
+    background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 60%, #40916c 100%);
+    color: #fff;
+    padding: 24px 20px;
+    box-shadow: 0 4px 20px rgba(27, 67, 50, 0.2);
+  }
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
+  header p { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+  .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+  .btn-light:hover { background: rgba(255,255,255,0.28); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn-accent { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+  .btn-accent:hover { background: #fde68a; }
+  .btn-danger-sm { background: #fee2e2; color: #b91c1c; padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+  .btn-danger-sm:hover { background: #fecaca; }
+
+  .container {
+    max-width: 1240px;
+    margin: 22px auto 0;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 960px) {
+    .container { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  input, select {
+    padding: 9px 11px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(45,106,79,0.12); }
+
+  .species-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .species-btn {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: 0.15s;
+  }
+  .species-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .energy-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .energy-box {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .energy-box .lbl { font-size: 11px; color: var(--muted); }
+  .energy-box .val { font-size: 20px; font-weight: 800; color: var(--primary); margin-top: 2px; }
+  .energy-box .sub { font-size: 11px; color: #6b7280; }
+
+  /* Ca:P Gauge */
+  .gauge-wrap {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+  @media (max-width: 680px) { .gauge-wrap { grid-template-columns: 1fr; } }
+  .ratio-hero { text-align: center; }
+  .ratio-number { font-size: 36px; font-weight: 800; letter-spacing: -0.5px; }
+  .ratio-status {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .status-safe { background: #dcfce7; color: #15803d; }
+  .status-low { background: #fee2e2; color: #b91c1c; }
+  .status-high { background: #fef3c7; color: #b45309; }
+
+  .bar-track {
+    position: relative;
+    height: 16px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ef4444 0%, #f59e0b 32%, #22c55e 40%, #22c55e 60%, #f59e0b 68%, #ef4444 100%);
+    margin: 16px 0 8px;
+  }
+  .bar-marker {
+    position: absolute;
+    top: -5px;
+    width: 6px;
+    height: 26px;
+    background: #111827;
+    border: 2px solid #fff;
+    border-radius: 4px;
+    transform: translateX(-50%);
+    transition: left 0.25s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .bar-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .auto-tip {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    font-size: 12.5px;
+    color: #166534;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .auto-tip.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+
+  /* Macros Grid */
+  .macro-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 680px) { .macro-grid { grid-template-columns: repeat(2, 1fr); } }
+  .macro-card {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .macro-card .m-lbl { font-size: 11px; color: var(--muted); }
+  .macro-card .m-val { font-size: 17px; font-weight: 800; color: #111827; margin-top: 2px; }
+  .macro-card .m-sub { font-size: 11px; color: var(--primary); }
+
+  /* Ingredient Picker */
+  .cat-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .cat-tab {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .cat-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .ing-list {
+    max-height: 290px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    divide-y: 1px solid #f3f4f6;
+  }
+  .ing-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 13px;
+  }
+  .ing-item:hover { background: #f9fafb; }
+  .ing-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .ing-add {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ing-add:hover { background: var(--primary); color: #fff; }
+
+  /* Recipe Table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 9px 8px;
+    background: #f9fafb;
+    color: var(--muted);
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 8px;
+    border-bottom: 1px solid #f3f4f6;
+    vertical-align: middle;
+  }
+  .gram-input {
+    width: 78px;
+    padding: 5px 7px;
+    font-size: 13px;
+    text-align: right;
+    font-weight: 600;
+  }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .preset-chip {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #374151;
+  }
+  .preset-chip:hover { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+
+  /* Shopping List */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .shop-item {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    background: #f9fafb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .shop-qty { font-weight: 800; color: var(--primary); }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #111827;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 9999;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Print A4 */
+  @media print {
+    body { background: #fff; padding: 0; }
+    header, .no-print, #toast { display: none !important; }
+    .container { display: block; max-width: 100%; margin: 0; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #d1d5db; page-break-inside: avoid; margin-bottom: 14px; }
+    .print-header { display: block !important; margin-bottom: 14px; border-bottom: 2px solid #1b4332; padding-bottom: 8px; }
+  }
+  .print-header { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>宠物自制鲜食钙磷比计算器</h1>
+      <p>猫狗 RER/DER 热量测算 · 48种内置食材库 · 1.1:1~1.4:1 黄金钙磷比仪表盘 · 一键备餐采购单</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-light" onclick="saveRecipe()">保存当前配方</button>
+      <button class="btn btn-light" onclick="copyShoppingList()">复制采购清单</button>
+      <button class="btn btn-light" onclick="window.print()">打印 A4 配方单</button>
+    </div>
+  </div>
+</header>
+
+<div class="print-header">
+  <h2 id="printTitle">宠物自制鲜食配方与周备餐清单</h2>
+  <p id="printSub" style="font-size:12px;color:#4b5563;margin-top:4px;"></p>
+</div>
+
+<div class="container">
+  <!-- LEFT COLUMN: Pet Profile & Ingredient DB -->
+  <div>
+    <div class="card">
+      <div class="card-title">
+        <span>1. 宠物档案与热量需求 (RER/DER)</span>
+        <span class="badge" id="speciesBadge">猫咪模式</span>
+      </div>
+      <div class="species-toggle" style="margin-bottom:12px;">
+        <button class="species-btn active" id="btnCat" onclick="setSpecies('cat')">猫咪 (Cat)</button>
+        <button class="species-btn" id="btnDog" onclick="setSpecies('dog')">狗狗 (Dog)</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>宠物昵称</label>
+          <input type="text" id="petName" value="橘子" oninput="recalc()">
+        </div>
+        <div class="form-group">
+          <label>当前体重 (kg)</label>
+          <input type="number" id="petWeight" value="4.5" min="0.5" max="80" step="0.1" oninput="recalc()">
+        </div>
+        <div class="form-group full">
+          <label>年龄与生理活动阶段</label>
+          <select id="petStage" onchange="recalc()"></select>
+        </div>
+        <div class="form-group">
+          <label>单次备餐天数</label>
+          <select id="prepDays" onchange="recalc()">
+            <option value="1">1 天单日量</option>
+            <option value="7" selected>7 天周备餐</option>
+            <option value="14">14 天半月备餐</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>日喂食餐数</label>
+          <select id="mealsPerDay" onchange="recalc()">
+            <option value="2" selected>每日 2 餐</option>
+            <option value="3">每日 3 餐</option>
+            <option value="4">每日 4 餐</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="energy-cards">
+        <div class="energy-box">
+          <div class="lbl">静息能量需求 (RER)</div>
+          <div class="val" id="rerVal">216</div>
+          <div class="sub">kcal / 天</div>
+        </div>
+        <div class="energy-box">
+          <div class="lbl">每日目标热量 (DER)</div>
+          <div class="val" id="derVal">259</div>
+          <div class="sub" id="factorDesc">系数 1.2 · 建议鲜食 ~175g</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <div class="card-title">
+        <span>2. 内置食材与营养库</span>
+        <span class="badge" id="dbCountBadge">48 种食材</span>
+      </div>
+      <input type="text" id="ingSearch" placeholder="搜索食材（如：鸡胸、三文鱼、蛋壳粉）..." style="width:100%;margin-bottom:10px;" oninput="renderIngList()">
+      <div class="cat-tabs" id="catTabs"></div>
+      <div class="ing-list" id="ingList"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: Ca:P Gauge, Recipe Table, Macros & Shopping List -->
+  <div>
+    <!-- Ca:P Ratio & Macro Dashboard -->
+    <div class="card">
+      <div class="card-title">
+        <span>3. 实时钙磷比仪表盘与营养结构</span>
+        <span class="badge">黄金安全区间 1.1:1 ~ 1.4:1</span>
+      </div>
+      <div class="gauge-wrap">
+        <div class="ratio-hero">
+          <div style="font-size:12px;color:var(--muted);">当前配方钙磷比 (Ca : P)</div>
+          <div class="ratio-number" id="ratioVal">1.22 : 1</div>
+          <div><span class="ratio-status status-safe" id="ratioStatus">理想黄金区间</span></div>
+          <div class="bar-track">
+            <div class="bar-marker" id="barMarker" style="left:50%;"></div>
+          </div>
+          <div class="bar-ticks">
+            <span>0.5:1</span>
+            <span>1.1:1 (下限)</span>
+            <span>1.4:1 (上限)</span>
+            <span>2.0:1+</span>
+          </div>
+        </div>
+        <div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="macro-card">
+              <div class="m-lbl">总钙含量 (Ca)</div>
+              <div class="m-val" id="caTotal">0 mg</div>
+              <div class="m-sub" id="caPer1000">每千卡 -- mg</div>
+            </div>
+            <div class="macro-card">
+              <div class="m-lbl">总磷含量 (P)</div>
+              <div class="m-val" id="pTotal">0 mg</div>
+              <div class="m-sub" id="pPer1000">每千卡 -- mg</div>
+            </div>
+            <div class="macro-card">
+              <div class="m-lbl">单日配方总热量</div>
+              <div class="m-val" id="kcalTotal">0 kcal</div>
+              <div class="m-sub" id="kcalCov">DER 覆盖率 0%</div>
+            </div>
+            <div class="macro-card">
+              <div class="m-lbl">单日鲜食总重</div>
+              <div class="m-val" id="gramTotal">0 g</div>
+              <div class="m-sub" id="perMealGram">每餐约 0 g</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auto-tip" id="autoTip">
+        <span id="autoTipText">钙磷比处于安全黄金范围，营养均衡。</span>
+        <button class="btn btn-accent no-print" id="btnAutoBalance" onclick="autoBalanceCalcium()" style="padding:6px 12px;font-size:12px;">一键补齐蛋壳粉至 1.25:1</button>
+      </div>
+
+      <div class="macro-grid">
+        <div class="macro-card">
+          <div class="m-lbl">粗蛋白 (湿基 / 干基)</div>
+          <div class="m-val" id="proVal">0%</div>
+          <div class="m-sub" id="proDry">干基 0% · 0g</div>
+        </div>
+        <div class="macro-card">
+          <div class="m-lbl">粗脂肪 (湿基 / 干基)</div>
+          <div class="m-val" id="fatVal">0%</div>
+          <div class="m-sub" id="fatDry">干基 0% · 0g</div>
+        </div>
+        <div class="macro-card">
+          <div class="m-lbl">水分含量</div>
+          <div class="m-val" id="waterVal">0%</div>
+          <div class="m-sub" id="waterSub">总水分 0g</div>
+        </div>
+        <div class="macro-card">
+          <div class="m-lbl">肉/内脏/蔬果结构</div>
+          <div class="m-val" id="structVal">0/0/0</div>
+          <div class="m-sub">肉类% / 内脏% / 蔬果%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recipe Editor -->
+    <div class="card">
+      <div class="card-title">
+        <span>4. 单日鲜食配方明细表</span>
+        <div class="no-print" style="display:flex;gap:8px;">
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;" onclick="scaleToDER()">按 DER 自动缩放克重</button>
+          <button class="btn btn-danger-sm" onclick="clearRecipe()">清空</button>
+        </div>
+      </div>
+      <div class="preset-bar no-print">
+        <span style="font-size:12px;color:var(--muted);align-self:center;">快捷模板：</span>
+        <button class="preset-chip" onclick="loadPreset('cat_classic')">成猫鸡肉三文鱼均衡餐</button>
+        <button class="preset-chip" onclick="loadPreset('dog_beef')">成犬牛肉南瓜经典餐</button>
+        <button class="preset-chip" onclick="loadPreset('puppy_growth')">幼犬高蛋白成长餐</button>
+        <button class="preset-chip" id="btnLoadSaved" onclick="loadSavedRecipe()" style="display:none;">加载已保存配方</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>食材名称</th>
+              <th>分类</th>
+              <th class="num">单日克重 (g)</th>
+              <th class="num">热量 (kcal)</th>
+              <th class="num">蛋白 (g)</th>
+              <th class="num">脂肪 (g)</th>
+              <th class="num">钙 (mg)</th>
+              <th class="num">磷 (mg)</th>
+              <th class="no-print" style="text-align:center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="recipeBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Weekly Meal Prep Shopping List -->
+    <div class="card">
+      <div class="card-title">
+        <span id="shopTitle">5. 7 天批量备餐采购清单</span>
+        <span class="badge" id="shopTotalWeight">总采购量 0 g</span>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+      <p style="font-size:11.5px;color:var(--muted);margin-top:12px;">
+        提示：肉类与内脏建议按单餐分装冷冻，食用前冷藏解冻并温热至接近体温；蛋壳粉、鱼油、牛磺酸等补剂建议在出锅放凉后拌入，避免高温破坏营养。
+      </p>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// 48 Built-in Ingredients (per 100g: kcal, protein g, fat g, water g, ca mg, p mg)
+const INGREDIENTS = [
+  // 肉类 (meat)
+  { id:"chicken_breast", name:"去皮鸡胸肉", cat:"肉类", kcal:133, pro:24.6, fat:3.0, water:71.0, ca:11, p:213 },
+  { id:"chicken_thigh", name:"去皮鸡腿肉", cat:"肉类", kcal:146, pro:19.7, fat:7.2, water:72.0, ca:11, p:185 },
+  { id:"duck_breast", name:"去皮鸭胸肉", cat:"肉类", kcal:138, pro:21.5, fat:5.2, water:72.0, ca:11, p:203 },
+  { id:"duck_thigh", name:"去皮鸭腿肉", cat:"肉类", kcal:168, pro:18.8, fat:9.8, water:70.2, ca:12, p:176 },
+  { id:"turkey_breast", name:"火鸡胸肉", cat:"肉类", kcal:114, pro:23.7, fat:1.5, water:73.5, ca:10, p:200 },
+  { id:"beef_lean", name:"牛瘦肉(里脊/后腿)", cat:"肉类", kcal:142, pro:21.8, fat:5.5, water:71.5, ca:9, p:198 },
+  { id:"beef_shank", name:"牛腱子肉", cat:"肉类", kcal:128, pro:21.0, fat:4.2, water:73.2, ca:10, p:192 },
+  { id:"lamb_lean", name:"羊瘦肉", cat:"肉类", kcal:156, pro:20.4, fat:7.8, water:70.5, ca:12, p:188 },
+  { id:"pork_tender", name:"猪里脊瘦肉", cat:"肉类", kcal:143, pro:21.2, fat:6.0, water:71.8, ca:6, p:210 },
+  { id:"rabbit", name:"去骨兔肉", cat:"肉类", kcal:136, pro:20.8, fat:5.4, water:72.5, ca:13, p:213 },
+  { id:"venison", name:"瘦鹿肉", cat:"肉类", kcal:120, pro:22.9, fat:2.4, water:73.6, ca:7, p:202 },
+  { id:"goose_breast", name:"去皮鹅胸肉", cat:"肉类", kcal:150, pro:22.2, fat:6.4, water:70.0, ca:12, p:215 },
+
+  // 鱼类海鲜 (fish)
+  { id:"salmon", name:"三文鱼(去骨)", cat:"鱼类海鲜", kcal:182, pro:20.4, fat:10.8, water:67.5, ca:12, p:240 },
+  { id:"mussel", name:"青口贝/绿唇贻贝", cat:"鱼类海鲜", kcal:86, pro:11.9, fat:2.2, water:80.5, ca:26, p:197 },
+  { id:"cod", name:"真鳕鱼肉", cat:"鱼类海鲜", kcal:82, pro:17.8, fat:0.7, water:81.2, ca:16, p:203 },
+  { id:"mackerel", name:"青花鱼/马鲛鱼", cat:"鱼类海鲜", kcal:195, pro:19.0, fat:13.0, water:66.0, ca:15, p:217 },
+  { id:"sardine", name:"新鲜沙丁鱼(带小刺)", cat:"鱼类海鲜", kcal:165, pro:20.9, fat:8.5, water:69.0, ca:280, p:390 },
+  { id:"shrimp", name:"鲜虾仁", cat:"鱼类海鲜", kcal:85, pro:18.6, fat:0.8, water:78.5, ca:54, p:214 },
+  { id:"capelin", name:"多春鱼(整条)", cat:"鱼类海鲜", kcal:124, pro:15.5, fat:6.2, water:76.0, ca:210, p:265 },
+
+  // 内脏 (organ)
+  { id:"chicken_heart", name:"鸡心", cat:"内脏", kcal:153, pro:15.6, fat:9.3, water:73.5, ca:12, p:177 },
+  { id:"chicken_liver", name:"鸡肝", cat:"内脏", kcal:119, pro:16.9, fat:4.8, water:76.4, ca:8, p:297 },
+  { id:"chicken_gizzard", name:"鸡胗", cat:"内脏", kcal:94, pro:17.7, fat:2.1, water:79.2, ca:11, p:148 },
+  { id:"duck_heart", name:"鸭心", cat:"内脏", kcal:143, pro:14.8, fat:8.6, water:74.5, ca:10, p:172 },
+  { id:"duck_liver", name:"鸭肝", cat:"内脏", kcal:136, pro:18.7, fat:4.6, water:72.0, ca:11, p:261 },
+  { id:"beef_heart", name:"牛心", cat:"内脏", kcal:112, pro:17.7, fat:3.9, water:77.2, ca:7, p:212 },
+  { id:"beef_liver", name:"牛肝", cat:"内脏", kcal:135, pro:20.4, fat:3.6, water:70.8, ca:5, p:387 },
+  { id:"beef_kidney", name:"牛肾", cat:"内脏", kcal:99, pro:17.4, fat:3.1, water:77.9, ca:13, p:257 },
+  { id:"pork_liver", name:"猪肝", cat:"内脏", kcal:134, pro:21.4, fat:3.6, water:71.1, ca:9, p:288 },
+  { id:"pork_heart", name:"猪心", cat:"内脏", kcal:118, pro:17.3, fat:4.4, water:76.5, ca:6, p:190 },
+
+  // 蛋奶 (egg)
+  { id:"egg_whole", name:"全鸡蛋(熟)", cat:"蛋奶", kcal:147, pro:12.6, fat:9.9, water:75.8, ca:53, p:191 },
+  { id:"egg_yolk", name:"熟鸡蛋黄", cat:"蛋奶", kcal:322, pro:15.9, fat:26.5, water:52.3, ca:129, p:390 },
+  { id:"quail_egg", name:"熟鹌鹑蛋", cat:"蛋奶", kcal:158, pro:13.1, fat:11.1, water:74.3, ca:64, p:226 },
+  { id:"yogurt", name:"无糖纯酸奶", cat:"蛋奶", kcal:63, pro:3.5, fat:3.2, water:87.5, ca:121, p:95 },
+
+  // 蔬果谷物 (veg)
+  { id:"pumpkin", name:"贝贝南瓜(蒸熟)", cat:"蔬果谷物", kcal:45, pro:1.1, fat:0.1, water:88.0, ca:18, p:32 },
+  { id:"carrot", name:"胡萝卜(熟)", cat:"蔬果谷物", kcal:35, pro:0.8, fat:0.2, water:90.2, ca:30, p:30 },
+  { id:"broccoli", name:"西蓝花(焯熟)", cat:"蔬果谷物", kcal:35, pro:2.4, fat:0.4, water:89.3, ca:40, p:67 },
+  { id:"spinach", name:"菠菜(焯水去草酸)", cat:"蔬果谷物", kcal:23, pro:2.9, fat:0.3, water:91.2, ca:66, p:47 },
+  { id:"purple_potato", name:"蒸紫薯", cat:"蔬果谷物", kcal:86, pro:1.6, fat:0.1, water:77.3, ca:30, p:47 },
+  { id:"blueberry", name:"新鲜蓝莓", cat:"蔬果谷物", kcal:57, pro:0.7, fat:0.3, water:84.2, ca:6, p:12 },
+  { id:"apple", name:"去核苹果", cat:"蔬果谷物", kcal:52, pro:0.3, fat:0.2, water:85.6, ca:6, p:11 },
+  { id:"oats", name:"熟燕麦糊", cat:"蔬果谷物", kcal:71, pro:2.5, fat:1.5, water:84.0, ca:9, p:77 },
+  { id:"brown_rice", name:"熟糙米饭", cat:"蔬果谷物", kcal:112, pro:2.3, fat:0.8, water:73.0, ca:10, p:77 },
+
+  // 钙与补剂 (supp)
+  { id:"eggshell_powder", name:"自制精细蛋壳粉", cat:"钙与补剂", kcal:0, pro:0, fat:0, water:1.0, ca:38000, p:100 },
+  { id:"calcium_carb", name:"宠物碳酸钙粉(纯)", cat:"钙与补剂", kcal:0, pro:0, fat:0, water:0, ca:40000, p:0 },
+  { id:"calcium_citrate", name:"柠檬酸钙粉", cat:"钙与补剂", kcal:0, pro:0, fat:0, water:0, ca:21000, p:0 },
+  { id:"seaweed_ca", name:"海藻钙粉", cat:"钙与补剂", kcal:0, pro:0, fat:0, water:2.0, ca:32000, p:50 },
+  { id:"fish_oil", name:"深海鱼油", cat:"钙与补剂", kcal:900, pro:0, fat:100, water:0, ca:0, p:0 },
+  { id:"chicken_neck", name:"生鸡脖子(带骨绞碎)", cat:"钙与补剂", kcal:154, pro:16.5, fat:9.5, water:69.0, ca:1550, p:880 },
+];
+
+const STAGES = {
+  cat: [
+    { label: "成年已绝育（室内常规）", factor: 1.2 },
+    { label: "成年未绝育（活跃）", factor: 1.4 },
+    { label: "超重减脂控制期", factor: 0.9 },
+    { label: "幼猫成长期（4~12月龄）", factor: 2.0 },
+    { label: "老年猫（7岁以上）", factor: 1.1 },
+    { label: "怀孕/哺乳期母猫", factor: 2.2 },
+  ],
+  dog: [
+    { label: "成年已绝育（常规运动）", factor: 1.6 },
+    { label: "成年未绝育（精力充沛）", factor: 1.8 },
+    { label: "减重控制期", factor: 1.0 },
+    { label: "幼犬成长期（4月龄以上）", factor: 2.0 },
+    { label: "幼犬快速生长期（4月龄内）", factor: 2.5 },
+    { label: "高强度运动工作犬", factor: 2.4 },
+    { label: "老年犬（7岁以上）", factor: 1.3 },
+  ]
+};
+
+const PRESETS = {
+  cat_classic: {
+    species: "cat", name: "橘子", weight: 4.5, stageIdx: 0,
+    items: [
+      { id: "chicken_breast", grams: 75 },
+      { id: "chicken_thigh", grams: 45 },
+      { id: "salmon", grams: 20 },
+      { id: "chicken_heart", grams: 15 },
+      { id: "chicken_liver", grams: 8 },
+      { id: "pumpkin", grams: 12 },
+      { id: "eggshell_powder", grams: 1.1 },
+      { id: "fish_oil", grams: 1.0 }
+    ]
+  },
+  dog_beef: {
+    species: "dog", name: "可乐", weight: 10.0, stageIdx: 0,
+    items: [
+      { id: "beef_lean", grams: 160 },
+      { id: "chicken_breast", grams: 100 },
+      { id: "chicken_liver", grams: 18 },
+      { id: "beef_heart", grams: 30 },
+      { id: "egg_whole", grams: 45 },
+      { id: "pumpkin", grams: 50 },
+      { id: "carrot", grams: 35 },
+      { id: "broccoli", grams: 30 },
+      { id: "oats", grams: 45 },
+      { id: "eggshell_powder", grams: 2.4 },
+      { id: "fish_oil", grams: 2.0 }
+    ]
+  },
+  puppy_growth: {
+    species: "dog", name: "豆包", weight: 5.5, stageIdx: 3,
+    items: [
+      { id: "chicken_thigh", grams: 120 },
+      { id: "beef_lean", grams: 90 },
+      { id: "salmon", grams: 35 },
+      { id: "chicken_liver", grams: 15 },
+      { id: "egg_yolk", grams: 18 },
+      { id: "pumpkin", grams: 35 },
+      { id: "brown_rice", grams: 40 },
+      { id: "eggshell_powder", grams: 2.0 },
+      { id: "fish_oil", grams: 1.5 }
+    ]
+  }
+};
+
+let state = {
+  species: "cat",
+  activeCat: "全部",
+  recipe: []
+};
+
+const CATS = ["全部", "肉类", "鱼类海鲜", "内脏", "蛋奶", "蔬果谷物", "钙与补剂"];
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function getIng(id) {
+  return INGREDIENTS.find(x => x.id === id);
+}
+
+function populateStages(selectedIdx = 0) {
+  const sel = document.getElementById("petStage");
+  sel.innerHTML = "";
+  STAGES[state.species].forEach((s, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `${s.label} (×${s.factor})`;
+    if (idx === selectedIdx) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function setSpecies(sp, stageIdx = 0) {
+  state.species = sp;
+  document.getElementById("btnCat").classList.toggle("active", sp === "cat");
+  document.getElementById("btnDog").classList.toggle("active", sp === "dog");
+  document.getElementById("speciesBadge").textContent = sp === "cat" ? "猫咪模式" : "狗狗模式";
+  populateStages(stageIdx);
+  recalc();
+}
+
+function renderCatTabs() {
+  const wrap = document.getElementById("catTabs");
+  wrap.innerHTML = "";
+  CATS.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "cat-tab" + (state.activeCat === c ? " active" : "");
+    btn.textContent = c;
+    btn.onclick = () => { state.activeCat = c; renderCatTabs(); renderIngList(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderIngList() {
+  const q = document.getElementById("ingSearch").value.trim().toLowerCase();
+  const list = document.getElementById("ingList");
+  const filtered = INGREDIENTS.filter(x =>
+    (state.activeCat === "全部" || x.cat === state.activeCat) &&
+    (!q || x.name.toLowerCase().includes(q) || x.cat.includes(q))
+  );
+  list.innerHTML = "";
+  if (!filtered.length) {
+    list.innerHTML = '<div style="padding:18px;text-align:center;color:#9ca3af;font-size:13px;">未找到匹配食材</div>';
+    return;
+  }
+  filtered.forEach(ing => {
+    const row = document.createElement("div");
+    row.className = "ing-item";
+    row.innerHTML = `
+      <div>
+        <div style="font-weight:600;">${ing.name}</div>
+        <div class="ing-meta">${ing.kcal} kcal · 蛋白${ing.pro}g · 钙${ing.ca}mg · 磷${ing.p}mg /100g</div>
+      </div>
+      <button class="ing-add" onclick="addIngredient('${ing.id}')">+ 加入</button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function addIngredient(id) {
+  const existing = state.recipe.find(r => r.id === id);
+  if (existing) {
+    const step = getIng(id).cat === "钙与补剂" ? 0.5 : 20;
+    existing.grams = Number((existing.grams + step).toFixed(2));
+    showToast(`已增加 ${getIng(id).name} 用量`);
+  } else {
+    const ing = getIng(id);
+    const defGram = ing.cat === "钙与补剂" ? 1 : (ing.cat === "内脏" ? 15 : 50);
+    state.recipe.push({ id, grams: defGram });
+    showToast(`已加入 ${ing.name}`);
+  }
+  recalc();
+}
+
+function updateGrams(idx, val) {
+  const num = Math.max(0, parseFloat(val) || 0);
+  state.recipe[idx].grams = num;
+  recalc(false);
+}
+
+function removeItem(idx) {
+  const name = getIng(state.recipe[idx].id).name;
+  state.recipe.splice(idx, 1);
+  showToast(`已移除 ${name}`);
+  recalc();
+}
+
+function clearRecipe() {
+  state.recipe = [];
+  recalc();
+  showToast("已清空当前配方");
+}
+
+function loadPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+  document.getElementById("petName").value = p.name;
+  document.getElementById("petWeight").value = p.weight;
+  state.recipe = p.items.map(x => ({ ...x }));
+  setSpecies(p.species, p.stageIdx);
+  showToast(`已加载模板：${p.name}的专属配方`);
+}
+
+function getDER() {
+  const w = Math.max(0.5, parseFloat(document.getElementById("petWeight").value) || 4);
+  const rer = 70 * Math.pow(w, 0.75);
+  const stageIdx = parseInt(document.getElementById("petStage").value) || 0;
+  const stage = STAGES[state.species][stageIdx] || STAGES[state.species][0];
+  return { rer, der: rer * stage.factor, factor: stage.factor, stageLabel: stage.label, weight: w };
+}
+
+function autoBalanceCalcium() {
+  // Compute current Ca & P excluding eggshell_powder if already present
+  let caOther = 0, pOther = 0;
+  let eggItem = state.recipe.find(x => x.id === "eggshell_powder");
+  state.recipe.forEach(item => {
+    if (item.id === "eggshell_powder") return;
+    const ing = getIng(item.id);
+    caOther += (ing.ca * item.grams) / 100;
+    pOther += (ing.p * item.grams) / 100;
+  });
+  if (pOther <= 0) {
+    showToast("请先添加肉类或食材再计算补钙量");
+    return;
+  }
+  const targetRatio = 1.25;
+  const neededCa = targetRatio * pOther - caOther;
+  if (neededCa <= 0) {
+    if (eggItem) eggItem.grams = 0;
+    showToast("当前其他食材含钙量已充足，无需额外加蛋壳粉");
+    recalc();
+    return;
+  }
+  // eggshell_powder has 380 mg Ca per 1g (38000 mg / 100g)
+  const gramsNeeded = Number((neededCa / 380).toFixed(2));
+  if (eggItem) {
+    eggItem.grams = gramsNeeded;
+  } else {
+    state.recipe.push({ id: "eggshell_powder", grams: gramsNeeded });
+  }
+  recalc();
+  showToast(`已自动配置 ${gramsNeeded}g 蛋壳粉，钙磷比精准对齐 1.25:1`);
+}
+
+function scaleToDER() {
+  const { der } = getDER();
+  let totalKcal = 0;
+  state.recipe.forEach(item => {
+    totalKcal += (getIng(item.id).kcal * item.grams) / 100;
+  });
+  if (totalKcal <= 0) {
+    showToast("当前配方热量为0，无法缩放");
+    return;
+  }
+  const mult = der / totalKcal;
+  state.recipe.forEach(item => {
+    const ing = getIng(item.id);
+    const digits = ing.cat === "钙与补剂" ? 2 : 0;
+    item.grams = Number((item.grams * mult).toFixed(digits));
+  });
+  recalc();
+  showToast(`已按每日目标热量 ${Math.round(der)} kcal 等比例缩放所有克重`);
+}
+
+function recalc(rebuildTable = true) {
+  const { rer, der, factor, stageLabel, weight } = getDER();
+  const days = parseInt(document.getElementById("prepDays").value) || 7;
+  const meals = parseInt(document.getElementById("mealsPerDay").value) || 2;
+  const petName = document.getElementById("petName").value.trim() || "毛孩子";
+
+  document.getElementById("rerVal").textContent = Math.round(rer);
+  document.getElementById("derVal").textContent = Math.round(der);
+  document.getElementById("factorDesc").textContent = `系数 ${factor} · 建议鲜食 ~${Math.round(der / 1.45)}g`;
+
+  let totG = 0, totKcal = 0, totPro = 0, totFat = 0, totWater = 0, totCa = 0, totP = 0;
+  let gMeat = 0, gOrgan = 0, gVeg = 0;
+
+  if (rebuildTable) {
+    const tbody = document.getElementById("recipeBody");
+    tbody.innerHTML = "";
+    if (!state.recipe.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#9ca3af;">请从左侧食材库点击「+ 加入」或上方选择快捷模板</td></tr>';
+    }
+    state.recipe.forEach((item, idx) => {
+      const ing = getIng(item.id);
+      const r = item.grams / 100;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="font-weight:600;">${ing.name}</td>
+        <td><span class="badge" style="background:#f3f4f6;color:#4b5563;">${ing.cat}</span></td>
+        <td class="num"><input class="gram-input" type="number" min="0" step="${ing.cat==='钙与补剂'?'0.1':'5'}" value="${item.grams}" oninput="updateGrams(${idx}, this.value)"></td>
+        <td class="num" id="rk_${idx}">${(ing.kcal * r).toFixed(1)}</td>
+        <td class="num" id="rp_${idx}">${(ing.pro * r).toFixed(1)}</td>
+        <td class="num" id="rf_${idx}">${(ing.fat * r).toFixed(1)}</td>
+        <td class="num" id="rca_${idx}">${(ing.ca * r).toFixed(1)}</td>
+        <td class="num" id="rph_${idx}">${(ing.p * r).toFixed(1)}</td>
+        <td class="no-print" style="text-align:center;"><button class="btn-danger-sm" onclick="removeItem(${idx})">删</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  state.recipe.forEach((item, idx) => {
+    const ing = getIng(item.id);
+    const r = item.grams / 100;
+    const kcal = ing.kcal * r, pro = ing.pro * r, fat = ing.fat * r, water = ing.water * r, ca = ing.ca * r, p = ing.p * r;
+    totG += item.grams; totKcal += kcal; totPro += pro; totFat += fat; totWater += water; totCa += ca; totP += p;
+    if (ing.cat === "肉类" || ing.cat === "鱼类海鲜") gMeat += item.grams;
+    else if (ing.cat === "内脏") gOrgan += item.grams;
+    else if (ing.cat === "蔬果谷物") gVeg += item.grams;
+
+    if (!rebuildTable) {
+      const elK = document.getElementById(`rk_${idx}`);
+      if (elK) {
+        elK.textContent = kcal.toFixed(1);
+        document.getElementById(`rp_${idx}`).textContent = pro.toFixed(1);
+        document.getElementById(`rf_${idx}`).textContent = fat.toFixed(1);
+        document.getElementById(`rca_${idx}`).textContent = ca.toFixed(1);
+        document.getElementById(`rph_${idx}`).textContent = p.toFixed(1);
+      }
+    }
+  });
+
+  // Update Ca:P Ratio & Gauge
+  const ratio = totP > 0 ? totCa / totP : 0;
+  document.getElementById("ratioVal").textContent = totP > 0 ? `${ratio.toFixed(2)} : 1` : "-- : 1";
+  const stEl = document.getElementById("ratioStatus");
+  const tipBox = document.getElementById("autoTip");
+  const tipText = document.getElementById("autoTipText");
+
+  if (totP <= 0) {
+    stEl.className = "ratio-status status-low";
+    stEl.textContent = "等待添加食材";
+    tipBox.className = "auto-tip warn";
+    tipText.textContent = "请添加肉类与食材开始测算钙磷比。";
+  } else if (ratio >= 1.1 && ratio <= 1.4) {
+    stEl.className = "ratio-status status-safe";
+    stEl.textContent = "理想黄金区间 (1.1~1.4)";
+    tipBox.className = "auto-tip";
+    tipText.textContent = `当前钙磷比 ${ratio.toFixed(2)}:1 处于猫狗健康黄金安全区，可直接按此备餐。`;
+  } else if (ratio < 1.1) {
+    stEl.className = "ratio-status status-low";
+    stEl.textContent = "钙含量偏低 (需补钙)";
+    const diffEgg = Math.max(0, (1.25 * totP - totCa) / 380);
+    tipBox.className = "auto-tip warn";
+    tipText.textContent = `当前钙磷比偏低！建议额外补充约 ${diffEgg.toFixed(2)}g 蛋壳粉（或点击右侧一键精准补齐）。`;
+  } else {
+    stEl.className = "ratio-status status-high";
+    stEl.textContent = "钙含量偏高 (适当减钙)";
+    tipBox.className = "auto-tip warn";
+    tipText.textContent = `当前钙磷比超过 1.4:1，建议适当减少蛋壳粉/钙粉用量，或点击一键精准回正至 1.25:1。`;
+  }
+
+  // Marker position: map 0.5 -> 0%, 1.25 -> 50%, 2.0 -> 100%
+  const pct = Math.max(2, Math.min(98, ((ratio - 0.5) / 1.5) * 100));
+  document.getElementById("barMarker").style.left = pct + "%";
+
+  // Totals & Macros
+  document.getElementById("caTotal").textContent = `${Math.round(totCa)} mg`;
+  document.getElementById("pTotal").textContent = `${Math.round(totP)} mg`;
+  document.getElementById("caPer1000").textContent = totKcal > 0 ? `每千卡 ${Math.round(totCa * 1000 / totKcal)} mg` : "每千卡 -- mg";
+  document.getElementById("pPer1000").textContent = totKcal > 0 ? `每千卡 ${Math.round(totP * 1000 / totKcal)} mg` : "每千卡 -- mg";
+
+  document.getElementById("kcalTotal").textContent = `${Math.round(totKcal)} kcal`;
+  const cov = der > 0 ? Math.round((totKcal / der) * 100) : 0;
+  document.getElementById("kcalCov").textContent = `DER 覆盖率 ${cov}%`;
+  document.getElementById("gramTotal").textContent = `${Math.round(totG)} g`;
+  document.getElementById("perMealGram").textContent = `每餐约 ${Math.round(totG / meals)} g (${meals}餐/天)`;
+
+  const dryMatter = Math.max(0.01, totG - totWater);
+  const proWet = totG > 0 ? (totPro / totG) * 100 : 0;
+  const proDry = totG > 0 ? (totPro / dryMatter) * 100 : 0;
+  const fatWet = totG > 0 ? (totFat / totG) * 100 : 0;
+  const fatDry = totG > 0 ? (totFat / dryMatter) * 100 : 0;
+  const waterPct = totG > 0 ? (totWater / totG) * 100 : 0;
+
+  document.getElementById("proVal").textContent = `${proWet.toFixed(1)}%`;
+  document.getElementById("proDry").textContent = `干基 ${proDry.toFixed(1)}% · ${totPro.toFixed(1)}g`;
+  document.getElementById("fatVal").textContent = `${fatWet.toFixed(1)}%`;
+  document.getElementById("fatDry").textContent = `干基 ${fatDry.toFixed(1)}% · ${totFat.toFixed(1)}g`;
+  document.getElementById("waterVal").textContent = `${waterPct.toFixed(1)}%`;
+  document.getElementById("waterSub").textContent = `总水分 ${totWater.toFixed(0)}g`;
+
+  const pM = totG > 0 ? Math.round((gMeat / totG) * 100) : 0;
+  const pO = totG > 0 ? Math.round((gOrgan / totG) * 100) : 0;
+  const pV = totG > 0 ? Math.round((gVeg / totG) * 100) : 0;
+  document.getElementById("structVal").textContent = `${pM}/${pO}/${pV}`;
+
+  // Shopping list
+  document.getElementById("shopTitle").textContent = `5. ${days} 天批量备餐采购清单`;
+  document.getElementById("shopTotalWeight").textContent = `总采购量 ${Math.round(totG * days)} g`;
+  const shopGrid = document.getElementById("shopGrid");
+  shopGrid.innerHTML = "";
+  state.recipe.filter(x => x.grams > 0).forEach(item => {
+    const ing = getIng(item.id);
+    const totalBatch = item.grams * days;
+    const fmtQty = totalBatch >= 1000 ? `${(totalBatch/1000).toFixed(2)} kg` : `${Number(totalBatch.toFixed(1))} g`;
+    const div = document.createElement("div");
+    div.className = "shop-item";
+    div.innerHTML = `<span>${ing.name}</span><span class="shop-qty">${fmtQty}</span>`;
+    shopGrid.appendChild(div);
+  });
+
+  // Print header
+  document.getElementById("printTitle").textContent = `${petName} (${state.species==='cat'?'猫':'狗'} · ${weight}kg) 自制鲜食配方单`;
+  document.getElementById("printSub").textContent = `阶段：${stageLabel} ｜ DER：${Math.round(der)} kcal/天 ｜ 钙磷比：${ratio.toFixed(2)}:1 ｜ 备餐周期：${days}天`;
+}
+
+function saveRecipe() {
+  const payload = {
+    species: state.species,
+    petName: document.getElementById("petName").value,
+    petWeight: document.getElementById("petWeight").value,
+    petStage: document.getElementById("petStage").value,
+    prepDays: document.getElementById("prepDays").value,
+    mealsPerDay: document.getElementById("mealsPerDay").value,
+    recipe: state.recipe
+  };
+  localStorage.setItem("pet_fresh_food_recipe_v1", JSON.stringify(payload));
+  document.getElementById("btnLoadSaved").style.display = "inline-block";
+  showToast("配方已保存到本地浏览器，下次打开可直接加载");
+}
+
+function loadSavedRecipe() {
+  const raw = localStorage.getItem("pet_fresh_food_recipe_v1");
+  if (!raw) { showToast("暂无已保存的配方"); return; }
+  try {
+    const d = JSON.parse(raw);
+    document.getElementById("petName").value = d.petName || "橘子";
+    document.getElementById("petWeight").value = d.petWeight || 4.5;
+    document.getElementById("prepDays").value = d.prepDays || 7;
+    document.getElementById("mealsPerDay").value = d.mealsPerDay || 2;
+    state.recipe = Array.isArray(d.recipe) ? d.recipe : [];
+    setSpecies(d.species || "cat", parseInt(d.petStage) || 0);
+    showToast("已恢复上次保存的配方");
+  } catch (e) {
+    showToast("读取本地配方失败");
+  }
+}
+
+function copyShoppingList() {
+  const days = parseInt(document.getElementById("prepDays").value) || 7;
+  const petName = document.getElementById("petName").value.trim() || "毛孩子";
+  const lines = [`【${petName} ${days}天自制鲜食采购清单】`];
+  state.recipe.filter(x => x.grams > 0).forEach(item => {
+    const ing = getIng(item.id);
+    const totalBatch = Number((item.grams * days).toFixed(1));
+    lines.push(`- ${ing.name}：${totalBatch} g`);
+  });
+  const text = lines.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast("采购清单已复制到剪贴板"));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("采购清单已复制到剪贴板");
+  }
+}
+
+// Init
+document.getElementById("dbCountBadge").textContent = `${INGREDIENTS.length} 种食材`;
+renderCatTabs();
+renderIngList();
+if (localStorage.getItem("pet_fresh_food_recipe_v1")) {
+  document.getElementById("btnLoadSaved").style.display = "inline-block";
+  loadSavedRecipe();
+} else {
+  loadPreset("cat_classic");
+}
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

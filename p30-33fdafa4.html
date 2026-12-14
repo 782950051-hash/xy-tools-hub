@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>祝福与纪念日卡片生成器</title>
+<style>
+  :root {
+    --bg: #f3f4f8;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #e11d48;
+    --primary-hover: #be123c;
+    --success: #059669;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: linear-gradient(135deg, #881337 0%, #be123c 55%, #e11d48 100%);
+    color: #fff;
+    padding: 15px 24px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    box-shadow: 0 4px 16px rgba(136,19,55,0.2);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 700; }
+  .brand p { font-size: 11.5px; opacity: 0.86; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 8px; border: 1px solid transparent;
+    font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: all 0.16s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-white { background: #fff; color: #9f1239; }
+  .btn-white:hover { background: #fff1f2; }
+  .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.26); }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: var(--surface-alt); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  .main-grid {
+    max-width: 1320px; width: 100%; margin: 0 auto; padding: 20px;
+    display: grid; grid-template-columns: 440px 1fr; gap: 22px; align-items: start;
+  }
+  @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+    box-shadow: 0 4px 20px rgba(15,23,42,0.05);
+  }
+  .sec-label {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    margin: 14px 0 8px; text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .sec-label:first-child { margin-top: 0; }
+
+  .occ-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .occ-btn {
+    padding: 8px 6px; border-radius: 8px; border: 1.5px solid var(--border);
+    background: #fff; font-size: 12.5px; font-weight: 600; color: var(--text);
+    cursor: pointer; font-family: inherit; transition: all 0.15s;
+  }
+  .occ-btn:hover { border-color: #fda4af; }
+  .occ-btn.active { border-color: var(--primary); background: #fff1f2; color: var(--primary); }
+
+  .theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .theme-btn {
+    border: 2px solid var(--border); border-radius: 8px; padding: 6px;
+    background: #fff; cursor: pointer; text-align: center; font-family: inherit;
+    transition: all 0.15s;
+  }
+  .theme-btn.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(225,29,72,0.16); }
+  .swatch { height: 22px; border-radius: 5px; margin-bottom: 4px; border: 1px solid rgba(0,0,0,0.08); }
+  .theme-btn span { display: block; font-size: 11px; font-weight: 600; color: var(--text); }
+
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input[type="text"], input[type="date"], textarea, select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 13px; color: var(--text); background: #fff;
+    font-family: inherit;
+  }
+  textarea { resize: vertical; min-height: 92px; line-height: 1.6; }
+  input:focus, textarea:focus, select:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(225,29,72,0.1);
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; background: var(--surface-alt); border: 1px solid var(--border);
+    border-radius: 8px; margin-bottom: 10px; font-size: 12.5px; font-weight: 600;
+  }
+  .toggle-row input { width: auto; accent-color: var(--primary); }
+
+  /* PREVIEW STAGE */
+  .stage-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .card-stage {
+    width: 100%; max-width: 480px; aspect-ratio: 1080 / 1520;
+    border-radius: 20px; overflow: hidden;
+    box-shadow: 0 22px 50px rgba(15,23,42,0.18);
+    position: relative; display: flex; flex-direction: column;
+    justify-content: space-between; align-items: center;
+    padding: 46px 38px; text-align: center;
+    transition: background 0.25s ease;
+  }
+  .frame-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+  .card-inner {
+    position: relative; z-index: 2; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  }
+  .c-badge {
+    font-size: 11px; letter-spacing: 2.5px; font-weight: 700;
+    padding: 5px 14px; border-radius: 99px; border: 1px solid currentColor;
+    opacity: 0.9; text-transform: uppercase;
+  }
+  .c-photo-box {
+    width: 146px; height: 146px; border-radius: 50%; overflow: hidden;
+    border: 3px solid currentColor; display: flex; align-items: center; justify-content: center;
+    margin: 10px 0 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    flex-shrink: 0;
+  }
+  .c-photo-box.arch { border-radius: 74px 74px 14px 14px; width: 148px; height: 164px; }
+  .c-photo-box.rounded { border-radius: 18px; width: 170px; height: 132px; }
+  .c-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .c-title { font-size: 28px; font-weight: 800; line-height: 1.25; margin-top: 6px; }
+  .c-subtitle { font-size: 13.5px; opacity: 0.82; margin-top: 6px; font-weight: 500; }
+
+  .c-counter {
+    margin: 12px 0 4px; padding: 7px 16px; border-radius: 99px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px;
+  }
+  .c-message {
+    font-size: 14px; line-height: 1.85; white-space: pre-wrap;
+    max-width: 92%; margin: 10px auto; opacity: 0.94;
+  }
+  .c-footer {
+    width: 100%; padding-top: 12px; border-top: 1px dashed currentColor;
+    opacity: 0.86; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .hint-bar { font-size: 12px; color: var(--muted); text-align: center; }
+
+  #toast-box {
+    position: fixed; right: 20px; bottom: 20px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    background: #0f172a; color: #fff; padding: 10px 15px; border-radius: 9px;
+    font-size: 12.5px; border-left: 4px solid var(--primary);
+    box-shadow: 0 8px 20px rgba(15,23,42,0.25);
+  }
+  .toast.success { border-left-color: var(--success); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">CARD</div>
+    <div>
+      <h1>祝福与纪念日卡片生成器</h1>
+      <p>6大场景 · 8套主题与装饰画框 · 本地照片上传 · 纪念天数计算 · 高清 PNG 与独立 HTML 导出</p>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-ghost" id="btnExportHtml">导出独立 HTML 贺卡</button>
+    <button class="btn btn-white" id="btnExportPng">一键导出高清 PNG</button>
+  </div>
+</header>
+
+<div class="main-grid">
+  <!-- LEFT CONTROLS -->
+  <div class="panel">
+    <div class="sec-label">1. 选择祝福场景（自动匹配示例文案）</div>
+    <div class="occ-grid" id="occGrid">
+      <button class="occ-btn active" data-occ="birthday">生日祝福</button>
+      <button class="occ-btn" data-occ="love">恋爱纪念</button>
+      <button class="occ-btn" data-occ="wedding">婚礼请柬</button>
+      <button class="occ-btn" data-occ="graduation">毕业纪念</button>
+      <button class="occ-btn" data-occ="festival">佳节祝愿</button>
+      <button class="occ-btn" data-occ="thanks">暖心感谢信</button>
+    </div>
+
+    <div class="sec-label">2. 选择视觉主题与装饰画框（8套）</div>
+    <div class="theme-grid" id="themeGrid"></div>
+
+    <div class="sec-label">3. 卡片照片与相框样式</div>
+    <div class="row-2" style="margin-bottom:10px;">
+      <button class="btn btn-outline btn-sm" id="btnUploadPhoto">上传本地照片</button>
+      <button class="btn btn-outline btn-sm" id="btnClearPhoto">使用装饰徽章</button>
+      <input type="file" id="photoInput" accept="image/*" hidden>
+    </div>
+    <div class="field">
+      <label>相框轮廓样式</label>
+      <select id="photoShape">
+        <option value="circle">经典正圆相框</option>
+        <option value="arch">优雅拱门相框</option>
+        <option value="rounded">现代圆角矩形</option>
+      </select>
+    </div>
+
+    <div class="sec-label">4. 编辑文案与落款</div>
+    <div class="row-2">
+      <div class="field">
+        <label>顶部英文/标签徽章</label>
+        <input type="text" id="inBadge">
+      </div>
+      <div class="field">
+        <label>日期显示</label>
+        <input type="text" id="inDateLabel">
+      </div>
+    </div>
+    <div class="field">
+      <label>主标题</label>
+      <input type="text" id="inTitle">
+    </div>
+    <div class="field">
+      <label>副标题 / 收件人称呼</label>
+      <input type="text" id="inSubtitle">
+    </div>
+    <div class="field">
+      <label>祝福正文（支持换行）</label>
+      <textarea id="inMessage"></textarea>
+    </div>
+    <div class="field">
+      <label>落款署名</label>
+      <input type="text" id="inSignature">
+    </div>
+
+    <div class="sec-label">5. 纪念日天数计算器</div>
+    <div class="toggle-row">
+      <span>在卡片上显示纪念天数徽章</span>
+      <input type="checkbox" id="chkCounter" checked>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>起始 / 目标日期</label>
+        <input type="date" id="inCounterDate">
+      </div>
+      <div class="field">
+        <label>文案前缀</label>
+        <input type="text" id="inCounterPrefix" value="相伴已走过">
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PREVIEW -->
+  <div class="stage-wrap">
+    <div class="card-stage" id="cardStage">
+      <svg class="frame-svg" id="frameSvg" viewBox="0 0 1080 1520" preserveAspectRatio="none"></svg>
+      <div class="card-inner">
+        <div class="c-badge" id="pvBadge"></div>
+        <div class="c-photo-box" id="pvPhotoBox"></div>
+        <div>
+          <div class="c-title" id="pvTitle"></div>
+          <div class="c-subtitle" id="pvSubtitle"></div>
+        </div>
+        <div class="c-counter" id="pvCounter"></div>
+        <div class="c-message" id="pvMessage"></div>
+        <div class="c-footer">
+          <span id="pvDate"></span>
+          <span id="pvSign"></span>
+        </div>
+      </div>
+    </div>
+    <div class="hint-bar">导出 PNG 分辨率为 1080 × 1520 超清竖版卡片，适配手机壁纸与社交分享；独立 HTML 贺卡可直接发给好友用浏览器打开。</div>
+  </div>
+</div>
+
+<div id="toast-box"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+
+  const THEMES = [
+    { id: 'gold-night', name: '鎏金黑夜', bg1: '#0f172a', bg2: '#1e1b4b', fg: '#f8fafc', accent: '#f5c76b', pillBg: 'rgba(245,199,107,0.18)', frame: 'filigree' },
+    { id: 'sakura',     name: '樱粉浪漫', bg1: '#fff1f2', bg2: '#ffe4e6', fg: '#881337', accent: '#e11d48', pillBg: 'rgba(225,29,72,0.12)', frame: 'floral' },
+    { id: 'emerald',    name: '翡翠森系', bg1: '#064e3b', bg2: '#022c22', fg: '#ecfdf5', accent: '#6ee7b7', pillBg: 'rgba(110,231,183,0.16)', frame: 'double' },
+    { id: 'cream',      name: '暖阳奶油', bg1: '#fffbeb', bg2: '#fef3c7', fg: '#451a03', accent: '#b45309', pillBg: 'rgba(180,83,9,0.12)', frame: 'arch' },
+    { id: 'crimson',    name: '朱红国风', bg1: '#991b1b', bg2: '#7f1d1d', fg: '#fef2f2', accent: '#fcd34d', pillBg: 'rgba(252,211,77,0.18)', frame: 'classic' },
+    { id: 'galaxy',     name: '星河紫梦', bg1: '#312e81', bg2: '#581c87', fg: '#f5f3ff', accent: '#f0abfc', pillBg: 'rgba(240,171,252,0.18)', frame: 'diamond' },
+    { id: 'ocean',      name: '海洋清风', bg1: '#ecfeff', bg2: '#dbeafe', fg: '#0c4a6e', accent: '#0284c7', pillBg: 'rgba(2,132,199,0.12)', frame: 'double' },
+    { id: 'vintage',    name: '复古信笺', bg1: '#f5efe6', bg2: '#e8dccb', fg: '#3f2e21', accent: '#9a5b25', pillBg: 'rgba(154,91,37,0.14)', frame: 'classic' }
+  ];
+
+  const OCCASIONS = {
+    birthday: {
+      theme: 'gold-night',
+      badge: 'HAPPY BIRTHDAY',
+      title: '祝你生日快乐',
+      subtitle: '致亲爱的阿辰 · 岁岁常欢愉',
+      message: '愿你眼底常有星光，脚下自有远方。\n新的一岁，不必匆忙，按自己的节奏盛放，\n所有的温柔与好运都如期而至。',
+      signature: '你的挚友 · 小雨',
+      dateLabel: '2026.12.05',
+      showCounter: true,
+      counterDate: '2000-12-05',
+      counterPrefix: '来到这个闪耀世界第'
+    },
+    love: {
+      theme: 'sakura',
+      badge: 'OUR ANNIVERSARY',
+      title: '纪念日快乐',
+      subtitle: '致我最爱的你 · 朝暮与年岁共往',
+      message: '谢谢你出现在我的生命里，\n把平凡的每一天都点缀得温柔而闪亮。\n往后余生，愿我们继续并肩看遍山海与晚霞。',
+      signature: '永远爱你的 · 林屿',
+      dateLabel: '2026.05.20',
+      showCounter: true,
+      counterDate: '2024-05-20',
+      counterPrefix: '相爱并肩已走过'
+    },
+    wedding: {
+      theme: 'crimson',
+      badge: 'WEDDING INVITATION',
+      title: '诚邀共赴喜宴',
+      subtitle: '周明远 & 苏念安 · 婚礼请柬',
+      message: '良缘夙缔，佳偶天成。\n谨定于公历 2026 年 10 月 18 日 11:58，\n于锦江桂花厅举行婚礼午宴，恭候各位亲友莅临见证。',
+      signature: '敬邀 · 期待与您相见',
+      dateLabel: '2026.10.18',
+      showCounter: true,
+      counterDate: '2026-10-18',
+      counterPrefix: '与婚礼之约相距'
+    },
+    graduation: {
+      theme: 'ocean',
+      badge: 'CLASS OF 2026',
+      title: '毕业快乐 · 前程似锦',
+      subtitle: '致并肩四年的同窗挚友',
+      message: '盛夏的风吹过教学楼与林荫道，\n我们在这里写下最热烈的青春注脚。\n此去山高水长，愿你保持热爱，奔赴下一场辉煌。',
+      signature: '2026 届毕业留念',
+      dateLabel: '2026.06.25',
+      showCounter: true,
+      counterDate: '2022-09-01',
+      counterPrefix: '同窗共度青春第'
+    },
+    festival: {
+      theme: 'emerald',
+      badge: 'SEASONAL GREETINGS',
+      title: '佳节安康 · 万事顺遂',
+      subtitle: '遥寄一份诚挚的节日问候',
+      message: '四时流转，佳节又至。\n愿灯火可亲、家人闲坐，\n愿你所求皆如愿，所行皆坦途，平安喜乐常伴左右。',
+      signature: '顺颂时祺 · 敬上',
+      dateLabel: '2026 佳节',
+      showCounter: false,
+      counterDate: '2026-01-01',
+      counterPrefix: '新岁已开启第'
+    },
+    thanks: {
+      theme: 'vintage',
+      badge: 'THANK YOU NOTE',
+      title: '见字如晤 · 诚挚致谢',
+      subtitle: '感谢您一直以来的支持与帮助',
+      message: '回望这段并肩同行的时光，\n每一次耐心的指点与无私的鼓励都铭记于心。\n寥寥数语难表谢意，谨以此卡祝您顺心如意、常乐安康。',
+      signature: '满怀感激 · 谨致',
+      dateLabel: '2026.12.05',
+      showCounter: false,
+      counterDate: '2025-01-01',
+      counterPrefix: '感恩相识第'
+    }
+  };
+
+  let state = {
+    occ: 'birthday',
+    themeId: 'gold-night',
+    photoDataUrl: '',
+    photoImg: null,
+    photoShape: 'circle',
+    badge: '',
+    title: '',
+    subtitle: '',
+    message: '',
+    signature: '',
+    dateLabel: '',
+    showCounter: true,
+    counterDate: '2024-05-20',
+    counterPrefix: '相伴已走过'
+  };
+
+  function showToast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    $('toast-box').appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s';
+      setTimeout(() => el.remove(), 260);
+    }, 2600);
+  }
+
+  function getTheme() {
+    return THEMES.find(t => t.id === state.themeId) || THEMES[0];
+  }
+
+  function calcDaysText() {
+    if (!state.showCounter || !state.counterDate) return '';
+    const target = new Date(state.counterDate + 'T00:00:00');
+    if (isNaN(target.getTime())) return '';
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.round((today - target) / 86400000);
+    const absDays = Math.abs(diff);
+    return `${state.counterPrefix || '纪念日第'} ${absDays} 天`;
+  }
+
+  function buildFrameSvgInner(style, accent) {
+    if (style === 'filigree') {
+      return `
+        <rect x="44" y="44" width="992" height="1432" rx="28" fill="none" stroke="${accent}" stroke-width="3" opacity="0.75"/>
+        <rect x="64" y="64" width="952" height="1392" rx="18" fill="none" stroke="${accent}" stroke-width="1.5" stroke-dasharray="10 8" opacity="0.5"/>
+        <circle cx="88" cy="88" r="10" fill="${accent}" opacity="0.8"/>
+        <circle cx="992" cy="88" r="10" fill="${accent}" opacity="0.8"/>
+        <circle cx="88" cy="1432" r="10" fill="${accent}" opacity="0.8"/>
+        <circle cx="992" cy="1432" r="10" fill="${accent}" opacity="0.8"/>
+      `;
+    }
+    if (style === 'floral') {
+      return `
+        <rect x="48" y="48" width="984" height="1424" rx="40" fill="none" stroke="${accent}" stroke-width="3" opacity="0.55"/>
+        <path d="M48 160 Q48 48 160 48 M920 48 Q1032 48 1032 160 M48 1360 Q48 1472 160 1472 M920 1472 Q1032 1472 1032 1360" fill="none" stroke="${accent}" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="110" cy="110" r="18" fill="${accent}" opacity="0.18"/>
+        <circle cx="970" cy="110" r="18" fill="${accent}" opacity="0.18"/>
+        <circle cx="110" cy="1410" r="18" fill="${accent}" opacity="0.18"/>
+        <circle cx="970" cy="1410" r="18" fill="${accent}" opacity="0.18"/>
+      `;
+    }
+    if (style === 'arch') {
+      return `
+        <path d="M60 1460 L60 420 A480 360 0 0 1 1020 420 L1020 1460 Z" fill="none" stroke="${accent}" stroke-width="3.5" opacity="0.65"/>
+        <rect x="38" y="38" width="1004" height="1444" rx="16" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.35"/>
+      `;
+    }
+    if (style === 'classic') {
+      return `
+        <rect x="42" y="42" width="996" height="1436" fill="none" stroke="${accent}" stroke-width="4" opacity="0.75"/>
+        <rect x="64" y="64" width="952" height="1392" fill="none" stroke="${accent}" stroke-width="2" opacity="0.5"/>
+        <path d="M42 120 L120 120 L120 42 M960 42 L960 120 L1038 120 M42 1400 L120 1400 L120 1478 M960 1478 L960 1400 L1038 1400" fill="none" stroke="${accent}" stroke-width="4"/>
+      `;
+    }
+    if (style === 'diamond') {
+      return `
+        <rect x="52" y="52" width="976" height="1416" rx="22" fill="none" stroke="${accent}" stroke-width="2.5" opacity="0.6"/>
+        <polygon points="540,26 566,52 540,78 514,52" fill="${accent}" opacity="0.85"/>
+        <polygon points="540,1442 566,1468 540,1494 514,1468" fill="${accent}" opacity="0.85"/>
+        <circle cx="140" cy="180" r="4" fill="${accent}" opacity="0.7"/>
+        <circle cx="940" cy="240" r="5" fill="${accent}" opacity="0.7"/>
+        <circle cx="180" cy="1320" r="5" fill="${accent}" opacity="0.6"/>
+        <circle cx="910" cy="1280" r="4" fill="${accent}" opacity="0.6"/>
+      `;
+    }
+    // double
+    return `
+      <rect x="44" y="44" width="992" height="1432" rx="26" fill="none" stroke="${accent}" stroke-width="3" opacity="0.7"/>
+      <rect x="64" y="64" width="952" height="1392" rx="18" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.45"/>
+    `;
+  }
+
+  function buildEmblemSvg(accent) {
+    return `<svg viewBox="0 0 120 120" width="76" height="76">
+      <circle cx="60" cy="60" r="48" fill="none" stroke="${accent}" stroke-width="2" stroke-dasharray="5 4" opacity="0.7"/>
+      <path d="M60 22 L68 46 L94 46 L73 61 L81 86 L60 71 L39 86 L47 61 L26 46 L52 46 Z" fill="${accent}" opacity="0.9"/>
+    </svg>`;
+  }
+
+  function renderPreview() {
+    const t = getTheme();
+    const stage = $('cardStage');
+    stage.style.background = `linear-gradient(155deg, ${t.bg1} 0%, ${t.bg2} 100%)`;
+    stage.style.color = t.fg;
+
+    $('frameSvg').innerHTML = buildFrameSvgInner(t.frame, t.accent);
+
+    const badge = $('pvBadge');
+    badge.textContent = state.badge || 'GREETING CARD';
+    badge.style.color = t.accent;
+
+    const photoBox = $('pvPhotoBox');
+    photoBox.className = 'c-photo-box ' + state.photoShape;
+    photoBox.style.borderColor = t.accent;
+    photoBox.style.background = t.pillBg;
+    if (state.photoDataUrl) {
+      photoBox.innerHTML = `<img src="${state.photoDataUrl}" alt="photo">`;
+    } else {
+      photoBox.innerHTML = buildEmblemSvg(t.accent);
+    }
+
+    $('pvTitle').textContent = state.title;
+    $('pvSubtitle').textContent = state.subtitle;
+
+    const counterEl = $('pvCounter');
+    const cText = calcDaysText();
+    if (cText) {
+      counterEl.style.display = 'inline-block';
+      counterEl.textContent = cText;
+      counterEl.style.background = t.pillBg;
+      counterEl.style.color = t.accent;
+    } else {
+      counterEl.style.display = 'none';
+    }
+
+    $('pvMessage').textContent = state.message;
+    $('pvDate').textContent = state.dateLabel;
+    $('pvSign').textContent = state.signature;
+  }
+
+  function applyOccasion(occKey) {
+    const preset = OCCASIONS[occKey];
+    if (!preset) return;
+    state.occ = occKey;
+    state.themeId = preset.theme;
+    state.badge = preset.badge;
+    state.title = preset.title;
+    state.subtitle = preset.subtitle;
+    state.message = preset.message;
+    state.signature = preset.signature;
+    state.dateLabel = preset.dateLabel;
+    state.showCounter = preset.showCounter;
+    state.counterDate = preset.counterDate;
+    state.counterPrefix = preset.counterPrefix;
+    syncInputsFromState();
+  }
+
+  function syncInputsFromState() {
+    document.querySelectorAll('.occ-btn').forEach(b => b.classList.toggle('active', b.dataset.occ === state.occ));
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === state.themeId));
+    $('inBadge').value = state.badge;
+    $('inTitle').value = state.title;
+    $('inSubtitle').value = state.subtitle;
+    $('inMessage').value = state.message;
+    $('inSignature').value = state.signature;
+    $('inDateLabel').value = state.dateLabel;
+    $('chkCounter').checked = state.showCounter;
+    $('inCounterDate').value = state.counterDate;
+    $('inCounterPrefix').value = state.counterPrefix;
+    $('photoShape').value = state.photoShape;
+    renderPreview();
+  }
+
+  // Render high-res PNG directly on Canvas 2D (1080x1520)
+  function exportHighResPng() {
+    const W = 1080, H = 1520;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const t = getTheme();
+
+    // Background gradient
+    const grad = ctx.createLinearGradient(0, 0, W * 0.4, H);
+    grad.addColorStop(0, t.bg1);
+    grad.addColorStop(1, t.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Decorative frame
+    ctx.save();
+    ctx.strokeStyle = t.accent;
+    ctx.lineWidth = 4;
+    ctx.globalAlpha = 0.72;
+    ctx.beginPath();
+    ctx.roundRect(44, 44, W - 88, H - 88, 28);
+    ctx.stroke();
+
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.45;
+    if (t.frame === 'filigree') ctx.setLineDash([12, 10]);
+    ctx.beginPath();
+    ctx.roundRect(68, 68, W - 136, H - 136, 18);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Corner ornaments
+    ctx.fillStyle = t.accent;
+    ctx.globalAlpha = 0.85;
+    [[92, 92], [W - 92, 92], [92, H - 92], [W - 92, H - 92]].forEach(([cx, cy]) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Top badge pill
+    const badgeText = (state.badge || 'GREETING CARD').toUpperCase();
+    ctx.font = 'bold 26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+    const bw = Math.min(680, ctx.measureText(badgeText).width + 72);
+    ctx.save();
+    ctx.strokeStyle = t.accent;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect((W - bw) / 2, 125, bw, 56, 28);
+    ctx.stroke();
+    ctx.fillStyle = t.accent;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(badgeText, W / 2, 153);
+    ctx.restore();
+
+    // Photo or star emblem
+    const centerX = W / 2;
+    const centerY = 390;
+    const boxW = state.photoShape === 'rounded' ? 370 : 320;
+    const boxH = state.photoShape === 'rounded' ? 286 : state.photoShape === 'arch' ? 350 : 320;
+
+    ctx.save();
+    ctx.beginPath();
+    if (state.photoShape === 'circle') {
+      ctx.arc(centerX, centerY, 160, 0, Math.PI * 2);
+    } else if (state.photoShape === 'arch') {
+      const rx = centerX - boxW / 2, ry = centerY - boxH / 2;
+      ctx.moveTo(rx, ry + boxH - 24);
+      ctx.lineTo(rx, ry + boxW / 2);
+      ctx.arc(centerX, ry + boxW / 2, boxW / 2, Math.PI, 0, false);
+      ctx.lineTo(rx + boxW, ry + boxH - 24);
+      ctx.quadraticCurveTo(rx + boxW, ry + boxH, rx + boxW - 24, ry + boxH);
+      ctx.lineTo(rx + 24, ry + boxH);
+      ctx.quadraticCurveTo(rx, ry + boxH, rx, ry + boxH - 24);
+    } else {
+      ctx.roundRect(centerX - boxW / 2, centerY - boxH / 2, boxW, boxH, 32);
+    }
+    ctx.closePath();
+    ctx.fillStyle = t.pillBg;
+    ctx.fill();
+
+    if (state.photoImg) {
+      ctx.save();
+      ctx.clip();
+      const img = state.photoImg;
+      const scale = Math.max(boxW / img.width, boxH / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, centerX - dw / 2, centerY - dh / 2, dw, dh);
+      ctx.restore();
+    } else {
+      // Draw star emblem
+      ctx.fillStyle = t.accent;
+      ctx.beginPath();
+      const spikes = 5, outerR = 72, innerR = 30;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / spikes - Math.PI / 2;
+        const sx = centerX + Math.cos(a) * r;
+        const sy = centerY + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.strokeStyle = t.accent;
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.restore();
+
+    // Title & Subtitle
+    ctx.textAlign = 'center';
+    ctx.fillStyle = t.fg;
+    ctx.font = 'bold 66px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(state.title, W / 2, 650, W - 180);
+
+    ctx.globalAlpha = 0.84;
+    ctx.font = '500 32px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(state.subtitle, W / 2, 718, W - 200);
+    ctx.globalAlpha = 1;
+
+    // Day counter pill
+    let msgStartY = 820;
+    const cText = calcDaysText();
+    if (cText) {
+      ctx.font = 'bold 30px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      const cw = Math.min(760, ctx.measureText(cText).width + 80);
+      ctx.fillStyle = t.pillBg;
+      ctx.beginPath();
+      ctx.roundRect((W - cw) / 2, 766, cw, 64, 32);
+      ctx.fill();
+      ctx.fillStyle = t.accent;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(cText, W / 2, 798);
+      ctx.textBaseline = 'alphabetic';
+      msgStartY = 898;
+    }
+
+    // Wrapped message lines
+    ctx.fillStyle = t.fg;
+    ctx.globalAlpha = 0.94;
+    ctx.font = '400 34px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+    const maxW = W - 220;
+    const lineH = 62;
+    const rawLines = (state.message || '').split('\n');
+    const wrapped = [];
+    for (const rl of rawLines) {
+      if (!rl) { wrapped.push(''); continue; }
+      let line = '';
+      for (const ch of rl) {
+        if (ctx.measureText(line + ch).width > maxW && line) {
+          wrapped.push(line);
+          line = ch;
+        } else {
+          line += ch;
+        }
+      }
+      if (line) wrapped.push(line);
+    }
+    wrapped.slice(0, 7).forEach((ln, i) => {
+      ctx.fillText(ln, W / 2, msgStartY + i * lineH);
+    });
+    ctx.globalAlpha = 1;
+
+    // Footer dashed divider & signature
+    ctx.save();
+    ctx.strokeStyle = t.fg;
+    ctx.globalAlpha = 0.45;
+    ctx.setLineDash([8, 8]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(110, H - 180);
+    ctx.lineTo(W - 110, H - 180);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = t.fg;
+    ctx.globalAlpha = 0.88;
+    ctx.font = '600 30px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(state.dateLabel, 110, H - 122);
+    ctx.textAlign = 'right';
+    ctx.fillText(state.signature, W - 110, H - 122);
+
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.title || '祝福卡片'}_1080x1520.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('已导出 1080×1520 超清 PNG 卡片', 'success');
+    }, 'image/png');
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function exportStandaloneHtml() {
+    const t = getTheme();
+    const cText = calcDaysText();
+    const photoContent = state.photoDataUrl
+      ? `<img src="${state.photoDataUrl}" alt="photo" style="width:100%;height:100%;object-fit:cover;display:block;">`
+      : buildEmblemSvg(t.accent);
+    const radiusCss = state.photoShape === 'arch'
+      ? 'border-radius:74px 74px 14px 14px;width:152px;height:168px;'
+      : state.photoShape === 'rounded'
+      ? 'border-radius:18px;width:176px;height:136px;'
+      : 'border-radius:50%;width:150px;height:150px;';
+
+    const html = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(state.title)} — 专属电子贺卡</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .card {
+    width: 100%; max-width: 460px; aspect-ratio: 1080 / 1520;
+    border-radius: 22px; overflow: hidden; position: relative;
+    background: linear-gradient(155deg, ${t.bg1} 0%, ${t.bg2} 100%);
+    color: ${t.fg}; padding: 44px 36px; text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    animation: rise 0.7s ease both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: none; } }
+  .frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .inner { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+  .badge { font-size: 11px; letter-spacing: 2.5px; font-weight: 700; padding: 5px 14px; border-radius: 99px; border: 1px solid ${t.accent}; color: ${t.accent}; }
+  .photo { ${radiusCss} overflow: hidden; border: 3px solid ${t.accent}; background: ${t.pillBg}; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
+  h1 { font-size: 28px; font-weight: 800; line-height: 1.25; }
+  .sub { font-size: 13.5px; opacity: 0.84; margin-top: 6px; }
+  .counter { padding: 7px 16px; border-radius: 99px; background: ${t.pillBg}; color: ${t.accent}; font-size: 12.5px; font-weight: 700; }
+  .msg { font-size: 14px; line-height: 1.85; white-space: pre-wrap; max-width: 92%; opacity: 0.94; }
+  .foot { width: 100%; padding-top: 12px; border-top: 1px dashed currentColor; opacity: 0.86; font-size: 12.5px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <svg class="frame" viewBox="0 0 1080 1520" preserveAspectRatio="none">${buildFrameSvgInner(t.frame, t.accent)}</svg>
+    <div class="inner">
+      <div class="badge">${esc(state.badge)}</div>
+      <div class="photo">${photoContent}</div>
+      <div>
+        <h1>${esc(state.title)}</h1>
+        <div class="sub">${esc(state.subtitle)}</div>
+      </div>
+      ${cText ? `<div class="counter">${esc(cText)}</div>` : ''}
+      <div class="msg">${esc(state.message)}</div>
+      <div class="foot"><span>${esc(state.dateLabel)}</span><span>${esc(state.signature)}</span></div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${state.title || '电子贺卡'}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('已导出独立可分享 HTML 电子贺卡', 'success');
+  }
+
+  // Init theme grid
+  const tg = $('themeGrid');
+  THEMES.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'theme-btn';
+    btn.dataset.theme = t.id;
+    btn.innerHTML = `<div class="swatch" style="background:linear-gradient(135deg,${t.bg1} 55%,${t.accent} 100%);"></div><span>${t.name}</span>`;
+    btn.addEventListener('click', () => {
+      state.themeId = t.id;
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === t.id));
+      renderPreview();
+    });
+    tg.appendChild(btn);
+  });
+
+  // Occasion buttons
+  document.querySelectorAll('.occ-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyOccasion(btn.dataset.occ);
+      showToast('已切换场景：' + btn.textContent);
+    });
+  });
+
+  // Photo upload
+  $('btnUploadPhoto').addEventListener('click', () => $('photoInput').click());
+  $('photoInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const dataUrl = String(ev.target.result || '');
+      const img = new Image();
+      img.onload = () => {
+        state.photoDataUrl = dataUrl;
+        state.photoImg = img;
+        renderPreview();
+        showToast('照片已嵌入卡片预览', 'success');
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  $('btnClearPhoto').addEventListener('click', () => {
+    state.photoDataUrl = '';
+    state.photoImg = null;
+    renderPreview();
+    showToast('已切换回装饰徽章');
+  });
+
+  $('photoShape').addEventListener('change', () => {
+    state.photoShape = $('photoShape').value;
+    renderPreview();
+  });
+
+  // Text & counter inputs
+  [
+    ['inBadge', 'badge'], ['inTitle', 'title'], ['inSubtitle', 'subtitle'],
+    ['inMessage', 'message'], ['inSignature', 'signature'], ['inDateLabel', 'dateLabel'],
+    ['inCounterDate', 'counterDate'], ['inCounterPrefix', 'counterPrefix']
+  ].forEach(([id, key]) => {
+    $(id).addEventListener('input', () => {
+      state[key] = $(id).value;
+      renderPreview();
+    });
+  });
+
+  $('chkCounter').addEventListener('change', () => {
+    state.showCounter = $('chkCounter').checked;
+    renderPreview();
+  });
+
+  $('btnExportPng').addEventListener('click', exportHighResPng);
+  $('btnExportHtml').addEventListener('click', exportStandaloneHtml);
+
+  applyOccasion('birthday');
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

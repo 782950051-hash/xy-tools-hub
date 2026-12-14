@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨境电商多币种利润定价器 · Amazon / Shopee / TikTok / 独立站</title>
+<style>
+:root {
+  --primary: #0F766E;
+  --primary-soft: #F0FDFA;
+  --accent: #0284C7;
+  --warn: #D97706;
+  --danger: #DC2626;
+  --bg: #F3F6F9;
+  --card: #FFFFFF;
+  --border: #E2E8F0;
+  --text: #0F172A;
+  --muted: #64748B;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+.topbar {
+  background: #0F172A;
+  color: #FFF;
+  padding: 14px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 11px; }
+.logo {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: linear-gradient(135deg, #14B8A6, #0284C7);
+  color: #FFF; font-weight: 800; font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand h1 { font-size: 17px; font-weight: 800; }
+.brand span { font-size: 11.5px; color: #94A3B8; display: block; }
+.fx-bar {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+.fx-chip {
+  background: rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 7px; padding: 4px 8px;
+  display: flex; align-items: center; gap: 5px; font-size: 12px;
+}
+.fx-chip input {
+  width: 54px; background: rgba(255,255,255,0.14); border: none; color: #FFF;
+  border-radius: 4px; padding: 2px 5px; font-size: 12px; text-align: right; outline: none;
+}
+
+.container { max-width: 1220px; margin: 0 auto; padding: 20px 20px 60px; }
+.preset-bar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 10px; margin-bottom: 16px;
+}
+.presets, .modes { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill-btn {
+  border: 1px solid var(--border); background: #FFF; color: #334155;
+  padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+.pill-btn:hover { border-color: #99F6E4; }
+.pill-btn.active { background: var(--primary); color: #FFF; border-color: var(--primary); }
+.mode-btn.active { background: var(--accent); color: #FFF; border-color: var(--accent); }
+
+.grid-main {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 18px 20px;
+}
+.card-h {
+  font-size: 14.5px; font-weight: 700; margin-bottom: 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 10px; border-bottom: 1px solid #F1F5F9;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: 12px; font-weight: 600; color: #475569; display: flex; justify-content: space-between; }
+.input, .select {
+  width: 100%; border: 1px solid #CBD5E1; border-radius: 8px;
+  padding: 8px 10px; font-size: 13.5px; font-family: inherit; outline: none;
+}
+.input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,0.1); }
+.input-highlight { background: #F0FDFA; border-color: #14B8A6; font-weight: 700; font-size: 15px; }
+
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px;
+}
+.kpi {
+  background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px;
+}
+.kpi.hero { background: linear-gradient(135deg, #0F766E, #0D9488); color: #FFF; border: none; }
+.kpi.hero .kpi-l, .kpi.hero .kpi-s { color: rgba(255,255,255,0.85); }
+.kpi-l { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.kpi-v { font-size: 24px; font-weight: 800; line-height: 1.2; }
+.kpi-s { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+.stack-bar {
+  height: 18px; border-radius: 99px; overflow: hidden; display: flex;
+  background: #E2E8F0; margin: 10px 0 12px;
+}
+.stack-seg { height: 100%; transition: width .25s; }
+.breakdown-list { display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+.bd-row { display: flex; justify-content: space-between; align-items: center; }
+.bd-left { display: flex; align-items: center; gap: 7px; color: #334155; }
+.dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+.btn {
+  border: none; border-radius: 8px; padding: 9px 15px; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: opacity .15s;
+}
+.btn:hover { opacity: 0.9; }
+.btn-primary { background: var(--primary); color: #FFF; }
+.btn-outline { background: #FFF; color: #334155; border: 1px solid var(--border); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 10px; border-bottom: 1px solid #F1F5F9; text-align: right; white-space: nowrap; }
+th { background: #F8FAFC; color: #475569; font-weight: 700; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+.tag-good { background: #DCFCE7; color: #166534; padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 12px; }
+.tag-mid { background: #FEF3C7; color: #92400E; padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 12px; }
+.tag-bad { background: #FEE2E2; color: #991B1B; padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 12px; }
+
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: #0F172A; color: #FFF; padding: 11px 18px;
+  border-radius: 9px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  opacity: 0; pointer-events: none; transform: translateY(10px); transition: all .25s; z-index: 99;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 920px) {
+  .grid-main { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">FX</div>
+    <div>
+      <h1>跨境电商多币种利润定价器</h1>
+      <span>Amazon / Shopee / TikTok / 独立站 · 正向测算 & 逆向定价</span>
+    </div>
+  </div>
+  <div class="fx-bar" id="fxBar"></div>
+</header>
+
+<div class="container">
+  <div class="preset-bar">
+    <div class="presets" id="presetBtns"></div>
+    <div class="modes">
+      <button class="pill-btn mode-btn active" data-mode="forward">正向测算：按售价算利润</button>
+      <button class="pill-btn mode-btn" data-mode="reverse">逆向定价：按目标利润率算售价</button>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <section class="card">
+      <div class="card-h">
+        <span>成本与平台参数录入</span>
+        <span id="presetHint" style="font-size:12px; color:var(--muted); font-weight:500;">当前预设：Amazon 美区 FBA</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>SKU / 产品名称</label>
+          <input class="input" id="inpSku" value="磁吸桌面无线充支架">
+        </div>
+        <div class="field">
+          <label>结算币种</label>
+          <select class="select" id="inpCurrency">
+            <option value="USD">USD 美元 ($)</option>
+            <option value="EUR">EUR 欧元 (€)</option>
+            <option value="GBP">GBP 英镑 (£)</option>
+            <option value="JPY">JPY 日元 (¥)</option>
+            <option value="SGD">SGD 新币 (S$)</option>
+          </select>
+        </div>
+
+        <div class="field full" id="forwardBox">
+          <label>计划前台售价（<span class="cur-sym">$</span>）</label>
+          <input class="input input-highlight" id="inpPrice" type="number" step="0.01" value="29.99">
+        </div>
+
+        <div class="field full" id="reverseBox" style="display:none;">
+          <label>目标净利润率（%）</label>
+          <input class="input input-highlight" id="inpTargetMargin" type="number" step="0.5" value="22">
+        </div>
+
+        <div class="field">
+          <label>采购成本 COGS（人民币 ¥）</label>
+          <input class="input" id="inpCogs" type="number" step="0.1" value="38">
+        </div>
+        <div class="field">
+          <label>头程物流费（人民币 ¥/件）</label>
+          <input class="input" id="inpFirstLeg" type="number" step="0.1" value="14.5">
+        </div>
+        <div class="field">
+          <label>尾程配送 / FBA 运费（<span class="cur-sym">$</span>）</label>
+          <input class="input" id="inpLastLeg" type="number" step="0.01" value="5.45">
+        </div>
+        <div class="field">
+          <label>包装/贴标/月仓储杂费（人民币 ¥）</label>
+          <input class="input" id="inpMisc" type="number" step="0.1" value="4.0">
+        </div>
+        <div class="field">
+          <label>平台佣金率（%）</label>
+          <input class="input" id="inpCommission" type="number" step="0.1" value="15">
+        </div>
+        <div class="field">
+          <label>广告费占比 ACOS/TACOS（%）</label>
+          <input class="input" id="inpAcos" type="number" step="0.1" value="12">
+        </div>
+        <div class="field">
+          <label>退货 / 损耗预估率（%）</label>
+          <input class="input" id="inpReturn" type="number" step="0.1" value="5">
+        </div>
+        <div class="field">
+          <label>支付 / 汇损 / 提现费率（%）</label>
+          <input class="input" id="inpPayFee" type="number" step="0.1" value="1.5">
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn btn-primary" id="btnAddSku" style="flex:1;">加入下方多 SKU 对比表</button>
+        <button class="btn btn-outline" id="btnResetFx">重置参考汇率</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <span>单件盈利结构实时分析</span>
+        <span id="healthBadge" class="tag-good">健康盈利</span>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div style="font-size:12.5px; font-weight:700; color:#475569;">售价构成拆解（占营收比例）</div>
+      <div class="stack-bar" id="stackBar"></div>
+      <div class="breakdown-list" id="breakdownList"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-h">
+      <span>多 SKU 盈利对比清单（共 <span id="skuCount">0</span> 款）</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" id="btnExportCsv">导出 CSV 表格</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU 名称</th>
+            <th>平台</th>
+            <th>售价</th>
+            <th>总成本(¥)</th>
+            <th>单件净利(¥)</th>
+            <th>净利率</th>
+            <th>ROI</th>
+            <th>保本ACOS</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="skuTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "cb_pricing_tool_v1";
+const DEFAULT_RATES = { USD: 7.25, EUR: 7.85, GBP: 9.18, JPY: 0.048, SGD: 5.38 };
+const SYMBOLS = { USD: "$", EUR: "€", GBP: "£", JPY: "¥", SGD: "S$" };
+
+const PRESETS = [
+  { id: "amazon", name: "Amazon FBA", cur: "USD", commission: 15, payFee: 1.5, acos: 12, ret: 5, lastLeg: 5.45, price: 29.99 },
+  { id: "shopee", name: "Shopee 东南亚", cur: "SGD", commission: 8.5, payFee: 2.0, acos: 8, ret: 3, lastLeg: 2.2, price: 24.9 },
+  { id: "tiktok", name: "TikTok Shop", cur: "GBP", commission: 9, payFee: 1.8, acos: 15, ret: 6, lastLeg: 3.6, price: 22.99 },
+  { id: "dtc", name: "独立站 DTC", cur: "USD", commission: 2.9, payFee: 1.5, acos: 22, ret: 4, lastLeg: 6.5, price: 39.9 }
+];
+
+let rates = { ...DEFAULT_RATES };
+let currentPreset = PRESETS[0];
+let mode = "forward";
+let skuList = loadSkus();
+
+function defaultSkus() {
+  return [
+    { id: "s1", sku: "磁吸桌面无线充支架", platform: "Amazon FBA", cur: "USD", price: 29.99, cogs: 38, firstLeg: 14.5, lastLeg: 5.45, misc: 4, commission: 15, acos: 12, ret: 5, payFee: 1.5 },
+    { id: "s2", sku: "便携折叠化妆镜 LED", platform: "TikTok Shop", cur: "GBP", price: 22.99, cogs: 28, firstLeg: 11, lastLeg: 3.6, misc: 3.5, commission: 9, acos: 15, ret: 6, payFee: 1.8 },
+    { id: "s3", sku: "硅胶厨房防油收纳垫", platform: "Shopee 东南亚", cur: "SGD", price: 19.9, cogs: 18, firstLeg: 7.5, lastLeg: 2.1, misc: 2.5, commission: 8.5, acos: 8, ret: 3, payFee: 2.0 }
+  ];
+}
+
+function loadSkus() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (Array.isArray(p) && p.length) return p;
+    }
+  } catch (e) {}
+  return defaultSkus();
+}
+
+function saveSkus() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(skuList));
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function renderFxBar() {
+  const bar = document.getElementById("fxBar");
+  bar.innerHTML = Object.keys(rates).map(cur => `
+    <div class="fx-chip">
+      <span>1 ${cur} =</span>
+      <input type="number" step="0.001" data-cur="${cur}" value="${rates[cur]}">
+      <span>¥</span>
+    </div>
+  `).join("");
+  bar.querySelectorAll("input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const v = parseFloat(inp.value);
+      if (v > 0) { rates[inp.dataset.cur] = v; recalc(); renderSkuTable(); }
+    });
+  });
+}
+
+function renderPresets() {
+  const box = document.getElementById("presetBtns");
+  box.innerHTML = PRESETS.map(p => `<button class="pill-btn${p.id===currentPreset.id?' active':''}" data-id="${p.id}">${p.name}</button>`).join("");
+  box.querySelectorAll(".pill-btn").forEach(btn => {
+    btn.onclick = () => {
+      currentPreset = PRESETS.find(x => x.id === btn.dataset.id);
+      box.querySelectorAll(".pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.getElementById("inpCurrency").value = currentPreset.cur;
+      document.getElementById("inpCommission").value = currentPreset.commission;
+      document.getElementById("inpPayFee").value = currentPreset.payFee;
+      document.getElementById("inpAcos").value = currentPreset.acos;
+      document.getElementById("inpReturn").value = currentPreset.ret;
+      document.getElementById("inpLastLeg").value = currentPreset.lastLeg;
+      document.getElementById("inpPrice").value = currentPreset.price;
+      document.getElementById("presetHint").textContent = "当前预设：" + currentPreset.name;
+      recalc();
+      showToast("已应用平台预设：" + currentPreset.name);
+    };
+  });
+}
+
+function readInputs() {
+  const num = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+  return {
+    sku: document.getElementById("inpSku").value.trim() || "未命名SKU",
+    platform: currentPreset.name,
+    cur: document.getElementById("inpCurrency").value,
+    price: num("inpPrice"),
+    targetMargin: parseFloat(document.getElementById("inpTargetMargin").value) || 0,
+    cogs: num("inpCogs"),
+    firstLeg: num("inpFirstLeg"),
+    lastLeg: num("inpLastLeg"),
+    misc: num("inpMisc"),
+    commission: num("inpCommission"),
+    acos: num("inpAcos"),
+    ret: num("inpReturn"),
+    payFee: num("inpPayFee")
+  };
+}
+
+function computeMetrics(d, useReverse=false) {
+  const rate = rates[d.cur] || 7.25;
+  const fixedCostCny = d.cogs + d.firstLeg + d.misc + d.lastLeg * rate;
+  const varRate = (d.commission + d.acos + d.ret + d.payFee) / 100;
+
+  let priceFx = d.price;
+  let invalidReverse = false;
+  if (useReverse) {
+    const denom = 1 - varRate - (d.targetMargin / 100);
+    if (denom <= 0.01) {
+      invalidReverse = true;
+      priceFx = 0;
+    } else {
+      priceFx = (fixedCostCny / rate) / denom;
+    }
+  }
+
+  const revCny = priceFx * rate;
+  const commCny = revCny * (d.commission / 100);
+  const acosCny = revCny * (d.acos / 100);
+  const retCny = revCny * (d.ret / 100);
+  const payCny = revCny * (d.payFee / 100);
+  const lastLegCny = d.lastLeg * rate;
+  const totalCostCny = fixedCostCny + commCny + acosCny + retCny + payCny;
+  const profitCny = revCny - totalCostCny;
+  const profitFx = rate ? profitCny / rate : 0;
+  const margin = revCny > 0 ? (profitCny / revCny) * 100 : 0;
+  const capitalCny = d.cogs + d.firstLeg + d.misc;
+  const roi = capitalCny > 0 ? (profitCny / capitalCny) * 100 : 0;
+  const breakevenDenom = 1 - varRate;
+  const breakevenFx = breakevenDenom > 0.01 ? (fixedCostCny / rate) / breakevenDenom : 0;
+  const breakevenAcos = revCny > 0 ? Math.max(0, (1 - (fixedCostCny / revCny) - ((d.commission + d.ret + d.payFee) / 100)) * 100) : 0;
+
+  return {
+    rate, sym: SYMBOLS[d.cur] || "$", priceFx, revCny,
+    cogsCny: d.cogs, firstLegCny: d.firstLeg, lastLegCny, miscCny: d.misc,
+    commCny, acosCny, retCny, payCny,
+    totalCostCny, profitCny, profitFx, margin, roi, breakevenFx, breakevenAcos, invalidReverse
+  };
+}
+
+function recalc() {
+  const d = readInputs();
+  document.querySelectorAll(".cur-sym").forEach(el => el.textContent = SYMBOLS[d.cur] || "$");
+  const m = computeMetrics(d, mode === "reverse");
+
+  const badge = document.getElementById("healthBadge");
+  if (m.invalidReverse) {
+    badge.className = "tag-bad"; badge.textContent = "费率+目标利润率超过100%";
+  } else if (m.margin >= 20) {
+    badge.className = "tag-good"; badge.textContent = "优质高毛利";
+  } else if (m.margin >= 10) {
+    badge.className = "tag-mid"; badge.textContent = "利润尚可";
+  } else {
+    badge.className = "tag-bad"; badge.textContent = "低利/亏损预警";
+  }
+
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="kpi hero">
+      <div class="kpi-l">${mode === "reverse" ? "建议前台售价" : "单件净利润"}</div>
+      <div class="kpi-v">${mode === "reverse" ? (m.invalidReverse ? "无解" : `${m.sym}${m.priceFx.toFixed(2)}`) : `¥ ${m.profitCny.toFixed(2)}`}</div>
+      <div class="kpi-s">${mode === "reverse" ? `折合人民币 ¥ ${m.revCny.toFixed(2)} ｜ 单件净利 ¥ ${m.profitCny.toFixed(2)}` : `外币净利 ${m.sym}${m.profitFx.toFixed(2)} ｜ 营收 ¥ ${m.revCny.toFixed(2)}`}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">销售净利润率 / ROI</div>
+      <div class="kpi-v" style="color:${m.margin>=15?'var(--primary)':(m.margin>=0?'var(--warn)':'var(--danger)')};">${m.margin.toFixed(1)}%</div>
+      <div class="kpi-s">资金回报率 ROI：<strong>${m.roi.toFixed(1)}%</strong></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">保本售价（盈亏平衡）</div>
+      <div class="kpi-v">${m.sym}${m.breakevenFx.toFixed(2)}</div>
+      <div class="kpi-s">折合 ¥ ${(m.breakevenFx * m.rate).toFixed(2)}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">保本广告比（盈亏 ACOS）</div>
+      <div class="kpi-v">${m.breakevenAcos.toFixed(1)}%</div>
+      <div class="kpi-s">当前设置广告占比 ${d.acos}%</div>
+    </div>
+  `;
+
+  const segs = [
+    { label: "采购与杂费 (COGS+包装)", val: m.cogsCny + m.miscCny, color: "#0284C7" },
+    { label: "头程 + 尾程物流", val: m.firstLegCny + m.lastLegCny, color: "#6366F1" },
+    { label: "平台佣金 + 支付费", val: m.commCny + m.payCny, color: "#F59E0B" },
+    { label: "广告费 + 退货损耗", val: m.acosCny + m.retCny, color: "#EC4899" },
+    { label: "单件净利润", val: Math.max(0, m.profitCny), color: "#10B981" }
+  ];
+  const base = Math.max(1, m.revCny);
+  document.getElementById("stackBar").innerHTML = segs.map(s =>
+    `<div class="stack-seg" style="width:${Math.min(100, (s.val / base) * 100).toFixed(1)}%; background:${s.color};" title="${s.label}"></div>`
+  ).join("");
+
+  document.getElementById("breakdownList").innerHTML = segs.map(s => `
+    <div class="bd-row">
+      <div class="bd-left"><span class="dot" style="background:${s.color};"></span><span>${s.label}</span></div>
+      <div><strong>¥ ${s.val.toFixed(2)}</strong> <span style="color:var(--muted); font-size:12px;">(${((s.val / base) * 100).toFixed(1)}%)</span></div>
+    </div>
+  `).join("");
+}
+
+function renderSkuTable() {
+  document.getElementById("skuCount").textContent = skuList.length;
+  const tbody = document.getElementById("skuTableBody");
+  tbody.innerHTML = skuList.map(item => {
+    const m = computeMetrics(item, false);
+    const cls = m.margin >= 20 ? "tag-good" : (m.margin >= 10 ? "tag-mid" : "tag-bad");
+    return `
+      <tr>
+        <td><strong>${escapeHtml(item.sku)}</strong></td>
+        <td>${escapeHtml(item.platform)}</td>
+        <td>${m.sym}${item.price.toFixed(2)} (${item.cur})</td>
+        <td>¥${m.totalCostCny.toFixed(2)}</td>
+        <td style="font-weight:700; color:${m.profitCny>=0?'#0F766E':'#DC2626'};">¥${m.profitCny.toFixed(2)}</td>
+        <td><span class="${cls}">${m.margin.toFixed(1)}%</span></td>
+        <td>${m.roi.toFixed(0)}%</td>
+        <td>${m.breakevenAcos.toFixed(1)}%</td>
+        <td>
+          <button class="btn btn-outline btn-sm" data-load="${item.id}">载入</button>
+          <button class="btn btn-outline btn-sm" data-del="${item.id}" style="color:#DC2626;">删</button>
+        </td>
+      </tr>`;
+  }).join("");
+
+  tbody.querySelectorAll("[data-load]").forEach(btn => {
+    btn.onclick = () => {
+      const it = skuList.find(x => x.id === btn.dataset.load);
+      if (!it) return;
+      document.getElementById("inpSku").value = it.sku;
+      document.getElementById("inpCurrency").value = it.cur;
+      document.getElementById("inpPrice").value = it.price;
+      document.getElementById("inpCogs").value = it.cogs;
+      document.getElementById("inpFirstLeg").value = it.firstLeg;
+      document.getElementById("inpLastLeg").value = it.lastLeg;
+      document.getElementById("inpMisc").value = it.misc;
+      document.getElementById("inpCommission").value = it.commission;
+      document.getElementById("inpAcos").value = it.acos;
+      document.getElementById("inpReturn").value = it.ret;
+      document.getElementById("inpPayFee").value = it.payFee;
+      recalc();
+      showToast("已载入 SKU：" + it.sku);
+    };
+  });
+  tbody.querySelectorAll("[data-del]").forEach(btn => {
+    btn.onclick = () => {
+      skuList = skuList.filter(x => x.id !== btn.dataset.del);
+      saveSkus(); renderSkuTable(); showToast("已删除该 SKU");
+    };
+  });
+}
+
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.onclick = () => {
+    mode = btn.dataset.mode;
+    document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b === btn));
+    document.getElementById("forwardBox").style.display = mode === "forward" ? "flex" : "none";
+    document.getElementById("reverseBox").style.display = mode === "reverse" ? "flex" : "none";
+    recalc();
+  };
+});
+
+["inpSku","inpCurrency","inpPrice","inpTargetMargin","inpCogs","inpFirstLeg","inpLastLeg","inpMisc","inpCommission","inpAcos","inpReturn","inpPayFee"].forEach(id => {
+  document.getElementById(id).addEventListener("input", recalc);
+});
+
+document.getElementById("btnAddSku").onclick = () => {
+  const d = readInputs();
+  const m = computeMetrics(d, mode === "reverse");
+  if (mode === "reverse" && m.invalidReverse) { showToast("目标利润率过高，无法加入对比"); return; }
+  const priceToSave = mode === "reverse" ? Number(m.priceFx.toFixed(2)) : d.price;
+  skuList.unshift({
+    id: "sku_" + Date.now(), sku: d.sku, platform: d.platform, cur: d.cur, price: priceToSave,
+    cogs: d.cogs, firstLeg: d.firstLeg, lastLeg: d.lastLeg, misc: d.misc,
+    commission: d.commission, acos: d.acos, ret: d.ret, payFee: d.payFee
+  });
+  saveSkus(); renderSkuTable(); showToast("已加入多 SKU 对比表");
+};
+
+document.getElementById("btnResetFx").onclick = () => {
+  rates = { ...DEFAULT_RATES };
+  renderFxBar(); recalc(); renderSkuTable(); showToast("已重置默认参考汇率");
+};
+
+document.getElementById("btnExportCsv").onclick = () => {
+  const header = ["SKU名称","平台","币种","售价","总成本(CNY)","单件净利(CNY)","净利率(%)","ROI(%)","保本ACOS(%)"];
+  const rows = skuList.map(it => {
+    const m = computeMetrics(it, false);
+    return [it.sku, it.platform, it.cur, it.price.toFixed(2), m.totalCostCny.toFixed(2), m.profitCny.toFixed(2), m.margin.toFixed(1), m.roi.toFixed(1), m.breakevenAcos.toFixed(1)];
+  });
+  const csv = "\uFEFF" + [header, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "跨境电商多SKU利润对比.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("已导出 UTF-8 CSV 表格（Excel 直接打开无乱码）");
+};
+
+renderFxBar();
+renderPresets();
+recalc();
+renderSkuTable();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
