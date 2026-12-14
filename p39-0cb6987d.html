@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>租房看房对比打分与避坑计算器</title>
+<style>
+  :root {
+    --bg: #f4f7f6;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #0f766e;
+    --primary-light: #14b8a6;
+    --primary-bg: #f0fdfa;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  header {
+    background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+    color: #fff;
+    padding: 20px 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(15, 118, 110, 0.18);
+  }
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .header-title h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+  .header-title p { font-size: 13px; opacity: 0.88; margin-top: 4px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #115e59; }
+  .btn-white { background: #fff; color: var(--primary); }
+  .btn-white:hover { background: #f0fdfa; }
+  .btn-ghost-white { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+  .btn-ghost-white:hover { background: rgba(255,255,255,0.25); }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-danger-outline { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
+  .btn-danger-outline:hover { background: var(--danger-bg); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .kpi-val { font-size: 22px; font-weight: 700; margin-top: 6px; color: var(--text); }
+  .kpi-sub { font-size: 12px; color: var(--primary); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: #e2e8f0;
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 120px;
+    border: none;
+    background: transparent;
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.16s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .card-title { font-size: 16px; font-weight: 700; }
+  .card-desc { font-size: 12px; color: var(--muted); }
+
+  .weights-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  .weight-item {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .weight-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .weight-val { color: var(--primary); }
+  input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+  .apt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .apt-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    position: relative;
+    transition: border-color 0.15s;
+  }
+  .apt-card.top-pick { border: 2px solid var(--primary); background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 38%); }
+  .apt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: var(--text);
+    margin-right: 6px;
+  }
+  .top-pick .rank-badge { background: var(--primary); color: #fff; }
+  .apt-name { font-size: 16px; font-weight: 700; display: inline; }
+  .apt-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .score-box {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .score-num { font-size: 26px; font-weight: 800; color: var(--primary); line-height: 1; }
+  .score-unit { font-size: 11px; color: var(--muted); }
+
+  .price-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 10px;
+    margin: 12px 0;
+    border: 1px solid var(--border);
+  }
+  .price-cell label { display: block; font-size: 11px; color: var(--muted); }
+  .price-cell strong { font-size: 14px; color: var(--text); }
+  .price-cell strong.real-cost { color: var(--danger); }
+
+  .dim-bars { display: flex; flex-direction: column; gap: 7px; margin: 12px 0; }
+  .dim-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .dim-label { width: 44px; color: var(--muted); flex-shrink: 0; }
+  .dim-track { flex: 1; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .dim-fill { height: 100%; background: var(--primary-light); border-radius: 99px; }
+  .dim-score { width: 28px; text-align: right; font-weight: 700; color: var(--text); }
+
+  .tags-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+  .tag { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; }
+  .tag.pro { background: var(--success-bg); color: var(--success); }
+  .tag.con { background: var(--danger-bg); color: var(--danger); }
+
+  .apt-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; flex-wrap: wrap; }
+
+  .compare-bars { display: flex; flex-direction: column; gap: 10px; }
+  .cmp-row { display: grid; grid-template-columns: 150px 1fr 90px; align-items: center; gap: 10px; font-size: 13px; }
+  .cmp-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cmp-track { height: 16px; background: #f1f5f9; border-radius: 8px; overflow: hidden; position: relative; }
+  .cmp-fill { height: 100%; background: linear-gradient(90deg, #0f766e, #14b8a6); border-radius: 8px; }
+  .cmp-val { text-align: right; font-weight: 700; color: var(--primary); }
+
+  /* Calculator */
+  .calc-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+  }
+  .calc-summary {
+    background: linear-gradient(160deg, #0f766e 0%, #134e4a 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .calc-big { font-size: 32px; font-weight: 800; letter-spacing: 0.5px; }
+  .calc-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.2); }
+  .calc-row:last-child { border-bottom: none; }
+  .stack-bar { height: 14px; border-radius: 99px; overflow: hidden; display: flex; background: rgba(255,255,255,0.2); margin-top: 4px; }
+  .stack-rent { background: #5eead4; }
+  .stack-hidden { background: #fbbf24; }
+
+  /* Checklist */
+  .progress-wrap { margin-bottom: 16px; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; flex-wrap: wrap; gap: 8px; }
+  .progress-bar { height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #0f766e, #10b981); border-radius: 99px; transition: width 0.25s; }
+  .check-cat { margin-bottom: 16px; }
+  .check-cat-title { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+  .check-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: #fff;
+  }
+  .check-item.status-ok { background: #f0fdf4; border-color: #bbf7d0; }
+  .check-item.status-issue { background: #fef2f2; border-color: #fecaca; }
+  .status-pills { display: flex; gap: 4px; }
+  .pill {
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .pill.active-todo { background: #f1f5f9; color: var(--text); border-color: #cbd5e1; }
+  .pill.active-ok { background: var(--success); color: #fff; border-color: var(--success); }
+  .pill.active-issue { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .check-note {
+    width: 100%;
+    margin-top: 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 620px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 200;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .weights-grid { grid-template-columns: repeat(2, 1fr); }
+    .apt-grid { grid-template-columns: 1fr; }
+    .calc-layout { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .cmp-row { grid-template-columns: 105px 1fr 74px; font-size: 12px; }
+    .check-item { grid-template-columns: 1fr; }
+    .header-title h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <h1>租房看房对比打分与避坑计算器</h1>
+      <p>多房源加权评分 · 真实月均隐性成本测算 · 入住验房避坑清单（本地离线自动保存）</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-white" id="btnAddApt">+ 添加房源</button>
+      <button class="btn btn-ghost-white" id="btnExportCsv">导出对比CSV</button>
+      <button class="btn btn-ghost-white" id="btnResetDemo">重置演示数据</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="scorecard">1. 看房加权对比</button>
+    <button class="tab-btn" data-tab="calculator">2. 真实月成本计算器</button>
+    <button class="tab-btn" data-tab="checklist">3. 验房避坑清单</button>
+  </div>
+
+  <!-- TAB 1: SCORECARD -->
+  <section class="section active" id="tab-scorecard">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">自定义打分权重</div>
+          <div class="card-desc">拖动滑块调整个人偏好，系统自动按百分比归一化计算综合得分（满分100分）</div>
+        </div>
+        <div id="weightSummary" class="tag pro"></div>
+      </div>
+      <div class="weights-grid" id="weightsGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">综合得分横向对比</div>
+          <div class="card-desc">按加权总分由高到低自动排序，一眼锁定最优房源</div>
+        </div>
+      </div>
+      <div class="compare-bars" id="compareBars"></div>
+    </div>
+
+    <div class="apt-grid" id="aptGrid"></div>
+  </section>
+
+  <!-- TAB 2: CALCULATOR -->
+  <section class="section" id="tab-calculator">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">真实月均成本与隐性费用拆解</div>
+          <div class="card-desc">把中介费、物业费、水电燃气、网费、搬家置办全摊到每个月，识破“低挂牌高杂费”套路</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select id="calcAptSelect" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-size:13px;"></select>
+          <button class="btn btn-primary btn-sm" id="btnSaveCalcToApt">同步到当前房源</button>
+        </div>
+      </div>
+      <div class="calc-layout">
+        <div class="form-grid" id="calcForm">
+          <div class="field">
+            <label>挂牌月租（元/月）</label>
+            <input type="number" id="c_rent" min="0" step="50">
+          </div>
+          <div class="field">
+            <label>签约租期（月）</label>
+            <input type="number" id="c_months" min="1" max="60" step="1">
+          </div>
+          <div class="field">
+            <label>付款方式（押几付几）</label>
+            <select id="c_payMode">
+              <option value="1-3">押一付三（常见）</option>
+              <option value="1-1">押一付一</option>
+              <option value="1-6">押一付六</option>
+              <option value="2-3">押二付三</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>中介费 / 服务费（元，一次性）</label>
+            <input type="number" id="c_agent" min="0" step="100">
+          </div>
+          <div class="field">
+            <label>物业费（元/月）</label>
+            <input type="number" id="c_property" min="0" step="10">
+          </div>
+          <div class="field">
+            <label>水电燃气预估（元/月）</label>
+            <input type="number" id="c_utilities" min="0" step="10">
+          </div>
+          <div class="field">
+            <label>宽带网费（元/月）</label>
+            <input type="number" id="c_internet" min="0" step="10">
+          </div>
+          <div class="field">
+            <label>保洁/采暖/垃圾等月摊杂费（元/月）</label>
+            <input type="number" id="c_otherMonthly" min="0" step="10">
+          </div>
+          <div class="field full">
+            <label>搬家费 + 换锁 + 置办一次性费用（元）</label>
+            <input type="number" id="c_moveIn" min="0" step="50">
+          </div>
+        </div>
+        <div class="calc-summary" id="calcSummary"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CHECKLIST -->
+  <section class="section" id="tab-checklist">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">入住验房避坑清单</div>
+          <div class="card-desc">按房源独立记录验房结果，发现隐患及时拍照留证并写入补充协议</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select id="checkAptSelect" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-size:13px;"></select>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span id="checkProgressText">已检查 0 / 0 项</span>
+          <span id="checkIssueText" style="color:var(--danger);">发现异常 0 项</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="checkProgressFill" style="width:0%"></div></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+        <select id="newCheckCat" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;">
+          <option value="合同与权属">合同与权属</option>
+          <option value="水电与燃气">水电与燃气</option>
+          <option value="隔音与采光">隔音与采光</option>
+          <option value="设施与卫生">设施与卫生</option>
+        </select>
+        <input type="text" id="newCheckTitle" placeholder="新增自定义验房项，例如：确认阳台晾衣架承重..." style="flex:1;min-width:180px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;">
+        <button class="btn btn-primary btn-sm" id="btnAddCheck">+ 添加检查项</button>
+      </div>
+
+      <div id="checklistContainer"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ADD/EDIT APARTMENT MODAL -->
+<div class="modal-backdrop" id="aptModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="aptModalTitle">添加房源</h3>
+      <button class="modal-close" id="closeAptModal">&times;</button>
+    </div>
+    <form id="aptForm">
+      <input type="hidden" id="f_id">
+      <div class="form-grid">
+        <div class="field full">
+          <label>小区 / 房源名称 *</label>
+          <input type="text" id="f_name" required placeholder="例如：望京西园四区 朝南一居">
+        </div>
+        <div class="field">
+          <label>商圈与地铁距离</label>
+          <input type="text" id="f_location" placeholder="例如：15号线望京站 步行6分钟">
+        </div>
+        <div class="field">
+          <label>户型与面积</label>
+          <input type="text" id="f_layout" placeholder="例如：1室1厅 · 48㎡ · 7/18层">
+        </div>
+        <div class="field">
+          <label>挂牌月租（元/月）*</label>
+          <input type="number" id="f_rent" required min="0" step="50">
+        </div>
+        <div class="field">
+          <label>中介费（元，一次性）</label>
+          <input type="number" id="f_agent" min="0" step="100" value="0">
+        </div>
+        <div class="field">
+          <label>物业费（元/月）</label>
+          <input type="number" id="f_property" min="0" step="10" value="0">
+        </div>
+        <div class="field">
+          <label>水电燃气+网费+其他月杂费（元/月）</label>
+          <input type="number" id="f_monthlyExtra" min="0" step="10" value="250">
+        </div>
+        <div class="field">
+          <label>通勤打分 (1-10)</label>
+          <input type="number" id="f_s_commute" min="1" max="10" step="0.5" value="8">
+        </div>
+        <div class="field">
+          <label>采光打分 (1-10)</label>
+          <input type="number" id="f_s_light" min="1" max="10" step="0.5" value="8">
+        </div>
+        <div class="field">
+          <label>隔音打分 (1-10)</label>
+          <input type="number" id="f_s_sound" min="1" max="10" step="0.5" value="7">
+        </div>
+        <div class="field">
+          <label>家电配置 (1-10)</label>
+          <input type="number" id="f_s_appliance" min="1" max="10" step="0.5" value="8">
+        </div>
+        <div class="field">
+          <label>性价比 (1-10)</label>
+          <input type="number" id="f_s_value" min="1" max="10" step="0.5" value="8">
+        </div>
+        <div class="field">
+          <label>房源亮点（逗号分隔）</label>
+          <input type="text" id="f_pros" placeholder="民水民电, 朝南大阳台, 房东直租">
+        </div>
+        <div class="field full">
+          <label>潜在槽点/避坑提醒（逗号分隔）</label>
+          <input type="text" id="f_cons" placeholder="老小区无电梯, 临街略吵">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="cancelAptModal">取消</button>
+        <button type="submit" class="btn btn-primary">保存房源</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head">
+      <h3 id="confirmTitle">确认操作</h3>
+      <button class="modal-close" id="closeConfirm">&times;</button>
+    </div>
+    <p id="confirmMessage" style="font-size:14px;color:var(--muted);"></p>
+    <div class="modal-foot">
+      <button class="btn btn-outline" id="confirmCancel">取消</button>
+      <button class="btn btn-primary" id="confirmOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'xy_renting_scorecard_v1';
+  const DIMS = [
+    { key: 'commute', label: '通勤' },
+    { key: 'light', label: '采光' },
+    { key: 'sound', label: '隔音' },
+    { key: 'appliance', label: '家电' },
+    { key: 'value', label: '性价比' }
+  ];
+
+  const DEFAULT_CHECKLIST_TEMPLATE = [
+    { id: 'c1', cat: '合同与权属', title: '核验房产证原件与房东身份证一致（或二房东书面转租授权）' },
+    { id: 'c2', cat: '合同与权属', title: '确认押金退还条件、提前退租违约金与自然损耗免责条款' },
+    { id: 'c3', cat: '合同与权属', title: '明确物业费、取暖费、宽带费、维修费由哪方承担' },
+    { id: 'c4', cat: '水电与燃气', title: '确认民水民电价格（警惕商水商电1.2元+/度暗坑）' },
+    { id: 'c5', cat: '水电与燃气', title: '入住前对水表、电表、燃气表初始读数拍照并写入交割单' },
+    { id: 'c6', cat: '水电与燃气', title: '同时打开花洒与洗手池测试水压，并检查地漏下水是否反味' },
+    { id: 'c7', cat: '隔音与采光', title: '关窗实测临街车流、空调外机噪音及门廊脚步声' },
+    { id: 'c8', cat: '隔音与采光', title: '确认楼间距与实际日照时长，检查窗帘遮光率' },
+    { id: 'c9', cat: '设施与卫生', title: '逐一试机：空调制冷制热、洗衣机脱水异响、冰箱制冷、热水器' },
+    { id: 'c10', cat: '设施与卫生', title: '检查窗边/卫生间墙角是否有渗水发霉或刚刷漆遮盖痕迹' },
+    { id: 'c11', cat: '设施与卫生', title: '确认入住可更换入户锁芯/重置密码锁，并检查防盗窗' }
+  ];
+
+  function createChecklistState(preset) {
+    return DEFAULT_CHECKLIST_TEMPLATE.map((item, idx) => ({
+      ...item,
+      status: preset && preset[idx] ? preset[idx].status : 'todo',
+      note: preset && preset[idx] ? preset[idx].note : ''
+    }));
+  }
+
+  function getDemoState() {
+    return {
+      weights: { commute: 30, light: 20, sound: 15, appliance: 15, value: 20 },
+      selectedCalcId: 'apt_1',
+      selectedCheckId: 'apt_1',
+      apartments: [
+        {
+          id: 'apt_1',
+          name: '望京西园四区 · 朝南一居',
+          location: '15号线望京站 步行7分钟',
+          layout: '1室1厅 · 48㎡ · 9/18层 电梯',
+          rent: 4900,
+          months: 12,
+          payMode: '1-3',
+          agent: 4900,
+          property: 140,
+          utilities: 180,
+          internet: 80,
+          otherMonthly: 50,
+          moveIn: 600,
+          scores: { commute: 9, light: 8.5, sound: 7.5, appliance: 8, value: 8.5 },
+          pros: ['民水民电', '南向大窗', '近地铁'],
+          cons: ['需付1个月中介费'],
+          checklist: createChecklistState([
+            { status: 'ok', note: '已核对房本照片及房东本人身份证' },
+            { status: 'ok', note: '押一付三，满1年退押金' },
+            { status: 'ok', note: '房东包取暖费，租客付物业费' },
+            { status: 'ok', note: '民电0.49元/度' },
+            { status: 'todo', note: '' },
+            { status: 'ok', note: '水压正常，无异味' },
+            { status: 'issue', note: '北侧次卧临小区主路，晚上略微有车声' },
+            { status: 'ok', note: '下午2点实测阳光铺满客厅' }
+          ])
+        },
+        {
+          id: 'apt_2',
+          name: '青年路朝青精装开间',
+          location: '6号线青年路站 步行4分钟',
+          layout: '开间 · 36㎡ · 12/22层 电梯',
+          rent: 4600,
+          months: 12,
+          payMode: '1-3',
+          agent: 2300,
+          property: 260,
+          utilities: 380,
+          internet: 100,
+          otherMonthly: 120,
+          moveIn: 500,
+          scores: { commute: 9.5, light: 7, sound: 6.5, appliance: 9, value: 6.5 },
+          pros: ['精装全新家电', '下楼即商圈地铁'],
+          cons: ['商水商电1.2元/度', '物业服务费偏高'],
+          checklist: createChecklistState([
+            { status: 'ok', note: '长租公寓直签' },
+            { status: 'todo', note: '' },
+            { status: 'issue', note: '每月额外收120元管家服务费' },
+            { status: 'issue', note: '商电1.2元/度，夏天空调费高' }
+          ])
+        },
+        {
+          id: 'apt_3',
+          name: '北苑家园茉藜园 · 房东直租一居',
+          location: '5/13号线立水桥站 步行10分钟',
+          layout: '1室1厅 · 54㎡ · 6/16层 电梯',
+          rent: 4500,
+          months: 12,
+          payMode: '1-3',
+          agent: 0,
+          property: 110,
+          utilities: 160,
+          internet: 60,
+          otherMonthly: 0,
+          moveIn: 700,
+          scores: { commute: 7.5, light: 9, sound: 8.5, appliance: 7, value: 9.5 },
+          pros: ['房东直租0中介费', '小区安静绿化好', '空间宽敞'],
+          cons: ['洗衣机偏旧', '通勤多15分钟'],
+          checklist: createChecklistState([
+            { status: 'ok', note: '房东本人直签，无中介费' },
+            { status: 'ok', note: '合同条款友好' }
+          ])
+        },
+        {
+          id: 'apt_4',
+          name: '润泽悦溪 · 两居朝南主卧合租',
+          location: '13号线北苑站 骑行8分钟',
+          layout: '主卧独卫 · 22㎡ · 5/15层',
+          rent: 3300,
+          months: 12,
+          payMode: '1-1',
+          agent: 1650,
+          property: 0,
+          utilities: 140,
+          internet: 40,
+          otherMonthly: 80,
+          moveIn: 400,
+          scores: { commute: 7, light: 8, sound: 6, appliance: 8, value: 8 },
+          pros: ['支持押一付一', '主卧带独立卫生间'],
+          cons: ['合租隔音一般', '早高峰等电梯略久'],
+          checklist: createChecklistState()
+        }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let confirmCallback = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.apartments) && parsed.apartments.length > 0) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return getDemoState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function askConfirm(title, message, onOk) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    confirmCallback = onOk;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirmModal').classList.remove('open');
+    confirmCallback = null;
+  }
+
+  function calcCostMetrics(apt) {
+    const months = Math.max(1, Number(apt.months) || 12);
+    const rent = Number(apt.rent) || 0;
+    const agent = Number(apt.agent) || 0;
+    const property = Number(apt.property) || 0;
+    const utilities = Number(apt.utilities) || 0;
+    const internet = Number(apt.internet) || 0;
+    const otherMonthly = Number(apt.otherMonthly) || 0;
+    const moveIn = Number(apt.moveIn) || 0;
+
+    const monthlyRecurringHidden = property + utilities + internet + otherMonthly;
+    const amortizedOnce = (agent + moveIn) / months;
+    const realMonthly = rent + monthlyRecurringHidden + amortizedOnce;
+    const hiddenPerMonth = realMonthly - rent;
+    const hiddenPct = rent > 0 ? (hiddenPerMonth / rent) * 100 : 0;
+
+    const [depN, payN] = (apt.payMode || '1-3').split('-').map(Number);
+    const upfront = rent * ((depN || 1) + (payN || 3)) + agent + moveIn;
+    const totalTermCost = realMonthly * months;
+
+    return {
+      months, rent, agent, monthlyRecurringHidden, amortizedOnce,
+      realMonthly, hiddenPerMonth, hiddenPct, upfront, totalTermCost
+    };
+  }
+
+  function calcWeightedScore(apt) {
+    const w = state.weights;
+    const totalW = DIMS.reduce((s, d) => s + (Number(w[d.key]) || 0), 0);
+    if (totalW <= 0) return 0;
+    let sum = 0;
+    DIMS.forEach(d => {
+      const sc = Number(apt.scores[d.key]) || 0;
+      sum += sc * (Number(w[d.key]) || 0);
+    });
+    return (sum / totalW) * 10;
+  }
+
+  function fmtMoney(n) {
+    return '¥' + Math.round(n).toLocaleString('zh-CN');
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderWeights();
+    renderScorecard();
+    renderCalcSelectors();
+    renderCheckSelectors();
+    renderChecklist();
+  }
+
+  function renderKPIs() {
+    const list = state.apartments.map(a => ({
+      apt: a,
+      score: calcWeightedScore(a),
+      cost: calcCostMetrics(a)
+    }));
+    const sortedScore = [...list].sort((a, b) => b.score - a.score);
+    const sortedCost = [...list].sort((a, b) => a.cost.realMonthly - b.cost.realMonthly);
+    const best = sortedScore[0];
+    const cheapest = sortedCost[0];
+    const avgHiddenPct = list.length
+      ? (list.reduce((s, x) => s + x.cost.hiddenPct, 0) / list.length).toFixed(1)
+      : '0.0';
+
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">已对比房源</div>
+        <div class="kpi-val">${list.length} <span style="font-size:13px;font-weight:500;color:var(--muted)">套</span></div>
+        <div class="kpi-sub">支持实时调整权重排序</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">综合打分第一名</div>
+        <div class="kpi-val">${best ? best.score.toFixed(1) : '-'} <span style="font-size:13px;font-weight:500;color:var(--muted)">分</span></div>
+        <div class="kpi-sub">${best ? escapeHtml(best.apt.name) : '暂无房源'}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">真实月均最低</div>
+        <div class="kpi-val">${cheapest ? fmtMoney(cheapest.cost.realMonthly) : '-'}</div>
+        <div class="kpi-sub">${cheapest ? escapeHtml(cheapest.apt.name) : '暂无房源'}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">平均隐性成本溢价</div>
+        <div class="kpi-val" style="color:var(--warn)">+${avgHiddenPct}%</div>
+        <div class="kpi-sub">高于挂牌月租的杂费与摊销</div>
+      </div>
+    `;
+  }
+
+  function renderWeights() {
+    const totalW = DIMS.reduce((s, d) => s + (Number(state.weights[d.key]) || 0), 0);
+    document.getElementById('weightSummary').textContent = `权重总值 ${totalW}（自动归一化为 100%）`;
+    const grid = document.getElementById('weightsGrid');
+    grid.innerHTML = DIMS.map(d => {
+      const val = Number(state.weights[d.key]) || 0;
+      const pct = totalW > 0 ? Math.round((val / totalW) * 100) : 0;
+      return `
+        <div class="weight-item">
+          <div class="weight-top">
+            <span>${d.label}</span>
+            <span class="weight-val">${pct}%</span>
+          </div>
+          <input type="range" min="0" max="50" step="5" value="${val}" data-weight="${d.key}">
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('input[data-weight]').forEach(inp => {
+      inp.addEventListener('input', e => {
+        state.weights[e.target.dataset.weight] = Number(e.target.value);
+        saveState();
+        renderKPIs();
+        renderWeights();
+        renderScorecard();
+      });
+    });
+  }
+
+  function renderScorecard() {
+    const ranked = state.apartments
+      .map(a => ({ apt: a, score: calcWeightedScore(a), cost: calcCostMetrics(a) }))
+      .sort((a, b) => b.score - a.score);
+
+    const barsEl = document.getElementById('compareBars');
+    if (ranked.length === 0) {
+      barsEl.innerHTML = '<div style="color:var(--muted);font-size:13px;">暂无房源，请点击右上角“+ 添加房源”。</div>';
+      document.getElementById('aptGrid').innerHTML = '';
+      return;
+    }
+
+    barsEl.innerHTML = ranked.map((item, idx) => `
+      <div class="cmp-row">
+        <div class="cmp-name">#${idx + 1} ${escapeHtml(item.apt.name)}</div>
+        <div class="cmp-track"><div class="cmp-fill" style="width:${Math.min(100, item.score).toFixed(1)}%"></div></div>
+        <div class="cmp-val">${item.score.toFixed(1)} 分</div>
+      </div>
+    `).join('');
+
+    const grid = document.getElementById('aptGrid');
+    grid.innerHTML = ranked.map((item, idx) => {
+      const a = item.apt;
+      const c = item.cost;
+      const checkedCount = (a.checklist || []).filter(x => x.status !== 'todo').length;
+      const issueCount = (a.checklist || []).filter(x => x.status === 'issue').length;
+      return `
+        <div class="apt-card ${idx === 0 ? 'top-pick' : ''}">
+          <div class="apt-head">
+            <div>
+              <span class="rank-badge">${idx === 0 ? 'TOP 1 推荐' : '第 ' + (idx + 1) + ' 名'}</span>
+              <h3 class="apt-name">${escapeHtml(a.name)}</h3>
+              <div class="apt-meta">${escapeHtml(a.location || '未填位置')} · ${escapeHtml(a.layout || '未填户型')}</div>
+            </div>
+            <div class="score-box">
+              <div class="score-num">${item.score.toFixed(1)}</div>
+              <div class="score-unit">综合加权分</div>
+            </div>
+          </div>
+
+          <div class="price-strip">
+            <div class="price-cell">
+              <label>挂牌月租</label>
+              <strong>${fmtMoney(a.rent)}/月</strong>
+            </div>
+            <div class="price-cell">
+              <label>真实月均成本</label>
+              <strong class="real-cost">${fmtMoney(c.realMonthly)}/月</strong>
+            </div>
+            <div class="price-cell">
+              <label>隐性月增 / 溢价</label>
+              <strong>+${fmtMoney(c.hiddenPerMonth)} (${c.hiddenPct.toFixed(1)}%)</strong>
+            </div>
+          </div>
+
+          <div class="dim-bars">
+            ${DIMS.map(d => {
+              const s = Number(a.scores[d.key]) || 0;
+              return `
+                <div class="dim-row">
+                  <span class="dim-label">${d.label}</span>
+                  <div class="dim-track"><div class="dim-fill" style="width:${s * 10}%"></div></div>
+                  <span class="dim-score">${s}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="tags-row">
+            ${(a.pros || []).filter(Boolean).map(t => `<span class="tag pro">✓ ${escapeHtml(t)}</span>`).join('')}
+            ${(a.cons || []).filter(Boolean).map(t => `<span class="tag con">! ${escapeHtml(t)}</span>`).join('')}
+            <span class="tag">验房 ${checkedCount}/${(a.checklist || []).length}${issueCount > 0 ? ` (异常${issueCount})` : ''}</span>
+          </div>
+
+          <div class="apt-actions">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" data-action="calc" data-id="${a.id}">拆解成本</button>
+              <button class="btn btn-outline btn-sm" data-action="check" data-id="${a.id}">去验房</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-outline btn-sm" data-action="edit" data-id="${a.id}">编辑</button>
+              <button class="btn btn-danger-outline btn-sm" data-action="del" data-id="${a.id}">删除</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('button[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        if (action === 'edit') openAptModal(id);
+        else if (action === 'del') {
+          const target = state.apartments.find(x => x.id === id);
+          askConfirm('删除房源', `确定要删除「${target ? target.name : ''}」吗？`, () => {
+            state.apartments = state.apartments.filter(x => x.id !== id);
+            if (state.selectedCalcId === id) state.selectedCalcId = state.apartments[0]?.id || '';
+            if (state.selectedCheckId === id) state.selectedCheckId = state.apartments[0]?.id || '';
+            saveState();
+            renderAll();
+            showToast('已删除该房源');
+          });
+        } else if (action === 'calc') {
+          state.selectedCalcId = id;
+          saveState();
+          switchTab('calculator');
+          renderCalcSelectors();
+        } else if (action === 'check') {
+          state.selectedCheckId = id;
+          saveState();
+          switchTab('checklist');
+          renderCheckSelectors();
+          renderChecklist();
+        }
+      });
+    });
+  }
+
+  function renderCalcSelectors() {
+    const sel = document.getElementById('calcAptSelect');
+    sel.innerHTML = state.apartments.map(a =>
+      `<option value="${a.id}" ${a.id === state.selectedCalcId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`
+    ).join('');
+    const apt = state.apartments.find(a => a.id === state.selectedCalcId) || state.apartments[0];
+    if (!apt) {
+      document.getElementById('calcSummary').innerHTML = '<div>请先添加至少一套房源</div>';
+      return;
+    }
+    state.selectedCalcId = apt.id;
+    document.getElementById('c_rent').value = apt.rent || 0;
+    document.getElementById('c_months').value = apt.months || 12;
+    document.getElementById('c_payMode').value = apt.payMode || '1-3';
+    document.getElementById('c_agent').value = apt.agent || 0;
+    document.getElementById('c_property').value = apt.property || 0;
+    document.getElementById('c_utilities').value = apt.utilities || 0;
+    document.getElementById('c_internet').value = apt.internet || 0;
+    document.getElementById('c_otherMonthly').value = apt.otherMonthly || 0;
+    document.getElementById('c_moveIn').value = apt.moveIn || 0;
+    updateCalcPreview();
+  }
+
+  function getCalcFormValues() {
+    return {
+      rent: Number(document.getElementById('c_rent').value) || 0,
+      months: Math.max(1, Number(document.getElementById('c_months').value) || 12),
+      payMode: document.getElementById('c_payMode').value || '1-3',
+      agent: Number(document.getElementById('c_agent').value) || 0,
+      property: Number(document.getElementById('c_property').value) || 0,
+      utilities: Number(document.getElementById('c_utilities').value) || 0,
+      internet: Number(document.getElementById('c_internet').value) || 0,
+      otherMonthly: Number(document.getElementById('c_otherMonthly').value) || 0,
+      moveIn: Number(document.getElementById('c_moveIn').value) || 0
+    };
+  }
+
+  function updateCalcPreview() {
+    const vals = getCalcFormValues();
+    const m = calcCostMetrics(vals);
+    const rentShare = m.realMonthly > 0 ? (m.rent / m.realMonthly) * 100 : 100;
+    const hiddenShare = 100 - rentShare;
+
+    document.getElementById('calcSummary').innerHTML = `
+      <div>
+        <div style="font-size:12px;opacity:0.85;">真实月均总支出（含杂费与一次性摊销）</div>
+        <div class="calc-big">${fmtMoney(m.realMonthly)}<span style="font-size:15px;font-weight:500;"> / 月</span></div>
+        <div style="font-size:12px;margin-top:4px;color:#fde68a;">比挂牌月租多出 ${fmtMoney(m.hiddenPerMonth)}/月（隐性溢价 +${m.hiddenPct.toFixed(1)}%）</div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;opacity:0.9;">
+          <span>纯房租 ${rentShare.toFixed(0)}%</span>
+          <span>隐性成本 ${hiddenShare.toFixed(0)}%</span>
+        </div>
+        <div class="stack-bar">
+          <div class="stack-rent" style="width:${rentShare}%"></div>
+          <div class="stack-hidden" style="width:${hiddenShare}%"></div>
+        </div>
+      </div>
+      <div>
+        <div class="calc-row"><span>固定月杂费（物业+水电+网费+其他）</span><strong>${fmtMoney(m.monthlyRecurringHidden)} / 月</strong></div>
+        <div class="calc-row"><span>一次性费用月摊（中介+搬家 ÷ ${m.months}月）</span><strong>${fmtMoney(m.amortizedOnce)} / 月</strong></div>
+        <div class="calc-row"><span>首月入住启动资金（押金+首付+中介+搬家）</span><strong>${fmtMoney(m.upfront)}</strong></div>
+        <div class="calc-row"><span>${m.months}个月租期总成本</span><strong>${fmtMoney(m.totalTermCost)}</strong></div>
+      </div>
+    `;
+  }
+
+  function renderCheckSelectors() {
+    const sel = document.getElementById('checkAptSelect');
+    sel.innerHTML = state.apartments.map(a =>
+      `<option value="${a.id}" ${a.id === state.selectedCheckId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`
+    ).join('');
+  }
+
+  function renderChecklist() {
+    const apt = state.apartments.find(a => a.id === state.selectedCheckId) || state.apartments[0];
+    const container = document.getElementById('checklistContainer');
+    if (!apt) {
+      container.innerHTML = '<div style="color:var(--muted);font-size:13px;">暂无房源</div>';
+      return;
+    }
+    state.selectedCheckId = apt.id;
+    if (!Array.isArray(apt.checklist) || apt.checklist.length === 0) {
+      apt.checklist = createChecklistState();
+    }
+    const items = apt.checklist;
+    const total = items.length;
+    const done = items.filter(x => x.status !== 'todo').length;
+    const issues = items.filter(x => x.status === 'issue').length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    document.getElementById('checkProgressText').textContent = `已检查 ${done} / ${total} 项（${pct}%）`;
+    document.getElementById('checkIssueText').textContent = `发现异常 ${issues} 项`;
+    document.getElementById('checkProgressFill').style.width = pct + '%';
+
+    const cats = [...new Set(items.map(i => i.cat))];
+    container.innerHTML = cats.map(cat => {
+      const catItems = items.filter(i => i.cat === cat);
+      return `
+        <div class="check-cat">
+          <div class="check-cat-title">${escapeHtml(cat)}</div>
+          ${catItems.map(item => `
+            <div class="check-item status-${item.status}">
+              <div style="font-size:13px;font-weight:600;min-width:0;grid-column:span 2;">
+                <div>${escapeHtml(item.title)}</div>
+                <input class="check-note" type="text" placeholder="记录实测情况、表底读数或协商结果..." value="${escapeAttr(item.note || '')}" data-note-id="${item.id}">
+              </div>
+              <div class="status-pills">
+                <button class="pill ${item.status === 'todo' ? 'active-todo' : ''}" data-st="todo" data-cid="${item.id}">待查</button>
+                <button class="pill ${item.status === 'ok' ? 'active-ok' : ''}" data-st="ok" data-cid="${item.id}">通过</button>
+                <button class="pill ${item.status === 'issue' ? 'active-issue' : ''}" data-st="issue" data-cid="${item.id}">有坑</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('button[data-cid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = apt.checklist.find(x => x.id === btn.dataset.cid);
+        if (target) {
+          target.status = btn.dataset.st;
+          saveState();
+          renderChecklist();
+          renderScorecard();
+        }
+      });
+    });
+
+    container.querySelectorAll('input[data-note-id]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const target = apt.checklist.find(x => x.id === inp.dataset.noteId);
+        if (target) {
+          target.note = inp.value.trim();
+          saveState();
+          showToast('备注已保存');
+        }
+      });
+    });
+  }
+
+  function openAptModal(id) {
+    const modal = document.getElementById('aptModal');
+    const isEdit = Boolean(id);
+    document.getElementById('aptModalTitle').textContent = isEdit ? '编辑房源信息' : '添加新房源';
+    if (isEdit) {
+      const a = state.apartments.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('f_id').value = a.id;
+      document.getElementById('f_name').value = a.name;
+      document.getElementById('f_location').value = a.location || '';
+      document.getElementById('f_layout').value = a.layout || '';
+      document.getElementById('f_rent').value = a.rent || 0;
+      document.getElementById('f_agent').value = a.agent || 0;
+      document.getElementById('f_property').value = a.property || 0;
+      document.getElementById('f_monthlyExtra').value = (a.utilities || 0) + (a.internet || 0) + (a.otherMonthly || 0);
+      document.getElementById('f_s_commute').value = a.scores.commute;
+      document.getElementById('f_s_light').value = a.scores.light;
+      document.getElementById('f_s_sound').value = a.scores.sound;
+      document.getElementById('f_s_appliance').value = a.scores.appliance;
+      document.getElementById('f_s_value').value = a.scores.value;
+      document.getElementById('f_pros').value = (a.pros || []).join(', ');
+      document.getElementById('f_cons').value = (a.cons || []).join(', ');
+    } else {
+      document.getElementById('aptForm').reset();
+      document.getElementById('f_id').value = '';
+    }
+    modal.classList.add('open');
+  }
+
+  function closeAptModal() {
+    document.getElementById('aptModal').classList.remove('open');
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tabName));
+  }
+
+  function exportCsv() {
+    const headers = ['排名', '房源名称', '位置', '户型', '综合加权分', '挂牌月租', '真实月均成本', '隐性溢价%', '通勤', '采光', '隔音', '家电', '性价比', '亮点', '避坑提醒'];
+    const ranked = state.apartments
+      .map(a => ({ apt: a, score: calcWeightedScore(a), cost: calcCostMetrics(a) }))
+      .sort((a, b) => b.score - a.score);
+    const rows = ranked.map((r, i) => [
+      i + 1, r.apt.name, r.apt.location || '', r.apt.layout || '',
+      r.score.toFixed(1), r.apt.rent, Math.round(r.cost.realMonthly), r.cost.hiddenPct.toFixed(1) + '%',
+      r.apt.scores.commute, r.apt.scores.light, r.apt.scores.sound, r.apt.scores.appliance, r.apt.scores.value,
+      (r.apt.pros || []).join(' / '), (r.apt.cons || []).join(' / ')
+    ]);
+    const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '租房看房对比打分表.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('已导出对比表格 CSV');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  }
+  function escapeAttr(str) {
+    return escapeHtml(str);
+  }
+
+  // Event bindings
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById('btnAddApt').addEventListener('click', () => openAptModal(null));
+  document.getElementById('closeAptModal').addEventListener('click', closeAptModal);
+  document.getElementById('cancelAptModal').addEventListener('click', closeAptModal);
+  document.getElementById('closeConfirm').addEventListener('click', closeConfirm);
+  document.getElementById('confirmCancel').addEventListener('click', closeConfirm);
+  document.getElementById('confirmOk').addEventListener('click', () => {
+    if (confirmCallback) confirmCallback();
+    closeConfirm();
+  });
+
+  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+  document.getElementById('btnResetDemo').addEventListener('click', () => {
+    askConfirm('重置演示数据', '将恢复为内置的4套示范房源和默认权重，当前修改会被覆盖，确认继续吗？', () => {
+      state = getDemoState();
+      saveState();
+      renderAll();
+      showToast('已恢复演示数据');
+    });
+  });
+
+  document.getElementById('aptForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('f_id').value;
+    const splitTags = v => v.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+    const extra = Number(document.getElementById('f_monthlyExtra').value) || 0;
+    const payload = {
+      name: document.getElementById('f_name').value.trim(),
+      location: document.getElementById('f_location').value.trim(),
+      layout: document.getElementById('f_layout').value.trim(),
+      rent: Number(document.getElementById('f_rent').value) || 0,
+      agent: Number(document.getElementById('f_agent').value) || 0,
+      property: Number(document.getElementById('f_property').value) || 0,
+      scores: {
+        commute: Math.min(10, Math.max(1, Number(document.getElementById('f_s_commute').value) || 5)),
+        light: Math.min(10, Math.max(1, Number(document.getElementById('f_s_light').value) || 5)),
+        sound: Math.min(10, Math.max(1, Number(document.getElementById('f_s_sound').value) || 5)),
+        appliance: Math.min(10, Math.max(1, Number(document.getElementById('f_s_appliance').value) || 5)),
+        value: Math.min(10, Math.max(1, Number(document.getElementById('f_s_value').value) || 5))
+      },
+      pros: splitTags(document.getElementById('f_pros').value),
+      cons: splitTags(document.getElementById('f_cons').value)
+    };
+
+    if (id) {
+      const target = state.apartments.find(x => x.id === id);
+      if (target) {
+        Object.assign(target, payload);
+        target.utilities = extra;
+        target.internet = 0;
+        target.otherMonthly = 0;
+      }
+      showToast('房源已更新');
+    } else {
+      const newApt = {
+        id: 'apt_' + Date.now(),
+        months: 12,
+        payMode: '1-3',
+        utilities: extra,
+        internet: 0,
+        otherMonthly: 0,
+        moveIn: 500,
+        checklist: createChecklistState(),
+        ...payload
+      };
+      state.apartments.push(newApt);
+      state.selectedCalcId = newApt.id;
+      state.selectedCheckId = newApt.id;
+      showToast('已添加新房源');
+    }
+    saveState();
+    closeAptModal();
+    renderAll();
+  });
+
+  document.getElementById('calcAptSelect').addEventListener('change', e => {
+    state.selectedCalcId = e.target.value;
+    saveState();
+    renderCalcSelectors();
+  });
+
+  document.getElementById('calcForm').addEventListener('input', updateCalcPreview);
+  document.getElementById('btnSaveCalcToApt').addEventListener('click', () => {
+    const apt = state.apartments.find(a => a.id === state.selectedCalcId);
+    if (!apt) return;
+    Object.assign(apt, getCalcFormValues());
+    saveState();
+    renderKPIs();
+    renderScorecard();
+    showToast(`已将隐性成本同步至「${apt.name}」`);
+  });
+
+  document.getElementById('checkAptSelect').addEventListener('change', e => {
+    state.selectedCheckId = e.target.value;
+    saveState();
+    renderChecklist();
+  });
+
+  document.getElementById('btnAddCheck').addEventListener('click', () => {
+    const titleInp = document.getElementById('newCheckTitle');
+    const title = titleInp.value.trim();
+    if (!title) {
+      showToast('请输入检查项内容');
+      return;
+    }
+    const apt = state.apartments.find(a => a.id === state.selectedCheckId);
+    if (!apt) return;
+    apt.checklist.push({
+      id: 'chk_' + Date.now(),
+      cat: document.getElementById('newCheckCat').value,
+      title,
+      status: 'todo',
+      note: ''
+    });
+    titleInp.value = '';
+    saveState();
+    renderChecklist();
+    renderScorecard();
+    showToast('已添加验房检查项');
+  });
+
+  renderAll();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

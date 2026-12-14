@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全屋装修预算与施工验收看板</title>
+<style>
+  :root {
+    --bg: #f6f8f7;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #059669;
+    --primary-dark: #047857;
+    --primary-soft: #ecfdf5;
+    --warning: #d97706;
+    --warning-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+  .container { max-width: 1260px; margin: 0 auto; padding: 16px; }
+  header {
+    background: linear-gradient(135deg, #065f46, #059669);
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    box-shadow: 0 8px 24px rgba(5, 150, 105, 0.18);
+  }
+  header h1 { font-size: 20px; font-weight: 700; }
+  header p { font-size: 13px; opacity: 0.9; margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    border: 1px solid transparent; cursor: pointer; transition: all 0.15s;
+    background: var(--primary); color: #fff;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn-light { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.3); }
+  .btn-light:hover { background: rgba(255,255,255,0.26); }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .kpi-card {
+    background: var(--card); border-radius: var(--radius); padding: 16px 18px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 23px; font-weight: 800; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+
+  .dash-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 16px; margin-bottom: 18px; }
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 18px;
+    box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .dash-grid .card { margin-bottom: 0; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  .donut-legend { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+  .leg-row { display: flex; justify-content: space-between; align-items: center; }
+  .leg-left { display: flex; align-items: center; gap: 7px; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+  .cat-bar-item { margin-bottom: 12px; }
+  .cat-bar-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; align-items: center; gap: 6px; }
+  .bar-track { height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+
+  .tag {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .tag-ok { background: var(--primary-soft); color: #047857; }
+  .tag-warn { background: var(--warning-soft); color: #b45309; }
+  .tag-danger { background: var(--danger-soft); color: #b91c1c; }
+
+  .tabs {
+    display: flex; gap: 8px; border-bottom: 1px solid var(--border);
+    margin-bottom: 14px; padding-bottom: 10px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 7px 14px; border-radius: 8px; border: none; background: transparent;
+    font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .input, .select {
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; color: var(--text); background: #fff; outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(5,150,105,0.1); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 780px; }
+  th {
+    text-align: left; padding: 10px; background: #f8fafc; color: var(--muted);
+    font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  tr.over-row td { background: #fff5f5; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+
+  /* Checklist */
+  .progress-big { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0 16px; }
+  .progress-big-fill { height: 100%; background: linear-gradient(90deg, #10b981, #059669); transition: width 0.25s; }
+  .stage-block {
+    border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; overflow: hidden;
+  }
+  .stage-head {
+    background: #f8fafc; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center;
+    font-weight: 700; font-size: 14px; border-bottom: 1px solid var(--border);
+  }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px;
+    border-bottom: 1px solid #f1f5f9; font-size: 13px;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item.done { background: #f9fefb; }
+  .check-item.done .ci-title { text-decoration: line-through; color: var(--muted); }
+  .check-item.issue { background: #fef2f2; }
+  .ci-main { flex: 1; }
+  .ci-title { font-weight: 600; }
+  .ci-std { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ci-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+    display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 480px;
+    padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 14px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  .toast-box {
+    position: fixed; bottom: 22px; right: 22px; z-index: 2000;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  }
+  .toast.ok { background: #166534; }
+  .toast.err { background: #991b1b; }
+
+  @media (max-width: 768px) {
+    .container { padding: 10px; }
+    header { padding: 16px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-val { font-size: 18px; }
+    .dash-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .check-item { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>全屋装修预算与施工验收看板</h1>
+      <p>阳光花园 108㎡ 三室两厅 · 预算超支红警 · 支出环形图 · 36项分阶段施工验收</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-light" onclick="openItemModal()">+ 记一笔装修支出</button>
+      <button class="btn btn-light" onclick="exportCSV()">导出预算CSV</button>
+      <button class="btn btn-light" onclick="resetDemo()">恢复示例</button>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">计划总预算</div>
+      <div class="kpi-val" id="kpiBudget">¥0</div>
+      <div class="kpi-sub">共 <strong id="kpiItemCnt">0</strong> 项预算明细</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">实际已支出</div>
+      <div class="kpi-val" id="kpiActual">¥0</div>
+      <div class="kpi-sub">预算执行率 <strong id="kpiExecPct">0%</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">预算结余 / 超支</div>
+      <div class="kpi-val" id="kpiDiff">¥0</div>
+      <div class="kpi-sub">超支分类 <span class="tag tag-danger" id="kpiOverCats">0 个</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">施工验收总进度</div>
+      <div class="kpi-val" id="kpiCheckPct" style="color:var(--primary)">0%</div>
+      <div class="kpi-sub">已通过 <strong id="kpiCheckCnt">0/36</strong> 项 · 待整改 <strong id="kpiIssueCnt" style="color:var(--danger)">0</strong></div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="card">
+      <div class="card-title"><span>实际支出分类占比 (SVG环形图)</span></div>
+      <div class="donut-wrap">
+        <div id="donutChart"></div>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>各分类预算 vs 实际 (超支自动红警)</span></div>
+      <div id="catBars"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px;">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBudget" onclick="switchTab('budget')">装修预算与支出明细</button>
+      <button class="tab-btn" id="tabCheck" onclick="switchTab('check')">全屋施工分阶段验收清单 (36项)</button>
+    </div>
+
+    <div id="panelBudget">
+      <div class="toolbar">
+        <select class="select" id="filterCat" onchange="renderBudgetTable()">
+          <option value="">全部分类</option>
+        </select>
+        <input class="input" id="searchItem" style="flex:1;min-width:180px;" placeholder="搜索项目名称或备注..." oninput="renderBudgetTable()">
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="onlyOver" onchange="renderBudgetTable()"> 仅看超支项
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>分类</th>
+              <th>项目名称</th>
+              <th class="num">计划预算</th>
+              <th class="num">实际支出</th>
+              <th class="num">差额 (结余/超支)</th>
+              <th>状态</th>
+              <th>备注 / 品牌</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="budgetTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="panelCheck" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:13px;font-weight:700;" id="checkProgressLabel">总验收进度：0 / 36 (0%)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select class="select" id="filterCheck" onchange="renderChecklist()">
+            <option value="">全部验收项</option>
+            <option value="todo">待验收</option>
+            <option value="done">已通过</option>
+            <option value="issue">需整改</option>
+          </select>
+          <button class="btn btn-sm btn-outline" onclick="exportCheckCSV()">导出验收清单CSV</button>
+        </div>
+      </div>
+      <div class="progress-big"><div class="progress-big-fill" id="checkBigBar" style="width:0%"></div></div>
+      <div id="checklistWrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Budget Item Modal -->
+<div class="modal-backdrop" id="itemModal">
+  <div class="modal">
+    <h3 id="itemModalTitle">新增装修支出项</h3>
+    <input type="hidden" id="editItemId">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>费用分类</label>
+        <select class="select" id="iCat">
+          <option value="拆改水电">拆改水电</option>
+          <option value="泥木油工">泥木油工</option>
+          <option value="瓷砖地板">瓷砖地板</option>
+          <option value="全屋定制">全屋定制</option>
+          <option value="厨卫门窗">厨卫门窗</option>
+          <option value="软装家具">软装家具</option>
+          <option value="家电灯具">家电灯具</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>付款状态</label>
+        <select class="select" id="iStatus">
+          <option value="已付清">已付清</option>
+          <option value="已付定金">已付定金</option>
+          <option value="待采购">待采购</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>项目名称</label>
+        <input class="input" id="iName" placeholder="如：全屋强弱电改造 / 主卧定制衣柜">
+      </div>
+      <div class="form-group">
+        <label>计划预算 (元)</label>
+        <input class="input" id="iBudget" type="number" step="100">
+      </div>
+      <div class="form-group">
+        <label>实际支出 (元)</label>
+        <input class="input" id="iActual" type="number" step="100">
+      </div>
+      <div class="form-group full">
+        <label>备注 / 品牌型号</label>
+        <input class="input" id="iNote" placeholder="如：伟星水管 + 远东电线">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('itemModal')">取消</button>
+      <button class="btn" onclick="saveItem()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script>
+const STORAGE_KEY = 'xy_renovation_v1';
+const CAT_COLORS = {
+  '拆改水电': '#3b82f6',
+  '泥木油工': '#8b5cf6',
+  '瓷砖地板': '#06b6d4',
+  '全屋定制': '#10b981',
+  '厨卫门窗': '#f59e0b',
+  '软装家具': '#ec4899',
+  '家电灯具': '#ef4444'
+};
+
+const DEMO_ITEMS = [
+  { id: 'b1', cat: '拆改水电', name: '全屋拆墙砌墙与垃圾清运', budget: 6500, actual: 6800, status: '已付清', note: '含电梯保护与外运' },
+  { id: 'b2', cat: '拆改水电', name: '水电点位改造(含伟星管/线)', budget: 14000, actual: 16200, status: '已付清', note: '新增厨房4平方专线超支2200' },
+  { id: 'b3', cat: '泥木油工', name: '厨卫防水+全屋贴砖人工辅料', budget: 18500, actual: 18200, status: '已付清', note: '东方雨虹防水两遍' },
+  { id: 'b4', cat: '泥木油工', name: '客餐厅双眼皮吊顶与木工', budget: 9500, actual: 9200, status: '已付清', note: '轻钢龙骨+耐水石膏板' },
+  { id: 'b5', cat: '泥木油工', name: '墙面腻子找平与乳胶漆', budget: 11000, actual: 11800, status: '已付清', note: '立邦净味全效+局部冲筋找平' },
+  { id: 'b6', cat: '瓷砖地板', name: '客厅750×1500柔光砖+厨卫砖', budget: 15000, actual: 14600, status: '已付清', note: '佛山广东砖含加工费' },
+  { id: 'b7', cat: '瓷砖地板', name: '三间卧室实木复合地板', budget: 11500, actual: 11500, status: '已付定金', note: '圣象橡木色' },
+  { id: 'b8', cat: '全屋定制', name: '橱柜+玄关柜+三房衣柜定制', budget: 38000, actual: 42500, status: '已付定金', note: '升级ENF级多层实木+百隆铰链' },
+  { id: 'b9', cat: '厨卫门窗', name: '封阳台系统窗+三房木门', budget: 19000, actual: 18600, status: '已付定金', note: '断桥铝108系列双层中空' },
+  { id: 'b10', cat: '厨卫门窗', name: '智能马桶+浴室柜+花洒五金', budget: 10500, actual: 9800, status: '已付清', note: '恒洁+箭牌双十一囤货' },
+  { id: 'b11', cat: '软装家具', name: '沙发+岩板餐桌+三张床垫', budget: 24000, actual: 22800, status: '已付定金', note: '源氏木语+喜临门' },
+  { id: 'b12', cat: '家电灯具', name: '空调+冰箱+洗烘套装+全屋灯', budget: 28000, actual: 29400, status: '待采购', note: '格力风管机+美的零嵌冰箱' }
+];
+
+const DEMO_CHECKS = [
+  // Stage 1 (6)
+  { id: 'c1', stage: '一、开工交底与拆改阶段', title: '物业报建与成品保护', std: '入户门、电梯间、公共过道及保留门窗已贴膜保护', status: 'done' },
+  { id: 'c2', stage: '一、开工交底与拆改阶段', title: '图纸尺寸与承重墙核对', std: '严禁拆改承重墙与配重墙，墙体放线尺寸误差≤5mm', status: 'done' },
+  { id: 'c3', stage: '一、开工交底与拆改阶段', title: '新砌墙体植筋与挂网', std: '新旧墙交接处每50cm植拉结筋，批荡前满挂钢丝网防开裂', status: 'done' },
+  { id: 'c4', stage: '一、开工交底与拆改阶段', title: '门头过梁规范安装', std: '新建门洞上方加设钢筋混凝土过梁，两侧搭接≥15cm', status: 'done' },
+  { id: 'c5', stage: '一、开工交底与拆改阶段', title: '厨卫原旧防水层铲除', std: '空鼓起皮抹灰层已敲除，基层平整无浮灰', status: 'done' },
+  { id: 'c6', stage: '一、开工交底与拆改阶段', title: '拆改建渣彻底清运', std: '现场清扫干净，方便后续水电定位弹线', status: 'done' },
+  // Stage 2 (7)
+  { id: 'c7', stage: '二、水电改造隐蔽工程验收', title: '强弱电分管与防干扰', std: '强电红管弱电蓝管，间距≥30cm，交叉处包锡箔纸防干扰', status: 'done' },
+  { id: 'c8', stage: '二、水电改造隐蔽工程验收', title: '大功率专线配置核验', std: '厨房/空调/卫生间独立4平方专线，配电箱回路标识清晰', status: 'done' },
+  { id: 'c9', stage: '二、水电改造隐蔽工程验收', title: '左热右冷水路与水平度', std: '冷热水管间距15cm，花洒出水口左右水平且凸出墙面一致', status: 'done' },
+  { id: 'c10', stage: '二、水电改造隐蔽工程验收', title: 'PPR水管打压测试', std: '打压0.8MPa保压30分钟，掉压不超过0.05MPa且无渗漏', status: 'done' },
+  { id: 'c11', stage: '二、水电改造隐蔽工程验收', title: '排水管坡度与灌水测试', std: '下水管倒水顺畅无积水，存水弯设置合理防反臭', status: 'done' },
+  { id: 'c12', stage: '二、水电改造隐蔽工程验收', title: '线管穿线量与活线检查', std: '单管穿线截面≤40%，线头用WAGO接线端子或绝缘胶带密封', status: 'issue' },
+  { id: 'c13', stage: '二、水电改造隐蔽工程验收', title: '水电VR全景/照片留底', std: '已拍摄全屋各房间水电走向高清照片，便于后期打孔避让', status: 'done' },
+  // Stage 3 (6)
+  { id: 'c14', stage: '三、泥工贴砖与防水闭水验收', title: '防水涂刷高度与厚度', std: '淋浴区刷高≥180cm，其余墙面≥30cm，墙刚地柔无漏刷', status: 'done' },
+  { id: 'c15', stage: '三、泥工贴砖与防水闭水验收', title: '48小时闭水试验', std: '蓄水深2cm满48小时，到楼下对应顶面检查无任何水渍渗漏', status: 'done' },
+  { id: 'c16', stage: '三、泥工贴砖与防水闭水验收', title: '瓷砖空鼓率敲击检查', std: '地砖中心零空鼓，单块边角空鼓≤5%，墙砖整体空鼓率≤5%', status: 'done' },
+  { id: 'c17', stage: '三、泥工贴砖与防水闭水验收', title: '厨卫地漏排水坡度测试', std: '泼水测试水流快速汇向地漏，墙角无积水洼', status: 'done' },
+  { id: 'c18', stage: '三、泥工贴砖与防水闭水验收', title: '阴阳角垂直度与接缝平整', std: '靠尺检查平整度误差≤2mm，海棠角/碰角无崩瓷', status: 'todo' },
+  { id: 'c19', stage: '三、泥工贴砖与防水闭水验收', title: '全屋美缝施工与清理', std: '缝隙饱满光滑无气泡，余料清理干净不伤砖面', status: 'todo' },
+  // Stage 4 (6)
+  { id: 'c20', stage: '四、木工吊顶与油工乳胶漆验收', title: '吊顶龙骨间距与防锈处理', std: '主龙骨≤90cm，副龙骨≤40cm，自攻螺丝点防锈漆', status: 'done' },
+  { id: 'c21', stage: '四、木工吊顶与油工乳胶漆验收', title: '石膏板转角整板L型切割', std: '拐角处采用7字整板防开裂，板缝留3-5mmV型槽嵌缝', status: 'done' },
+  { id: 'c22', stage: '四、木工吊顶与油工乳胶漆验收', title: '窗帘盒与灯带槽尺寸复核', std: '双轨窗帘盒宽≥20cm并预留电动窗帘插座，灯槽笔直', status: 'todo' },
+  { id: 'c23', stage: '四、木工吊顶与油工乳胶漆验收', title: '阴阳角顺直与踢脚线基层', std: '2米靠尺检查踢脚线及衣柜贴墙区域，平整度误差≤3mm', status: 'todo' },
+  { id: 'c24', stage: '四、木工吊顶与油工乳胶漆验收', title: '强光手电筒侧照查腻子', std: '无明显砂纸印、波浪纹、沙眼及流坠，底漆一遍面漆两遍', status: 'todo' },
+  { id: 'c25', stage: '四、木工吊顶与油工乳胶漆验收', title: '分色边线与门窗边收口', std: '墙顶交界笔直无渗色，无乳胶漆滴落污染窗框', status: 'todo' },
+  // Stage 5 (6)
+  { id: 'c26', stage: '五、主材安装与全屋定制验收', title: '断桥铝系统窗密封与排水', std: '启闭顺滑、密封胶条完整、外框打耐候结构胶无漏水', status: 'todo' },
+  { id: 'c27', stage: '五、主材安装与全屋定制验收', title: '木地板平整度与踩踏无异响', std: '墙边预留8-12mm伸缩缝，走动无咯吱声及起拱', status: 'todo' },
+  { id: 'c28', stage: '五、主材安装与全屋定制验收', title: '全屋定制柜门缝隙与五金', std: '柜门横平竖直缝隙均匀(2-3mm)，抽屉阻尼顺滑无划痕', status: 'todo' },
+  { id: 'c29', stage: '五、主材安装与全屋定制验收', title: '橱柜台面拼接与下水防漏', std: '石英石台面无缝拼接，洗菜盆满水排空检验下水管无渗漏', status: 'todo' },
+  { id: 'c30', stage: '五、主材安装与全屋定制验收', title: '室内木门锁具与门吸测试', std: '门扇关闭严密不晃动，合页垂直，门套与墙面收口顺滑', status: 'todo' },
+  { id: 'c31', stage: '五、主材安装与全屋定制验收', title: '开关插座相位检测', std: '用相位仪逐个测试所有插座，左零右火接地正常、漏保灵敏', status: 'todo' },
+  // Stage 6 (5)
+  { id: 'c32', stage: '六、竣工保洁与空气治理入住验收', title: '全屋灯具与智能家居联调', std: '所有灯具色温一致无频闪，双控开关与智能场景正常响应', status: 'todo' },
+  { id: 'c33', stage: '六、竣工保洁与空气治理入住验收', title: '全屋大家电通电试机', std: '空调制冷制热正常无漏水，洗衣机脱水稳固、烟机吸力正常', status: 'todo' },
+  { id: 'c34', stage: '六、竣工保洁与空气治理入住验收', title: '全屋精细开荒保洁', std: '玻璃胶渍、柜内木屑、窗轨灰尘彻底清理无划伤', status: 'todo' },
+  { id: 'c35', stage: '六、竣工保洁与空气治理入住验收', title: '通风除醛与空气质量检测', std: '密闭12小时检测甲醛≤0.08mg/m³、TVOC达标', status: 'todo' },
+  { id: 'c36', stage: '六、竣工保洁与空气治理入住验收', title: '质保卡与水电图归档留存', std: '收齐施工合同、水电质保卡、主材家电发票及保修凭证', status: 'todo' }
+];
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && Array.isArray(p.items) && Array.isArray(p.checks)) return p;
+    }
+  } catch (e) {}
+  return { items: JSON.parse(JSON.stringify(DEMO_ITEMS)), checks: JSON.parse(JSON.stringify(DEMO_CHECKS)) };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function showToast(msg, type = '') {
+  const box = document.getElementById('toastBox');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function fmtMoney(n) {
+  return '¥' + Math.round(Number(n || 0)).toLocaleString('zh-CN');
+}
+
+function switchTab(tab) {
+  document.getElementById('tabBudget').classList.toggle('active', tab === 'budget');
+  document.getElementById('tabCheck').classList.toggle('active', tab === 'check');
+  document.getElementById('panelBudget').style.display = tab === 'budget' ? '' : 'none';
+  document.getElementById('panelCheck').style.display = tab === 'check' ? '' : 'none';
+}
+
+function renderAll() {
+  renderKPIsAndCharts();
+  renderCatFilter();
+  renderBudgetTable();
+  renderChecklist();
+}
+
+function renderKPIsAndCharts() {
+  let totalBudget = 0, totalActual = 0;
+  const byCat = {};
+  Object.keys(CAT_COLORS).forEach(c => { byCat[c] = { budget: 0, actual: 0 }; });
+
+  state.items.forEach(it => {
+    totalBudget += Number(it.budget || 0);
+    totalActual += Number(it.actual || 0);
+    if (!byCat[it.cat]) byCat[it.cat] = { budget: 0, actual: 0 };
+    byCat[it.cat].budget += Number(it.budget || 0);
+    byCat[it.cat].actual += Number(it.actual || 0);
+  });
+
+  const diff = totalBudget - totalActual;
+  const execPct = totalBudget > 0 ? (totalActual / totalBudget * 100) : 0;
+  let overCats = 0;
+  Object.values(byCat).forEach(v => { if (v.actual > v.budget) overCats++; });
+
+  const doneCnt = state.checks.filter(c => c.status === 'done').length;
+  const issueCnt = state.checks.filter(c => c.status === 'issue').length;
+  const totalChecks = state.checks.length;
+  const checkPct = totalChecks ? (doneCnt / totalChecks * 100) : 0;
+
+  document.getElementById('kpiBudget').textContent = fmtMoney(totalBudget);
+  document.getElementById('kpiItemCnt').textContent = state.items.length;
+  document.getElementById('kpiActual').textContent = fmtMoney(totalActual);
+  document.getElementById('kpiExecPct').textContent = execPct.toFixed(1) + '%';
+
+  const diffEl = document.getElementById('kpiDiff');
+  diffEl.textContent = diff >= 0 ? '余 ' + fmtMoney(diff) : '超支 ' + fmtMoney(-diff);
+  diffEl.style.color = diff >= 0 ? 'var(--primary)' : 'var(--danger)';
+  document.getElementById('kpiOverCats').textContent = overCats + ' 个';
+
+  document.getElementById('kpiCheckPct').textContent = checkPct.toFixed(1) + '%';
+  document.getElementById('kpiCheckCnt').textContent = `${doneCnt}/${totalChecks}`;
+  document.getElementById('kpiIssueCnt').textContent = issueCnt;
+
+  // SVG Donut Chart
+  const entries = Object.entries(byCat).filter(([, v]) => v.actual > 0);
+  const R = 64, C = 2 * Math.PI * R;
+  let offset = 0;
+  let circles = '';
+  entries.forEach(([cat, v]) => {
+    const pct = totalActual > 0 ? v.actual / totalActual : 0;
+    const len = pct * C;
+    const color = CAT_COLORS[cat] || '#64748b';
+    circles += `<circle cx="90" cy="90" r="${R}" fill="none" stroke="${color}" stroke-width="24"
+      stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"
+      transform="rotate(-90 90 90)"><title>${cat}: ${fmtMoney(v.actual)} (${(pct*100).toFixed(1)}%)</title></circle>`;
+    offset += len;
+  });
+
+  document.getElementById('donutChart').innerHTML = `
+    <svg viewBox="0 0 180 180" style="width:176px;height:176px;flex-shrink:0;">
+      <circle cx="90" cy="90" r="${R}" fill="none" stroke="#f1f5f9" stroke-width="24"/>
+      ${circles}
+      <text x="90" y="84" text-anchor="middle" font-size="11" fill="#64748b">实际已支出</text>
+      <text x="90" y="105" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">${fmtMoney(totalActual)}</text>
+    </svg>`;
+
+  document.getElementById('donutLegend').innerHTML = entries.map(([cat, v]) => {
+    const pct = totalActual > 0 ? (v.actual / totalActual * 100).toFixed(1) : '0.0';
+    return `<div class="leg-row">
+      <span class="leg-left"><i class="leg-dot" style="background:${CAT_COLORS[cat] || '#64748b'}"></i>${esc(cat)}</span>
+      <span><strong>${fmtMoney(v.actual)}</strong> <span style="color:var(--muted)">(${pct}%)</span></span>
+    </div>`;
+  }).join('');
+
+  // Category Budget vs Actual bars
+  document.getElementById('catBars').innerHTML = Object.entries(byCat).filter(([, v]) => v.budget > 0 || v.actual > 0).map(([cat, v]) => {
+    const over = v.actual > v.budget;
+    const ratio = v.budget > 0 ? Math.min(100, v.actual / v.budget * 100) : 100;
+    const badge = over
+      ? `<span class="tag tag-danger">超支 ${fmtMoney(v.actual - v.budget)}</span>`
+      : `<span class="tag tag-ok">余 ${fmtMoney(v.budget - v.actual)}</span>`;
+    return `<div class="cat-bar-item">
+      <div class="cat-bar-top">
+        <span><strong>${esc(cat)}</strong> ${badge}</span>
+        <span style="color:var(--muted)">${fmtMoney(v.actual)} / ${fmtMoney(v.budget)}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${ratio.toFixed(1)}%;background:${over ? '#ef4444' : (CAT_COLORS[cat] || '#10b981')}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCatFilter() {
+  const sel = document.getElementById('filterCat');
+  const cur = sel.value;
+  const cats = Object.keys(CAT_COLORS);
+  sel.innerHTML = '<option value="">全部分类</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+  sel.value = cur;
+}
+
+function renderBudgetTable() {
+  const cat = document.getElementById('filterCat').value;
+  const q = document.getElementById('searchItem').value.trim().toLowerCase();
+  const onlyOver = document.getElementById('onlyOver').checked;
+
+  const list = state.items.filter(it => {
+    if (cat && it.cat !== cat) return false;
+    if (onlyOver && it.actual <= it.budget) return false;
+    if (q && !(it.name.toLowerCase().includes(q) || (it.note || '').toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('budgetTbody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted)">暂无匹配预算项</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(it => {
+    const diff = it.budget - it.actual;
+    const over = diff < 0;
+    return `<tr class="${over ? 'over-row' : ''}">
+      <td><span class="tag" style="background:#f1f5f9;color:#334155">${esc(it.cat)}</span></td>
+      <td><strong>${esc(it.name)}</strong></td>
+      <td class="num">${fmtMoney(it.budget)}</td>
+      <td class="num"><strong>${fmtMoney(it.actual)}</strong></td>
+      <td class="num">${over ? `<span class="tag tag-danger">超 ${fmtMoney(-diff)}</span>` : `<span class="tag tag-ok">余 ${fmtMoney(diff)}</span>`}</td>
+      <td>${esc(it.status)}</td>
+      <td style="color:var(--muted);font-size:12px;">${esc(it.note || '-')}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-sm btn-outline" onclick="openItemModal('${it.id}')">编辑</button>
+        <button class="btn btn-sm btn-outline" style="color:var(--danger)" onclick="deleteItem('${it.id}')">删</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderChecklist() {
+  const f = document.getElementById('filterCheck').value;
+  const doneCnt = state.checks.filter(c => c.status === 'done').length;
+  const total = state.checks.length;
+  const pct = total ? (doneCnt / total * 100) : 0;
+  document.getElementById('checkProgressLabel').textContent = `总验收进度：${doneCnt} / ${total} 项 (${pct.toFixed(1)}%)`;
+  document.getElementById('checkBigBar').style.width = pct.toFixed(1) + '%';
+
+  const stages = [];
+  const stageMap = {};
+  state.checks.forEach(c => {
+    if (!stageMap[c.stage]) { stageMap[c.stage] = []; stages.push(c.stage); }
+    stageMap[c.stage].push(c);
+  });
+
+  const html = stages.map(st => {
+    const allInStage = stageMap[st];
+    const stageDone = allInStage.filter(x => x.status === 'done').length;
+    const visible = allInStage.filter(x => !f || x.status === f);
+    if (!visible.length) return '';
+    return `<div class="stage-block">
+      <div class="stage-head">
+        <span>${esc(st)}</span>
+        <span class="tag ${stageDone === allInStage.length ? 'tag-ok' : 'tag-warn'}">${stageDone} / ${allInStage.length} 通过</span>
+      </div>
+      ${visible.map(c => `
+        <div class="check-item ${c.status === 'done' ? 'done' : (c.status === 'issue' ? 'issue' : '')}">
+          <input type="checkbox" style="margin-top:4px;width:16px;height:16px;accent-color:#059669;cursor:pointer;"
+            ${c.status === 'done' ? 'checked' : ''} onchange="setCheckStatus('${c.id}', this.checked ? 'done' : 'todo')">
+          <div class="ci-main">
+            <div class="ci-title">${esc(c.title)}</div>
+            <div class="ci-std">验收标准：${esc(c.std)}</div>
+          </div>
+          <div class="ci-actions">
+            ${c.status === 'issue'
+              ? `<button class="btn btn-sm" style="background:var(--danger)" onclick="setCheckStatus('${c.id}','todo')">已标整改</button>`
+              : `<button class="btn btn-sm btn-outline" style="color:var(--danger)" onclick="setCheckStatus('${c.id}','issue')">标为有问题</button>`}
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+  }).join('');
+
+  document.getElementById('checklistWrap').innerHTML = html || '<div style="text-align:center;padding:28px;color:var(--muted)">当前筛选下无验收项</div>';
+}
+
+function setCheckStatus(id, st) {
+  const c = state.checks.find(x => x.id === id);
+  if (!c) return;
+  c.status = st;
+  saveState();
+  renderKPIsAndCharts();
+  renderChecklist();
+  if (st === 'done') showToast('已标记验收通过', 'ok');
+  else if (st === 'issue') showToast('已标记为需整改问题', 'err');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function openItemModal(id) {
+  if (id) {
+    const it = state.items.find(x => x.id === id);
+    if (!it) return;
+    document.getElementById('itemModalTitle').textContent = '编辑装修支出项';
+    document.getElementById('editItemId').value = it.id;
+    document.getElementById('iCat').value = it.cat;
+    document.getElementById('iStatus').value = it.status;
+    document.getElementById('iName').value = it.name;
+    document.getElementById('iBudget').value = it.budget;
+    document.getElementById('iActual').value = it.actual;
+    document.getElementById('iNote').value = it.note;
+  } else {
+    document.getElementById('itemModalTitle').textContent = '新增装修支出项';
+    document.getElementById('editItemId').value = '';
+    document.getElementById('iCat').value = '软装家具';
+    document.getElementById('iStatus').value = '已付清';
+    document.getElementById('iName').value = '';
+    document.getElementById('iBudget').value = '';
+    document.getElementById('iActual').value = '';
+    document.getElementById('iNote').value = '';
+  }
+  document.getElementById('itemModal').classList.add('open');
+}
+
+function saveItem() {
+  const id = document.getElementById('editItemId').value;
+  const name = document.getElementById('iName').value.trim();
+  const budget = parseFloat(document.getElementById('iBudget').value) || 0;
+  const actual = parseFloat(document.getElementById('iActual').value) || 0;
+  if (!name) { showToast('请输入项目名称', 'err'); return; }
+  const data = {
+    cat: document.getElementById('iCat').value,
+    status: document.getElementById('iStatus').value,
+    name, budget, actual,
+    note: document.getElementById('iNote').value.trim()
+  };
+  if (id) {
+    const it = state.items.find(x => x.id === id);
+    if (it) Object.assign(it, data);
+    showToast('已更新预算明细', 'ok');
+  } else {
+    state.items.push({ id: 'b' + Date.now(), ...data });
+    showToast('已新增装修支出项', 'ok');
+  }
+  saveState();
+  closeModal('itemModal');
+  renderAll();
+}
+
+function deleteItem(id) {
+  state.items = state.items.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+  showToast('已删除该项支出', 'ok');
+}
+
+function downloadCSV(filename, rows) {
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+  showToast('已导出：' + filename, 'ok');
+}
+
+function exportCSV() {
+  const rows = [['分类','项目名称','计划预算','实际支出','结余/超支','付款状态','备注']];
+  state.items.forEach(it => rows.push([it.cat, it.name, it.budget, it.actual, it.budget - it.actual, it.status, it.note || '']));
+  downloadCSV('全屋装修预算明细表.csv', rows);
+}
+
+function exportCheckCSV() {
+  const stMap = { done: '已通过', todo: '待验收', issue: '需整改' };
+  const rows = [['施工阶段','验收项目','验收标准','状态']];
+  state.checks.forEach(c => rows.push([c.stage, c.title, c.std, stMap[c.status] || c.status]));
+  downloadCSV('全屋装修36项施工验收清单.csv', rows);
+}
+
+function resetDemo() {
+  state = { items: JSON.parse(JSON.stringify(DEMO_ITEMS)), checks: JSON.parse(JSON.stringify(DEMO_CHECKS)) };
+  saveState();
+  renderAll();
+  showToast('已恢复示例预算与验收数据', 'ok');
+}
+
+renderAll();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

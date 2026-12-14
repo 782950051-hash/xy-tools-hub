@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>门店客户积分与储值对账系统</title>
+<style>
+  :root {
+    --bg: #f8f6f4;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --primary: #c2410c;
+    --primary-dark: #9a3412;
+    --primary-bg: #fff7ed;
+    --success: #15803d;
+    --success-bg: #f0fdf4;
+    --info: #0369a1;
+    --info-bg: #f0f9ff;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  header {
+    background: linear-gradient(135deg, #9a3412 0%, #ea580c 100%);
+    color: #fff;
+    padding: 20px 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 18px rgba(194, 65, 12, 0.22);
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .header-title h1 { font-size: 22px; font-weight: 700; }
+  .header-title p { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-white { background: #fff; color: var(--primary); }
+  .btn-ghost-white { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-info { background: var(--info); color: #fff; }
+  .btn-danger-outline { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-val { font-size: 24px; font-weight: 800; margin-top: 6px; }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: #e5e7eb;
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 130px;
+    border: none;
+    background: transparent;
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filters input, .filters select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+  }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+  th { font-size: 12px; color: var(--muted); background: #fafaf9; font-weight: 600; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .b-topup { background: var(--success-bg); color: var(--success); }
+  .b-consume { background: var(--primary-bg); color: var(--primary); }
+  .b-redeem { background: var(--info-bg); color: var(--info); }
+  .b-tier { background: #fef3c7; color: #b45309; }
+
+  .redeem-bar {
+    display: grid;
+    grid-template-columns: 1.4fr 1.6fr 0.9fr auto;
+    gap: 10px;
+    background: #fafaf9;
+    border: 1px solid var(--border);
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  .redeem-bar select, .redeem-bar input {
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .field input, .field select {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #111827;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .redeem-bar { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .header-title h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <h1>门店客户积分与储值对账系统</h1>
+      <p>门店客户建档 · 储值充值与赠金 · 消费扣款自动积分 · 积分兑换核销与一键对账导出</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-white" id="btnAddCust">+ 新增门店客户</button>
+      <button class="btn btn-ghost-white" id="btnExportCust">导出余额对账CSV</button>
+      <button class="btn btn-ghost-white" id="btnReset">重置演示</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="customers">1. 门店客户档案与余额</button>
+    <button class="tab-btn" data-tab="ledger">2. 储值与消费对账流水</button>
+    <button class="tab-btn" data-tab="redemptions">3. 积分兑换记录</button>
+  </div>
+
+  <!-- TAB 1: CUSTOMERS -->
+  <section class="section active" id="tab-customers">
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="text" id="cSearch" placeholder="搜索姓名、手机号或卡号...">
+          <select id="cTier">
+            <option value="">全部客户等级</option>
+            <option value="常规客户">常规客户</option>
+            <option value="金卡客户">金卡客户</option>
+            <option value="黑金客户">黑金客户</option>
+          </select>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">
+          积分规则：每消费 <strong>1 元 = <span id="rateDisp">1</span> 积分</strong>
+          <button class="btn btn-outline btn-sm" id="btnToggleRate" style="margin-left:6px;">切换倍率</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>门店客户 / 编号</th>
+              <th>手机号</th>
+              <th>当前储值余额</th>
+              <th>可用积分</th>
+              <th>累计消费</th>
+              <th>最近到店</th>
+              <th>快捷记账操作</th>
+            </tr>
+          </thead>
+          <tbody id="custTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LEDGER -->
+  <section class="section" id="tab-ledger">
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <select id="lType">
+            <option value="">全部流水类型</option>
+            <option value="topup">储值充值</option>
+            <option value="consume">消费扣款/记账</option>
+          </select>
+          <input type="text" id="lSearch" placeholder="搜索客户姓名或项目说明...">
+        </div>
+        <button class="btn btn-outline btn-sm" id="btnExportLedger">导出流水CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>门店客户</th>
+              <th>类型</th>
+              <th>实收/消费金额</th>
+              <th>储值变动</th>
+              <th>积分变动</th>
+              <th>方式与说明</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: REDEMPTIONS -->
+  <section class="section" id="tab-redemptions">
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">办理积分兑换</div>
+      <div class="redeem-bar">
+        <select id="rCust"></select>
+        <input type="text" id="rItem" placeholder="兑换礼品或抵扣项，如：定制帆布袋 / 20元代金券">
+        <input type="number" id="rPoints" min="1" step="10" placeholder="扣减积分">
+        <button class="btn btn-primary" id="btnDoRedeem">确认兑换核销</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>兑换时间</th>
+              <th>门店客户</th>
+              <th>兑换礼品 / 服务</th>
+              <th>扣减积分</th>
+              <th>核销后剩余积分</th>
+            </tr>
+          </thead>
+          <tbody id="redeemTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- CUSTOMER MODAL -->
+<div class="modal-backdrop" id="custModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="custModalTitle">新增门店客户</h3>
+      <button class="modal-close" data-close="custModal">&times;</button>
+    </div>
+    <form id="custForm">
+      <input type="hidden" id="cf_id">
+      <div class="form-grid">
+        <div class="field">
+          <label>客户姓名 *</label>
+          <input type="text" id="cf_name" required placeholder="例如：陈思雨">
+        </div>
+        <div class="field">
+          <label>手机号 *</label>
+          <input type="text" id="cf_phone" required placeholder="13800138000">
+        </div>
+        <div class="field">
+          <label>客户等级</label>
+          <select id="cf_tier">
+            <option value="常规客户">常规客户</option>
+            <option value="金卡客户">金卡客户</option>
+            <option value="黑金客户">黑金客户</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>初始储值余额（元）</label>
+          <input type="number" id="cf_balance" min="0" step="10" value="0">
+        </div>
+        <div class="field">
+          <label>初始积分</label>
+          <input type="number" id="cf_points" min="0" step="10" value="0">
+        </div>
+        <div class="field">
+          <label>偏好/备注</label>
+          <input type="text" id="cf_note" placeholder="如：喜欢拿铁少冰 / 周末常来">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="custModal">取消</button>
+        <button type="submit" class="btn btn-primary">保存客户</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TOPUP MODAL -->
+<div class="modal-backdrop" id="topupModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>储值充值</h3>
+      <button class="modal-close" data-close="topupModal">&times;</button>
+    </div>
+    <form id="topupForm">
+      <input type="hidden" id="tf_custId">
+      <div style="margin-bottom:12px;font-size:13px;color:var(--muted);">正在为 <strong id="tf_custName" style="color:var(--text);"></strong> 办理储值</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>实收充值本金（元）*</label>
+          <input type="number" id="tf_principal" required min="1" step="10" value="500">
+        </div>
+        <div class="field">
+          <label>门店赠送金额（元）</label>
+          <input type="number" id="tf_bonus" min="0" step="10" value="50">
+        </div>
+        <div class="field">
+          <label>收款方式</label>
+          <select id="tf_method">
+            <option value="微信支付">微信支付</option>
+            <option value="支付宝">支付宝</option>
+            <option value="现金">现金</option>
+            <option value="银行卡">银行卡</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>备注</label>
+          <input type="text" id="tf_note" placeholder="例如：充500送50活动">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="topupModal">取消</button>
+        <button type="submit" class="btn btn-success">确认入账</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CONSUME MODAL -->
+<div class="modal-backdrop" id="consumeModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>消费记账与自动积分</h3>
+      <button class="modal-close" data-close="consumeModal">&times;</button>
+    </div>
+    <form id="consumeForm">
+      <input type="hidden" id="xf_custId">
+      <div style="margin-bottom:12px;font-size:13px;color:var(--muted);">
+        客户：<strong id="xf_custName" style="color:var(--text);"></strong> · 当前储值余额：<strong id="xf_custBal" style="color:var(--primary);"></strong>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>本次消费金额（元）*</label>
+          <input type="number" id="xf_amount" required min="0.01" step="0.01" value="88">
+        </div>
+        <div class="field">
+          <label>结算方式</label>
+          <select id="xf_method">
+            <option value="储值扣款">储值扣款（扣余额）</option>
+            <option value="微信/支付宝">微信 / 支付宝（不扣储值）</option>
+            <option value="现金">现金（不扣储值）</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>消费商品 / 服务项目</label>
+          <input type="text" id="xf_note" placeholder="例如：双人下午茶套餐 / 精剪护理">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="consumeModal">取消</button>
+        <button type="submit" class="btn btn-primary">确认记账</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:390px;">
+    <div class="modal-head">
+      <h3 id="confirmTitle">确认操作</h3>
+      <button class="modal-close" data-close="confirmModal">&times;</button>
+    </div>
+    <p id="confirmMsg" style="font-size:14px;color:var(--muted);"></p>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close="confirmModal">取消</button>
+      <button class="btn btn-primary" id="confirmOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'xy_store_points_v1';
+
+  function nowStr() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function getDemoState() {
+    return {
+      pointsPerYuan: 1,
+      customers: [
+        { id: 'c1', code: 'KH-1001', name: '周明远', phone: '138****4512', tier: '黑金客户', balance: 1280.00, points: 960, totalSpent: 2420.00, lastVisit: '2026-12-13', note: '周末常客，偏好手冲单品' },
+        { id: 'c2', code: 'KH-1002', name: '林小满', phone: '139****8831', tier: '金卡客户', balance: 462.00, points: 540, totalSpent: 1188.00, lastVisit: '2026-12-14', note: '偏好无糖燕麦拿铁' },
+        { id: 'c3', code: 'KH-1003', name: '许嘉禾', phone: '150****2190', tier: '金卡客户', balance: 850.00, points: 320, totalSpent: 650.00, lastVisit: '2026-12-12', note: '公司团建常订下午茶' },
+        { id: 'c4', code: 'KH-1004', name: '赵若溪', phone: '186****6704', tier: '常规客户', balance: 135.50, points: 185, totalSpent: 364.50, lastVisit: '2026-12-10', note: '' },
+        { id: 'c5', code: 'KH-1005', name: '沈致远', phone: '137****9043', tier: '黑金客户', balance: 2150.00, points: 1420, totalSpent: 3850.00, lastVisit: '2026-12-14', note: '储值老客户，喜欢烘焙礼盒' }
+      ],
+      ledger: [
+        { id: 'l1', time: '2026-12-14 14:20', custId: 'c5', custName: '沈致远', type: 'consume', amount: 168.00, balDelta: -168.00, ptsDelta: 168, method: '储值扣款', note: '圣诞双人烘焙礼盒' },
+        { id: 'l2', time: '2026-12-14 10:05', custId: 'c2', custName: '林小满', type: 'consume', amount: 38.00, balDelta: -38.00, ptsDelta: 38, method: '储值扣款', note: '燕麦拿铁 + 可颂' },
+        { id: 'l3', time: '2026-12-13 17:40', custId: 'c1', custName: '周明远', type: 'topup', amount: 1000.00, balDelta: 1120.00, ptsDelta: 0, method: '微信支付', note: '充1000送120储值活动' },
+        { id: 'l4', time: '2026-12-12 15:15', custId: 'c3', custName: '许嘉禾', type: 'topup', amount: 500.00, balDelta: 550.00, ptsDelta: 0, method: '支付宝', note: '充500送50' },
+        { id: 'l5', time: '2026-12-11 19:10', custId: 'c4', custName: '赵若溪', type: 'consume', amount: 64.50, balDelta: 0, ptsDelta: 65, method: '微信/支付宝', note: '晚间饮品两杯' },
+        { id: 'l6', time: '2026-12-10 11:30', custId: 'c5', custName: '沈致远', type: 'topup', amount: 2000.00, balDelta: 2300.00, ptsDelta: 0, method: '微信支付', note: '充2000送300' }
+      ],
+      redemptions: [
+        { id: 'rd1', time: '2026-12-13 18:00', custId: 'c1', custName: '周明远', item: '定制挂耳咖啡礼盒(10包)', points: 500, remaining: 960 },
+        { id: 'rd2', time: '2026-12-12 16:20', custId: 'c2', custName: '林小满', item: '门店20元无门槛代金券', points: 200, remaining: 540 },
+        { id: 'rd3', time: '2026-12-09 13:15', custId: 'c5', custName: '沈致远', item: '品牌保温随行杯', points: 800, remaining: 1420 }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let confirmCb = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.customers)) return parsed;
+      }
+    } catch (e) {}
+    return getDemoState();
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function askConfirm(title, msg, cb) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = msg;
+    confirmCb = cb;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function fmt(n) {
+    return '¥' + (Number(n) || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function renderAll() {
+    document.getElementById('rateDisp').textContent = state.pointsPerYuan;
+    renderKPIs();
+    renderCustomers();
+    renderLedger();
+    renderRedemptions();
+  }
+
+  function renderKPIs() {
+    const totalCust = state.customers.length;
+    const totalBal = state.customers.reduce((s, c) => s + (Number(c.balance) || 0), 0);
+    const totalPts = state.customers.reduce((s, c) => s + (Number(c.points) || 0), 0);
+    const totalTopupCash = state.ledger.filter(l => l.type === 'topup').reduce((s, l) => s + (Number(l.amount) || 0), 0);
+    const totalConsume = state.ledger.filter(l => l.type === 'consume').reduce((s, l) => s + (Number(l.amount) || 0), 0);
+
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">建档门店客户数</div>
+        <div class="kpi-val">${totalCust} <span style="font-size:13px;font-weight:500;color:var(--muted)">位</span></div>
+        <div class="kpi-sub">支持储值、积分双账户对账</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">门店储值总余额</div>
+        <div class="kpi-val" style="color:var(--primary);">${fmt(totalBal)}</div>
+        <div class="kpi-sub">累计储值实收 ${fmt(totalTopupCash)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">客户待兑总积分</div>
+        <div class="kpi-val" style="color:var(--info);">${totalPts.toLocaleString('zh-CN')} <span style="font-size:13px;font-weight:500;color:var(--muted)">分</span></div>
+        <div class="kpi-sub">已核销兑换 ${state.redemptions.length} 笔</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">流水累计消费额</div>
+        <div class="kpi-val" style="color:var(--success);">${fmt(totalConsume)}</div>
+        <div class="kpi-sub">共 ${state.ledger.length} 条储值/消费记录</div>
+      </div>
+    `;
+  }
+
+  function renderCustomers() {
+    const q = document.getElementById('cSearch').value.trim().toLowerCase();
+    const tier = document.getElementById('cTier').value;
+    const list = state.customers.filter(c =>
+      (!tier || c.tier === tier) &&
+      (!q || c.name.toLowerCase().includes(q) || (c.phone || '').includes(q) || (c.code || '').toLowerCase().includes(q))
+    );
+
+    const tbody = document.getElementById('custTbody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">未找到匹配的门店客户</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(c => `
+      <tr>
+        <td>
+          <div style="font-weight:700;">${esc(c.name)} <span class="badge b-tier" style="margin-left:4px;">${esc(c.tier)}</span></div>
+          <div style="font-size:11px;color:var(--muted);">${esc(c.code)}${c.note ? ' · ' + esc(c.note) : ''}</div>
+        </td>
+        <td>${esc(c.phone)}</td>
+        <td style="font-weight:800;color:var(--primary);">${fmt(c.balance)}</td>
+        <td style="font-weight:700;color:var(--info);">${(Number(c.points) || 0).toLocaleString('zh-CN')} 分</td>
+        <td>${fmt(c.totalSpent)}</td>
+        <td style="color:var(--muted);">${esc(c.lastVisit || '-')}</td>
+        <td>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-success btn-sm" data-op="topup" data-id="${c.id}">储值</button>
+            <button class="btn btn-primary btn-sm" data-op="consume" data-id="${c.id}">消费</button>
+            <button class="btn btn-outline btn-sm" data-op="edit" data-id="${c.id}">编辑</button>
+            <button class="btn btn-danger-outline btn-sm" data-op="del" data-id="${c.id}">删</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('button[data-op]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const op = btn.dataset.op;
+        const cust = state.customers.find(x => x.id === id);
+        if (!cust) return;
+        if (op === 'topup') openTopupModal(cust);
+        else if (op === 'consume') openConsumeModal(cust);
+        else if (op === 'edit') openCustModal(cust);
+        else if (op === 'del') {
+          askConfirm('删除客户档案', `确定删除门店客户「${cust.name}」吗？历史流水将保留作为对账依据。`, () => {
+            state.customers = state.customers.filter(x => x.id !== id);
+            saveState();
+            renderAll();
+            showToast('已删除客户档案');
+          });
+        }
+      });
+    });
+  }
+
+  function renderLedger() {
+    const type = document.getElementById('lType').value;
+    const q = document.getElementById('lSearch').value.trim().toLowerCase();
+    const list = state.ledger.filter(l =>
+      (!type || l.type === type) &&
+      (!q || (l.custName || '').toLowerCase().includes(q) || (l.note || '').toLowerCase().includes(q))
+    );
+
+    const tbody = document.getElementById('ledgerTbody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">暂无符合条件的流水记录</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(l => `
+      <tr>
+        <td style="color:var(--muted);white-space:nowrap;">${esc(l.time)}</td>
+        <td style="font-weight:600;">${esc(l.custName)}</td>
+        <td>${l.type === 'topup' ? '<span class="badge b-topup">储值充值</span>' : '<span class="badge b-consume">消费记账</span>'}</td>
+        <td style="font-weight:700;">${fmt(l.amount)}</td>
+        <td style="font-weight:700;color:${l.balDelta > 0 ? 'var(--success)' : (l.balDelta < 0 ? 'var(--danger)' : 'var(--muted)')};">
+          ${l.balDelta > 0 ? '+' : ''}${fmt(l.balDelta)}
+        </td>
+        <td style="color:var(--info);font-weight:600;">${l.ptsDelta > 0 ? '+' + l.ptsDelta + ' 分' : '-'}</td>
+        <td><span style="font-weight:600;">${esc(l.method)}</span>${l.note ? ' · ' + esc(l.note) : ''}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderRedemptions() {
+    const sel = document.getElementById('rCust');
+    sel.innerHTML = state.customers.map(c =>
+      `<option value="${c.id}">${esc(c.name)}（可用 ${c.points} 积分）</option>`
+    ).join('');
+
+    const tbody = document.getElementById('redeemTbody');
+    if (state.redemptions.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">暂无积分兑换记录</td></tr>';
+      return;
+    }
+    tbody.innerHTML = state.redemptions.map(r => `
+      <tr>
+        <td style="color:var(--muted);">${esc(r.time)}</td>
+        <td style="font-weight:600;">${esc(r.custName)}</td>
+        <td><span class="badge b-redeem">已核销</span> ${esc(r.item)}</td>
+        <td style="color:var(--danger);font-weight:700;">-${r.points} 分</td>
+        <td style="font-weight:600;">${r.remaining} 分</td>
+      </tr>
+    `).join('');
+  }
+
+  function openCustModal(cust) {
+    document.getElementById('custModalTitle').textContent = cust ? '编辑门店客户' : '新增门店客户';
+    if (cust) {
+      document.getElementById('cf_id').value = cust.id;
+      document.getElementById('cf_name').value = cust.name;
+      document.getElementById('cf_phone').value = cust.phone;
+      document.getElementById('cf_tier').value = cust.tier;
+      document.getElementById('cf_balance').value = cust.balance;
+      document.getElementById('cf_points').value = cust.points;
+      document.getElementById('cf_note').value = cust.note || '';
+    } else {
+      document.getElementById('custForm').reset();
+      document.getElementById('cf_id').value = '';
+    }
+    document.getElementById('custModal').classList.add('open');
+  }
+
+  function openTopupModal(cust) {
+    document.getElementById('tf_custId').value = cust.id;
+    document.getElementById('tf_custName').textContent = `${cust.name}（当前余额 ${fmt(cust.balance)}）`;
+    document.getElementById('tf_principal').value = 500;
+    document.getElementById('tf_bonus').value = 50;
+    document.getElementById('tf_note').value = '';
+    document.getElementById('topupModal').classList.add('open');
+  }
+
+  function openConsumeModal(cust) {
+    document.getElementById('xf_custId').value = cust.id;
+    document.getElementById('xf_custName').textContent = cust.name;
+    document.getElementById('xf_custBal').textContent = fmt(cust.balance);
+    document.getElementById('xf_amount').value = 68;
+    document.getElementById('xf_note').value = '';
+    document.getElementById('consumeModal').classList.add('open');
+  }
+
+  function downloadCsv(filename, headers, rows) {
+    const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('已导出 ' + filename);
+  }
+
+  // Events
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + btn.dataset.tab));
+    });
+  });
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
+  });
+
+  document.getElementById('confirmOk').addEventListener('click', () => {
+    if (confirmCb) confirmCb();
+    document.getElementById('confirmModal').classList.remove('open');
+    confirmCb = null;
+  });
+
+  document.getElementById('btnAddCust').addEventListener('click', () => openCustModal(null));
+  document.getElementById('btnToggleRate').addEventListener('click', () => {
+    const rates = [1, 2, 5, 10];
+    const idx = rates.indexOf(state.pointsPerYuan);
+    state.pointsPerYuan = rates[(idx + 1) % rates.length];
+    saveState();
+    renderAll();
+    showToast(`积分倍率已调整为：1元 = ${state.pointsPerYuan} 积分`);
+  });
+
+  document.getElementById('custForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('cf_id').value;
+    const obj = {
+      name: document.getElementById('cf_name').value.trim(),
+      phone: document.getElementById('cf_phone').value.trim(),
+      tier: document.getElementById('cf_tier').value,
+      balance: Math.round((Number(document.getElementById('cf_balance').value) || 0) * 100) / 100,
+      points: Math.max(0, Math.round(Number(document.getElementById('cf_points').value) || 0)),
+      note: document.getElementById('cf_note').value.trim()
+    };
+    if (id) {
+      const target = state.customers.find(x => x.id === id);
+      if (target) Object.assign(target, obj);
+      showToast('客户档案已更新');
+    } else {
+      const nextNum = 1001 + state.customers.length;
+      state.customers.unshift({
+        id: 'c_' + Date.now(),
+        code: 'KH-' + nextNum,
+        totalSpent: 0,
+        lastVisit: nowStr().slice(0, 10),
+        ...obj
+      });
+      showToast('已新增门店客户');
+    }
+    saveState();
+    document.getElementById('custModal').classList.remove('open');
+    renderAll();
+  });
+
+  document.getElementById('topupForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const cust = state.customers.find(x => x.id === document.getElementById('tf_custId').value);
+    if (!cust) return;
+    const principal = Number(document.getElementById('tf_principal').value) || 0;
+    const bonus = Number(document.getElementById('tf_bonus').value) || 0;
+    const totalCredit = Math.round((principal + bonus) * 100) / 100;
+    cust.balance = Math.round((cust.balance + totalCredit) * 100) / 100;
+    cust.lastVisit = nowStr().slice(0, 10);
+    const note = document.getElementById('tf_note').value.trim() || (bonus > 0 ? `实收${principal}元，赠${bonus}元` : '常规储值');
+    state.ledger.unshift({
+      id: 'l_' + Date.now(),
+      time: nowStr(),
+      custId: cust.id,
+      custName: cust.name,
+      type: 'topup',
+      amount: principal,
+      balDelta: totalCredit,
+      ptsDelta: 0,
+      method: document.getElementById('tf_method').value,
+      note
+    });
+    saveState();
+    document.getElementById('topupModal').classList.remove('open');
+    renderAll();
+    showToast(`储值成功：${cust.name} 到账 ${fmt(totalCredit)}`);
+  });
+
+  document.getElementById('consumeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const cust = state.customers.find(x => x.id === document.getElementById('xf_custId').value);
+    if (!cust) return;
+    const amt = Math.round((Number(document.getElementById('xf_amount').value) || 0) * 100) / 100;
+    const method = document.getElementById('xf_method').value;
+    if (amt <= 0) { showToast('请输入有效消费金额'); return; }
+    if (method === '储值扣款' && cust.balance < amt) {
+      showToast(`储值余额不足（当前 ${fmt(cust.balance)}），请先充值或切换支付方式`);
+      return;
+    }
+    let balDelta = 0;
+    if (method === '储值扣款') {
+      cust.balance = Math.round((cust.balance - amt) * 100) / 100;
+      balDelta = -amt;
+    }
+    const ptsEarned = Math.round(amt * state.pointsPerYuan);
+    cust.points = (Number(cust.points) || 0) + ptsEarned;
+    cust.totalSpent = Math.round(((Number(cust.totalSpent) || 0) + amt) * 100) / 100;
+    cust.lastVisit = nowStr().slice(0, 10);
+
+    state.ledger.unshift({
+      id: 'l_' + Date.now(),
+      time: nowStr(),
+      custId: cust.id,
+      custName: cust.name,
+      type: 'consume',
+      amount: amt,
+      balDelta,
+      ptsDelta: ptsEarned,
+      method,
+      note: document.getElementById('xf_note').value.trim() || '门店消费'
+    });
+    saveState();
+    document.getElementById('consumeModal').classList.remove('open');
+    renderAll();
+    showToast(`消费记账完成：获赠 ${ptsEarned} 积分`);
+  });
+
+  document.getElementById('btnDoRedeem').addEventListener('click', () => {
+    const cust = state.customers.find(x => x.id === document.getElementById('rCust').value);
+    const item = document.getElementById('rItem').value.trim();
+    const pts = Math.round(Number(document.getElementById('rPoints').value) || 0);
+    if (!cust) { showToast('请先选择门店客户'); return; }
+    if (!item) { showToast('请输入兑换礼品或服务名称'); return; }
+    if (pts <= 0) { showToast('请输入有效扣减积分'); return; }
+    if (cust.points < pts) { showToast(`积分不足：${cust.name} 当前仅剩 ${cust.points} 分`); return; }
+
+    cust.points -= pts;
+    state.redemptions.unshift({
+      id: 'rd_' + Date.now(),
+      time: nowStr(),
+      custId: cust.id,
+      custName: cust.name,
+      item,
+      points: pts,
+      remaining: cust.points
+    });
+    document.getElementById('rItem').value = '';
+    document.getElementById('rPoints').value = '';
+    saveState();
+    renderAll();
+    showToast(`兑换核销成功：扣减 ${pts} 积分`);
+  });
+
+  ['cSearch', 'cTier'].forEach(id => document.getElementById(id).addEventListener('input', renderCustomers));
+  ['lType', 'lSearch'].forEach(id => document.getElementById(id).addEventListener('input', renderLedger));
+
+  document.getElementById('btnExportCust').addEventListener('click', () => {
+    downloadCsv('门店客户储值积分对账表.csv',
+      ['客户编号', '客户姓名', '手机号', '客户等级', '当前储值余额', '可用积分', '累计消费', '最近到店', '备注'],
+      state.customers.map(c => [c.code, c.name, c.phone, c.tier, c.balance.toFixed(2), c.points, c.totalSpent.toFixed(2), c.lastVisit, c.note || ''])
+    );
+  });
+
+  document.getElementById('btnExportLedger').addEventListener('click', () => {
+    downloadCsv('门店储值消费对账流水.csv',
+      ['时间', '门店客户', '类型', '金额', '储值变动', '积分变动', '支付方式', '说明'],
+      state.ledger.map(l => [l.time, l.custName, l.type === 'topup' ? '储值充值' : '消费记账', l.amount.toFixed(2), l.balDelta.toFixed(2), l.ptsDelta, l.method, l.note || ''])
+    );
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    askConfirm('重置演示数据', '将恢复默认5位门店客户及演示储值、消费、兑换记录，确认继续吗？', () => {
+      state = getDemoState();
+      saveState();
+      renderAll();
+      showToast('已恢复演示数据');
+    });
+  });
+
+  renderAll();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

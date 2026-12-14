@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自媒体选题排期与商单回款看板</title>
+<style>
+  :root {
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --primary-bg: #eef2ff;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  header {
+    background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+    color: #fff;
+    padding: 20px 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 18px rgba(79, 70, 229, 0.22);
+  }
+  .header-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .header-title h1 { font-size: 22px; font-weight: 700; }
+  .header-title p { font-size: 13px; opacity: 0.88; margin-top: 4px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .container { max-width: 1220px; margin: 0 auto; padding: 0 16px; }
+
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-white { background: #fff; color: var(--primary); }
+  .btn-ghost-white { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger-outline { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-val { font-size: 24px; font-weight: 800; margin-top: 6px; }
+  .kpi-sub { font-size: 12px; margin-top: 4px; color: var(--muted); }
+  .val-green { color: var(--success); }
+  .val-warn { color: var(--warn); }
+  .val-primary { color: var(--primary); }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: #e2e8f0;
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 130px;
+    border: none;
+    background: transparent;
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filters select, .filters input {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+  }
+
+  /* Pipeline board */
+  .pipeline-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .pipe-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.15s;
+  }
+  .pipe-card:hover { border-color: #c7d2fe; }
+  .pipe-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .b-xhs { background: #ffe4e6; color: #e11d48; }
+  .b-dy { background: #f1f5f9; color: #0f172a; }
+  .b-bili { background: #e0f2fe; color: #0284c7; }
+  .b-wx { background: #dcfce7; color: #15803d; }
+  .b-status { background: var(--primary-bg); color: var(--primary); }
+  .b-done { background: var(--success-bg); color: var(--success); }
+  .b-deal { background: var(--warn-bg); color: var(--warn); }
+  .b-overdue { background: var(--danger-bg); color: var(--danger); }
+
+  .pipe-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .pipe-meta { font-size: 12px; color: var(--muted); }
+  .pipe-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); margin-top: auto; flex-wrap: wrap; }
+
+  /* Ideas */
+  .idea-quick {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.5fr auto;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .idea-quick input, .idea-quick select {
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .idea-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .idea-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    background: #fafafa;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Deals table & chart */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 780px; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+  th { font-size: 12px; color: var(--muted); background: #f8fafc; font-weight: 600; }
+  .prog-mini { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 4px; width: 100px; }
+  .prog-mini-fill { height: 100%; background: var(--success); }
+
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    height: 160px;
+    padding: 12px 8px 4px;
+    overflow-x: auto;
+  }
+  .chart-col {
+    flex: 1;
+    min-width: 70px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .chart-stack {
+    width: 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-radius: 6px 6px 0 0;
+    overflow: hidden;
+    background: #e2e8f0;
+  }
+  .chart-paid { background: var(--primary); }
+  .chart-unpaid { background: #fbbf24; }
+  .chart-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .chart-amt { font-size: 11px; font-weight: 700; color: var(--text); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .pipeline-grid { grid-template-columns: 1fr; }
+    .idea-quick { grid-template-columns: 1fr; }
+    .idea-list { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .header-title h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <h1>自媒体选题排期与商单回款看板</h1>
+      <p>选题灵感库 · 多平台发布排期 · 商单应收回款追踪与月度收益统计（本地自动保存）</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-white" id="btnNewPost">+ 新增排期</button>
+      <button class="btn btn-white" id="btnNewDeal">+ 登记商单</button>
+      <button class="btn btn-ghost-white" id="btnExportDeals">导出商单CSV</button>
+      <button class="btn btn-ghost-white" id="btnReset">重置演示</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="pipeline">1. 内容发布排期</button>
+    <button class="tab-btn" data-tab="deals">2. 商单与回款追踪</button>
+    <button class="tab-btn" data-tab="ideas">3. 选题灵感库</button>
+  </div>
+
+  <!-- TAB 1: PIPELINE -->
+  <section class="section active" id="tab-pipeline">
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <select id="fPlatform">
+            <option value="">全部平台</option>
+            <option value="小红书">小红书</option>
+            <option value="抖音">抖音</option>
+            <option value="B站">B站</option>
+            <option value="公众号">公众号</option>
+          </select>
+          <select id="fStatus">
+            <option value="">全部进度</option>
+            <option value="选题中">选题中</option>
+            <option value="写脚本">写脚本</option>
+            <option value="拍摄中">拍摄中</option>
+            <option value="剪辑中">剪辑中</option>
+            <option value="待发布">待发布</option>
+            <option value="已发布">已发布</option>
+          </select>
+          <input type="text" id="fSearch" placeholder="搜索标题或关键词...">
+        </div>
+        <button class="btn btn-outline btn-sm" id="btnExportPosts">导出排期CSV</button>
+      </div>
+      <div class="pipeline-grid" id="pipelineGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BRAND DEALS -->
+  <section class="section" id="tab-deals">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <strong style="font-size:15px;">月度商单收入趋势（已到账 vs 待回款）</strong>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">
+          <span style="display:inline-block;width:10px;height:10px;background:var(--primary);border-radius:2px;margin-right:4px;"></span>已回款
+          <span style="display:inline-block;width:10px;height:10px;background:#fbbf24;border-radius:2px;margin:0 4px 0 12px;"></span>待回款
+        </div>
+      </div>
+      <div class="chart-bars" id="monthlyChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <select id="fDealStatus">
+            <option value="">全部回款状态</option>
+            <option value="unpaid">待回款</option>
+            <option value="partial">部分回款</option>
+            <option value="paid">已结清</option>
+            <option value="overdue">已逾期</option>
+          </select>
+          <input type="text" id="fDealSearch" placeholder="搜索品牌方或项目...">
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnNewDeal2">+ 登记新商单</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>品牌方 / 合作项目</th>
+              <th>平台与发布日</th>
+              <th>合同报价</th>
+              <th>已收 / 未收</th>
+              <th>约定回款日</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="dealsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: IDEAS -->
+  <section class="section" id="tab-ideas">
+    <div class="card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;">快速记录选题灵感</div>
+      <div class="idea-quick">
+        <input type="text" id="ideaTitle" placeholder="输入选题标题或爆款角度...">
+        <select id="ideaPlatform">
+          <option value="小红书">小红书</option>
+          <option value="抖音">抖音</option>
+          <option value="B站">B站</option>
+          <option value="公众号">公众号</option>
+        </select>
+        <select id="ideaHeat">
+          <option value="5">★★★★★ 必爆</option>
+          <option value="4" selected>★★★★ 优质</option>
+          <option value="3">★★★ 备选</option>
+        </select>
+        <input type="text" id="ideaNote" placeholder="切入点/对标参考（可选）">
+        <button class="btn btn-primary" id="btnAddIdea">+ 存入灵感库</button>
+      </div>
+      <div class="idea-list" id="ideaList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- POST MODAL -->
+<div class="modal-backdrop" id="postModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="postModalTitle">新增内容排期</h3>
+      <button class="modal-close" data-close="postModal">&times;</button>
+    </div>
+    <form id="postForm">
+      <input type="hidden" id="p_id">
+      <div class="form-grid">
+        <div class="field full">
+          <label>内容标题 *</label>
+          <input type="text" id="p_title" required placeholder="例如：独居女生500元改造出租屋全记录">
+        </div>
+        <div class="field">
+          <label>发布平台</label>
+          <select id="p_platform">
+            <option value="小红书">小红书</option>
+            <option value="抖音">抖音</option>
+            <option value="B站">B站</option>
+            <option value="公众号">公众号</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>当前进度</label>
+          <select id="p_status">
+            <option value="选题中">选题中</option>
+            <option value="写脚本">写脚本</option>
+            <option value="拍摄中">拍摄中</option>
+            <option value="剪辑中">剪辑中</option>
+            <option value="待发布">待发布</option>
+            <option value="已发布">已发布</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>计划发布日期</label>
+          <input type="date" id="p_date" required>
+        </div>
+        <div class="field">
+          <label>内容类型</label>
+          <select id="p_isDeal">
+            <option value="0">自然流量内容</option>
+            <option value="1">商业合作（商单）</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>脚本要点 / 备注</label>
+          <textarea id="p_note" rows="3" placeholder="开头3秒钩子、产品植入点、封面文案等..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="postModal">取消</button>
+        <button type="submit" class="btn btn-primary">保存排期</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DEAL MODAL -->
+<div class="modal-backdrop" id="dealModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="dealModalTitle">登记商单</h3>
+      <button class="modal-close" data-close="dealModal">&times;</button>
+    </div>
+    <form id="dealForm">
+      <input type="hidden" id="d_id">
+      <div class="form-grid">
+        <div class="field">
+          <label>品牌方 / 代理商 *</label>
+          <input type="text" id="d_brand" required placeholder="例如：徕芬吹风机">
+        </div>
+        <div class="field">
+          <label>合作平台</label>
+          <select id="d_platform">
+            <option value="小红书">小红书</option>
+            <option value="抖音">抖音</option>
+            <option value="B站">B站</option>
+            <option value="公众号">公众号</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>合作内容 / 权益说明 *</label>
+          <input type="text" id="d_project" required placeholder="例如：图文报备单 + 置顶评论7天">
+        </div>
+        <div class="field">
+          <label>合同总金额（元）*</label>
+          <input type="number" id="d_fee" required min="0" step="100">
+        </div>
+        <div class="field">
+          <label>已收款金额（元）</label>
+          <input type="number" id="d_paid" min="0" step="100" value="0">
+        </div>
+        <div class="field">
+          <label>发布日期</label>
+          <input type="date" id="d_pubDate" required>
+        </div>
+        <div class="field">
+          <label>约定回款截止日</label>
+          <input type="date" id="d_dueDate" required>
+        </div>
+        <div class="field full">
+          <label>开票与对接备注</label>
+          <input type="text" id="d_note" placeholder="例如：蒲公英走账 / 需开3%普票 / 对接人微信">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="dealModal">取消</button>
+        <button type="submit" class="btn btn-primary">保存商单</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:390px;">
+    <div class="modal-head">
+      <h3 id="confirmTitle">确认操作</h3>
+      <button class="modal-close" data-close="confirmModal">&times;</button>
+    </div>
+    <p id="confirmMsg" style="font-size:14px;color:var(--muted);"></p>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close="confirmModal">取消</button>
+      <button class="btn btn-primary" id="confirmOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'xy_creator_schedule_v1';
+  const STAGES = ['选题中', '写脚本', '拍摄中', '剪辑中', '待发布', '已发布'];
+
+  function todayStr(offsetDays) {
+    const d = new Date();
+    d.setDate(d.getDate() + (offsetDays || 0));
+    return d.toISOString().slice(0, 10);
+  }
+
+  function getDemoData() {
+    return {
+      posts: [
+        { id: 'p1', title: '打工人下班30分钟快手减脂餐（连吃7天不重样）', platform: '小红书', status: '已发布', date: todayStr(-4), isDeal: false, note: '封面用九宫格对比图，评论区放食谱清单' },
+        { id: 'p2', title: '实测3款百元降噪耳机：通勤地铁到底谁最安静？', platform: 'B站', status: '剪辑中', date: todayStr(2), isDeal: true, note: '第2分钟自然植入主推款，口播带优惠口令' },
+        { id: 'p3', title: '租房客厅改造：不砸墙不刷漆，预算800元氛围感拉满', platform: '小红书', status: '待发布', date: todayStr(1), isDeal: true, note: '已过品牌方初审，等今晚19:30发布' },
+        { id: 'p4', title: '我用这套Notion+表格工作流，副业效率翻倍', platform: '公众号', status: '写脚本', date: todayStr(4), isDeal: false, note: '文末引流模板领取' },
+        { id: 'p5', title: '秋冬护肤精简公式：敏肌早晚只用这3步', platform: '抖音', status: '拍摄中', date: todayStr(3), isDeal: true, note: '突出质地特写，前置3秒痛点提问' },
+        { id: 'p6', title: '月薪8k到副业月入2w，我复盘了最关键的3个转折点', platform: '小红书', status: '选题中', date: todayStr(7), isDeal: false, note: '偏干货真实复盘，避免说教感' }
+      ],
+      deals: [
+        { id: 'd1', brand: '声阔 Soundcore', platform: 'B站', project: '横屏测评植入 + 置顶蓝链', fee: 8500, paid: 4250, pubDate: todayStr(2), dueDate: todayStr(16), note: '已收50%定金，发布满14天结尾款' },
+        { id: 'd2', brand: '网易严选家居', platform: '小红书', project: '图文报备单（租房改造）', fee: 4200, paid: 0, pubDate: todayStr(1), dueDate: todayStr(15), note: '蒲公英平台结算，自动扣税' },
+        { id: 'd3', brand: '薇诺娜护肤', platform: '抖音', project: '60s短视频星图商单', fee: 12000, paid: 12000, pubDate: todayStr(-18), dueDate: todayStr(-4), note: '已全额到账，已开票' },
+        { id: 'd4', brand: '三顿半咖啡', platform: '小红书', project: '早八Vlog软广植入', fee: 3600, paid: 0, pubDate: todayStr(-25), dueDate: todayStr(-5), note: '已逾期5天，昨日已催财务排款' },
+        { id: 'd5', brand: '飞利浦电动牙刷', platform: '公众号', project: '次条图文推广 + 团购分佣', fee: 5000, paid: 5000, pubDate: todayStr(-38), dueDate: todayStr(-20), note: '上月结清' },
+        { id: 'd6', brand: '蕉下户外', platform: '抖音', project: '防晒衣通勤实测短视频', fee: 6800, paid: 6800, pubDate: todayStr(-62), dueDate: todayStr(-45), note: '已结清' }
+      ],
+      ideas: [
+        { id: 'i1', title: '2026年独居女生防身与居家安全好物清单', platform: '小红书', heat: 5, note: '收藏率极高，容易出长尾搜索流量' },
+        { id: 'i2', title: '把手机改成极简桌面后，我每天少刷3小时短视频', platform: 'B站', heat: 4, note: '实拍屏幕变化 + 附壁纸/小组件配置' },
+        { id: 'i3', title: '测评10款便利店高蛋白早餐，哪款最不踩雷？', platform: '抖音', heat: 5, note: '快节奏口播，适合工作日晚间发布' },
+        { id: 'i4', title: '自由职业者怎么自己交社保和避开税务坑？', platform: '公众号', heat: 4, note: '干货长文，互动转发率高' }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let confirmCb = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.posts) && Array.isArray(parsed.deals)) return parsed;
+      }
+    } catch (e) {}
+    return getDemoData();
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function askConfirm(title, msg, cb) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = msg;
+    confirmCb = cb;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function fmt(n) {
+    return '¥' + Math.round(Number(n) || 0).toLocaleString('zh-CN');
+  }
+
+  function platformClass(p) {
+    if (p === '小红书') return 'b-xhs';
+    if (p === '抖音') return 'b-dy';
+    if (p === 'B站') return 'b-bili';
+    return 'b-wx';
+  }
+
+  function getDealStatus(d) {
+    const fee = Number(d.fee) || 0;
+    const paid = Number(d.paid) || 0;
+    const unpaid = Math.max(0, fee - paid);
+    if (unpaid <= 0) return 'paid';
+    if (d.dueDate && d.dueDate < todayStr(0)) return 'overdue';
+    if (paid > 0) return 'partial';
+    return 'unpaid';
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderPipeline();
+    renderDeals();
+    renderMonthlyChart();
+    renderIdeas();
+  }
+
+  function renderKPIs() {
+    const totalFee = state.deals.reduce((s, d) => s + (Number(d.fee) || 0), 0);
+    const totalPaid = state.deals.reduce((s, d) => s + Math.min(Number(d.fee) || 0, Number(d.paid) || 0), 0);
+    const totalUnpaid = Math.max(0, totalFee - totalPaid);
+    const overdueList = state.deals.filter(d => getDealStatus(d) === 'overdue');
+    const overdueAmt = overdueList.reduce((s, d) => s + Math.max(0, (Number(d.fee) || 0) - (Number(d.paid) || 0)), 0);
+    const rate = totalFee > 0 ? Math.round((totalPaid / totalFee) * 100) : 0;
+
+    const published = state.posts.filter(p => p.status === '已发布').length;
+    const activePosts = state.posts.length - published;
+
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">累计商单已到账</div>
+        <div class="kpi-val val-green">${fmt(totalPaid)}</div>
+        <div class="kpi-sub">总成交 ${fmt(totalFee)} · 回款率 ${rate}%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">待回款应收总额</div>
+        <div class="kpi-val val-warn">${fmt(totalUnpaid)}</div>
+        <div class="kpi-sub" style="color:${overdueList.length ? 'var(--danger)' : 'var(--muted)'}">
+          ${overdueList.length ? `其中 ${overdueList.length} 笔已逾期（${fmt(overdueAmt)}）` : '暂无逾期商单'}
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">内容排期进度</div>
+        <div class="kpi-val val-primary">${activePosts} <span style="font-size:13px;font-weight:500;color:var(--muted)">篇进行中</span></div>
+        <div class="kpi-sub">已发布 ${published} 篇 · 共 ${state.posts.length} 篇</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">选题灵感储备</div>
+        <div class="kpi-val">${state.ideas.length} <span style="font-size:13px;font-weight:500;color:var(--muted)">条</span></div>
+        <div class="kpi-sub">支持一键转入内容排期</div>
+      </div>
+    `;
+  }
+
+  function renderPipeline() {
+    const plat = document.getElementById('fPlatform').value;
+    const st = document.getElementById('fStatus').value;
+    const q = document.getElementById('fSearch').value.trim().toLowerCase();
+
+    const list = state.posts
+      .filter(p => (!plat || p.platform === plat) && (!st || p.status === st) && (!q || p.title.toLowerCase().includes(q) || (p.note || '').toLowerCase().includes(q)))
+      .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+    const grid = document.getElementById('pipelineGrid');
+    if (list.length === 0) {
+      grid.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px;">没有符合筛选条件的内容排期</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(p => {
+      const stageIdx = STAGES.indexOf(p.status);
+      const nextStage = stageIdx >= 0 && stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1] : null;
+      return `
+        <div class="pipe-card">
+          <div class="pipe-top">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <span class="badge ${platformClass(p.platform)}">${esc(p.platform)}</span>
+              ${p.isDeal ? '<span class="badge b-deal">商单</span>' : ''}
+            </div>
+            <span class="badge ${p.status === '已发布' ? 'b-done' : 'b-status'}">${esc(p.status)}</span>
+          </div>
+          <div class="pipe-title">${esc(p.title)}</div>
+          <div class="pipe-meta">计划发布：${esc(p.date || '未定')}</div>
+          ${p.note ? `<div class="pipe-meta" style="background:#f8fafc;padding:6px 8px;border-radius:6px;">${esc(p.note)}</div>` : ''}
+          <div class="pipe-foot">
+            ${nextStage ? `<button class="btn btn-primary btn-sm" data-p-next="${p.id}">推进 → ${nextStage}</button>` : '<span style="font-size:12px;color:var(--success);font-weight:600;">✓ 已完成发布</span>'}
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-outline btn-sm" data-p-edit="${p.id}">编辑</button>
+              <button class="btn btn-danger-outline btn-sm" data-p-del="${p.id}">删除</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-p-next]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const post = state.posts.find(x => x.id === btn.dataset.pNext);
+        if (!post) return;
+        const idx = STAGES.indexOf(post.status);
+        if (idx >= 0 && idx < STAGES.length - 1) {
+          post.status = STAGES[idx + 1];
+          saveState();
+          renderAll();
+          showToast(`进度已更新为「${post.status}」`);
+        }
+      });
+    });
+
+    grid.querySelectorAll('[data-p-edit]').forEach(btn => {
+      btn.addEventListener('click', () => openPostModal(btn.dataset.pEdit));
+    });
+
+    grid.querySelectorAll('[data-p-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const post = state.posts.find(x => x.id === btn.dataset.pDel);
+        askConfirm('删除排期', `确认删除「${post ? post.title : ''}」吗？`, () => {
+          state.posts = state.posts.filter(x => x.id !== btn.dataset.pDel);
+          saveState();
+          renderAll();
+          showToast('已删除排期');
+        });
+      });
+    });
+  }
+
+  function renderMonthlyChart() {
+    const map = {};
+    state.deals.forEach(d => {
+      const m = (d.pubDate || todayStr(0)).slice(0, 7);
+      if (!map[m]) map[m] = { paid: 0, unpaid: 0 };
+      const fee = Number(d.fee) || 0;
+      const paid = Math.min(fee, Number(d.paid) || 0);
+      map[m].paid += paid;
+      map[m].unpaid += Math.max(0, fee - paid);
+    });
+    const months = Object.keys(map).sort().slice(-6);
+    const maxVal = Math.max(1000, ...months.map(m => map[m].paid + map[m].unpaid));
+    const el = document.getElementById('monthlyChart');
+    if (months.length === 0) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:13px;">暂无商单数据</div>';
+      return;
+    }
+    el.innerHTML = months.map(m => {
+      const total = map[m].paid + map[m].unpaid;
+      const hTotal = Math.max(10, Math.round((total / maxVal) * 110));
+      const hPaid = total > 0 ? Math.round((map[m].paid / total) * hTotal) : 0;
+      const hUnpaid = hTotal - hPaid;
+      return `
+        <div class="chart-col">
+          <div class="chart-amt">${fmt(total)}</div>
+          <div class="chart-stack" style="height:${hTotal}px;">
+            <div class="chart-unpaid" style="height:${hUnpaid}px;" title="待回款 ${fmt(map[m].unpaid)}"></div>
+            <div class="chart-paid" style="height:${hPaid}px;" title="已回款 ${fmt(map[m].paid)}"></div>
+          </div>
+          <div class="chart-lbl">${m}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderDeals() {
+    const stFilter = document.getElementById('fDealStatus').value;
+    const q = document.getElementById('fDealSearch').value.trim().toLowerCase();
+    const list = state.deals
+      .filter(d => (!stFilter || getDealStatus(d) === stFilter) && (!q || d.brand.toLowerCase().includes(q) || d.project.toLowerCase().includes(q)))
+      .sort((a, b) => (b.pubDate || '').localeCompare(a.pubDate || ''));
+
+    const tbody = document.getElementById('dealsTbody');
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">暂无符合条件的商单记录</td></tr>';
+      return;
+    }
+
+    const statusBadge = st => {
+      if (st === 'paid') return '<span class="badge b-done">已结清</span>';
+      if (st === 'overdue') return '<span class="badge b-overdue">已逾期</span>';
+      if (st === 'partial') return '<span class="badge b-status">部分回款</span>';
+      return '<span class="badge b-deal">待回款</span>';
+    };
+
+    tbody.innerHTML = list.map(d => {
+      const fee = Number(d.fee) || 0;
+      const paid = Math.min(fee, Number(d.paid) || 0);
+      const unpaid = Math.max(0, fee - paid);
+      const pct = fee > 0 ? Math.round((paid / fee) * 100) : 0;
+      const st = getDealStatus(d);
+      return `
+        <tr>
+          <td>
+            <div style="font-weight:700;">${esc(d.brand)}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(d.project)}</div>
+            ${d.note ? `<div style="font-size:11px;color:var(--primary);margin-top:2px;">${esc(d.note)}</div>` : ''}
+          </td>
+          <td>
+            <span class="badge ${platformClass(d.platform)}">${esc(d.platform)}</span>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">${esc(d.pubDate || '-')}</div>
+          </td>
+          <td style="font-weight:700;">${fmt(fee)}</td>
+          <td>
+            <div><span style="color:var(--success);font-weight:600;">${fmt(paid)}</span> / <span style="color:${unpaid > 0 ? 'var(--warn)' : 'var(--muted)'};">${fmt(unpaid)}</span></div>
+            <div class="prog-mini"><div class="prog-mini-fill" style="width:${pct}%"></div></div>
+          </td>
+          <td style="color:${st === 'overdue' ? 'var(--danger)' : 'inherit'};font-weight:${st === 'overdue' ? '700' : '400'};">${esc(d.dueDate || '-')}</td>
+          <td>${statusBadge(st)}</td>
+          <td>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              ${unpaid > 0 ? `<button class="btn btn-success btn-sm" data-d-pay="${d.id}">标记结清</button>` : ''}
+              <button class="btn btn-outline btn-sm" data-d-edit="${d.id}">编辑</button>
+              <button class="btn btn-danger-outline btn-sm" data-d-del="${d.id}">删除</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('[data-d-pay]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const deal = state.deals.find(x => x.id === btn.dataset.dPay);
+        if (!deal) return;
+        deal.paid = Number(deal.fee) || 0;
+        saveState();
+        renderAll();
+        showToast(`「${deal.brand}」已标记全额回款`);
+      });
+    });
+
+    tbody.querySelectorAll('[data-d-edit]').forEach(btn => {
+      btn.addEventListener('click', () => openDealModal(btn.dataset.dEdit));
+    });
+
+    tbody.querySelectorAll('[data-d-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const deal = state.deals.find(x => x.id === btn.dataset.dDel);
+        askConfirm('删除商单', `确认删除「${deal ? deal.brand : ''}」的商单记录吗？`, () => {
+          state.deals = state.deals.filter(x => x.id !== btn.dataset.dDel);
+          saveState();
+          renderAll();
+          showToast('已删除商单');
+        });
+      });
+    });
+  }
+
+  function renderIdeas() {
+    const el = document.getElementById('ideaList');
+    if (state.ideas.length === 0) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:13px;">灵感库为空，在上方随时记录爆款点子吧！</div>';
+      return;
+    }
+    el.innerHTML = state.ideas.map(i => `
+      <div class="idea-item">
+        <div class="pipe-top">
+          <span class="badge ${platformClass(i.platform)}">${esc(i.platform)}</span>
+          <span style="color:#f59e0b;font-size:12px;">${'★'.repeat(Number(i.heat) || 3)}</span>
+        </div>
+        <div style="font-size:14px;font-weight:700;">${esc(i.title)}</div>
+        ${i.note ? `<div style="font-size:12px;color:var(--muted);">${esc(i.note)}</div>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+          <button class="btn btn-primary btn-sm" data-i-move="${i.id}">→ 转入内容排期</button>
+          <button class="btn btn-danger-outline btn-sm" data-i-del="${i.id}">删除</button>
+        </div>
+      </div>
+    `).join('');
+
+    el.querySelectorAll('[data-i-move]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idea = state.ideas.find(x => x.id === btn.dataset.iMove);
+        if (!idea) return;
+        state.posts.unshift({
+          id: 'p_' + Date.now(),
+          title: idea.title,
+          platform: idea.platform,
+          status: '选题中',
+          date: todayStr(5),
+          isDeal: false,
+          note: idea.note || ''
+        });
+        state.ideas = state.ideas.filter(x => x.id !== idea.id);
+        saveState();
+        renderAll();
+        showToast('已转入内容发布排期');
+      });
+    });
+
+    el.querySelectorAll('[data-i-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.ideas = state.ideas.filter(x => x.id !== btn.dataset.iDel);
+        saveState();
+        renderAll();
+        showToast('已移除该灵感');
+      });
+    });
+  }
+
+  function openPostModal(id) {
+    document.getElementById('postModalTitle').textContent = id ? '编辑内容排期' : '新增内容排期';
+    if (id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('p_id').value = p.id;
+      document.getElementById('p_title').value = p.title;
+      document.getElementById('p_platform').value = p.platform;
+      document.getElementById('p_status').value = p.status;
+      document.getElementById('p_date').value = p.date || todayStr(2);
+      document.getElementById('p_isDeal').value = p.isDeal ? '1' : '0';
+      document.getElementById('p_note').value = p.note || '';
+    } else {
+      document.getElementById('postForm').reset();
+      document.getElementById('p_id').value = '';
+      document.getElementById('p_date').value = todayStr(3);
+    }
+    document.getElementById('postModal').classList.add('open');
+  }
+
+  function openDealModal(id) {
+    document.getElementById('dealModalTitle').textContent = id ? '编辑商单回款' : '登记新商单';
+    if (id) {
+      const d = state.deals.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('d_id').value = d.id;
+      document.getElementById('d_brand').value = d.brand;
+      document.getElementById('d_platform').value = d.platform;
+      document.getElementById('d_project').value = d.project;
+      document.getElementById('d_fee').value = d.fee;
+      document.getElementById('d_paid').value = d.paid;
+      document.getElementById('d_pubDate').value = d.pubDate || todayStr(0);
+      document.getElementById('d_dueDate').value = d.dueDate || todayStr(15);
+      document.getElementById('d_note').value = d.note || '';
+    } else {
+      document.getElementById('dealForm').reset();
+      document.getElementById('d_id').value = '';
+      document.getElementById('d_pubDate').value = todayStr(0);
+      document.getElementById('d_dueDate').value = todayStr(15);
+    }
+    document.getElementById('dealModal').classList.add('open');
+  }
+
+  function downloadCsv(filename, headers, rows) {
+    const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('已导出 ' + filename);
+  }
+
+  // Events
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + btn.dataset.tab));
+    });
+  });
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
+  });
+
+  document.getElementById('confirmOk').addEventListener('click', () => {
+    if (confirmCb) confirmCb();
+    document.getElementById('confirmModal').classList.remove('open');
+    confirmCb = null;
+  });
+
+  document.getElementById('btnNewPost').addEventListener('click', () => openPostModal(null));
+  document.getElementById('btnNewDeal').addEventListener('click', () => openDealModal(null));
+  document.getElementById('btnNewDeal2').addEventListener('click', () => openDealModal(null));
+
+  document.getElementById('postForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('p_id').value;
+    const obj = {
+      title: document.getElementById('p_title').value.trim(),
+      platform: document.getElementById('p_platform').value,
+      status: document.getElementById('p_status').value,
+      date: document.getElementById('p_date').value,
+      isDeal: document.getElementById('p_isDeal').value === '1',
+      note: document.getElementById('p_note').value.trim()
+    };
+    if (id) {
+      const target = state.posts.find(x => x.id === id);
+      if (target) Object.assign(target, obj);
+      showToast('排期已更新');
+    } else {
+      state.posts.unshift({ id: 'p_' + Date.now(), ...obj });
+      showToast('已新增排期');
+    }
+    saveState();
+    document.getElementById('postModal').classList.remove('open');
+    renderAll();
+  });
+
+  document.getElementById('dealForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('d_id').value;
+    const obj = {
+      brand: document.getElementById('d_brand').value.trim(),
+      platform: document.getElementById('d_platform').value,
+      project: document.getElementById('d_project').value.trim(),
+      fee: Number(document.getElementById('d_fee').value) || 0,
+      paid: Number(document.getElementById('d_paid').value) || 0,
+      pubDate: document.getElementById('d_pubDate').value,
+      dueDate: document.getElementById('d_dueDate').value,
+      note: document.getElementById('d_note').value.trim()
+    };
+    if (id) {
+      const target = state.deals.find(x => x.id === id);
+      if (target) Object.assign(target, obj);
+      showToast('商单已更新');
+    } else {
+      state.deals.unshift({ id: 'd_' + Date.now(), ...obj });
+      showToast('已登记新商单');
+    }
+    saveState();
+    document.getElementById('dealModal').classList.remove('open');
+    renderAll();
+  });
+
+  document.getElementById('btnAddIdea').addEventListener('click', () => {
+    const titleEl = document.getElementById('ideaTitle');
+    const title = titleEl.value.trim();
+    if (!title) { showToast('请先输入选题标题'); return; }
+    state.ideas.unshift({
+      id: 'i_' + Date.now(),
+      title,
+      platform: document.getElementById('ideaPlatform').value,
+      heat: Number(document.getElementById('ideaHeat').value) || 4,
+      note: document.getElementById('ideaNote').value.trim()
+    });
+    titleEl.value = '';
+    document.getElementById('ideaNote').value = '';
+    saveState();
+    renderAll();
+    showToast('已存入选题灵感库');
+  });
+
+  ['fPlatform', 'fStatus', 'fSearch'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderPipeline);
+  });
+  ['fDealStatus', 'fDealSearch'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderDeals);
+  });
+
+  document.getElementById('btnExportDeals').addEventListener('click', () => {
+    const statusMap = { paid: '已结清', partial: '部分回款', unpaid: '待回款', overdue: '已逾期' };
+    downloadCsv('自媒体商单回款明细.csv',
+      ['品牌方', '合作项目', '平台', '发布日期', '合同金额', '已收金额', '未收尾款', '约定回款日', '状态', '备注'],
+      state.deals.map(d => {
+        const fee = Number(d.fee) || 0;
+        const paid = Math.min(fee, Number(d.paid) || 0);
+        return [d.brand, d.project, d.platform, d.pubDate, fee, paid, fee - paid, d.dueDate, statusMap[getDealStatus(d)], d.note || ''];
+      })
+    );
+  });
+
+  document.getElementById('btnExportPosts').addEventListener('click', () => {
+    downloadCsv('自媒体内容排期表.csv',
+      ['标题', '平台', '进度', '计划发布日', '是否商单', '备注'],
+      state.posts.map(p => [p.title, p.platform, p.status, p.date, p.isDeal ? '是' : '否', p.note || ''])
+    );
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    askConfirm('重置演示数据', '确定恢复默认演示排期、灵感与商单数据吗？', () => {
+      state = getDemoData();
+      saveState();
+      renderAll();
+      showToast('已恢复演示数据');
+    });
+  });
+
+  renderAll();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>个人资产负债与FIRE财务自由模拟器</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-hover: #115e59;
+    --primary-soft: #f0fdfa;
+    --accent: #0284c7;
+    --gold: #d97706;
+    --gold-soft: #fffbeb;
+    --danger: #e11d48;
+    --danger-soft: #fff1f2;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  .header {
+    background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
+    color: #fff;
+    padding: 18px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.18);
+  }
+  .header-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .header h1 { font-size: 20px; font-weight: 700; }
+  .header p { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .container { max-width: 1220px; margin: 20px auto; padding: 0 16px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-white { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28); }
+  .btn-white:hover { background: rgba(255,255,255,0.26); }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+  .btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 6px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .kpi-val { font-size: 24px; font-weight: 800; margin-top: 6px; }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .kpi-val.teal { color: var(--primary); }
+  .kpi-val.gold { color: var(--gold); }
+  .kpi-val.red { color: var(--danger); }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .panel-title { font-size: 16px; font-weight: 700; }
+
+  .alloc-bar {
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    background: #e2e8f0;
+    margin-bottom: 10px;
+  }
+  .alloc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.05fr 1.25fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .sim-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .ctrl-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .ctrl-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .ctrl-top strong { color: var(--text); font-size: 14px; }
+  .ctrl-box input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+  .ctrl-box input[type="number"] {
+    width: 78px;
+    padding: 3px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .fire-banner {
+    background: linear-gradient(90deg, #fffbeb 0%, #f0fdfa 100%);
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+
+  .milestone-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .ms-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+  }
+  .ms-box.reached { background: var(--primary-soft); border-color: #99f6e4; }
+  .ms-yr { font-size: 11px; color: var(--muted); }
+  .ms-val { font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+  .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cat-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .item-list { display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow-y: auto; }
+  .asset-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+  }
+  .asset-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .cat-tag {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .asset-name { font-size: 14px; font-weight: 600; }
+  .asset-note { font-size: 11px; color: var(--muted); }
+  .asset-right { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .asset-amt { font-size: 15px; font-weight: 700; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h3 { font-size: 16px; }
+  .modal-close { background: none; border: none; font-size: 20px; color: var(--muted); cursor: pointer; }
+  .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .form-group input, .form-group select {
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+
+  .toast-wrap {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+  .toast.ok { background: #0f766e; }
+  .toast.err { background: #be123c; }
+
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-val { font-size: 20px; }
+    .two-col { grid-template-columns: 1fr; }
+    .sim-controls { grid-template-columns: 1fr; }
+    .milestone-grid { grid-template-columns: repeat(3, 1fr); }
+    .header { padding: 14px 16px; }
+    .header h1 { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>个人资产负债与 FIRE 财务自由模拟器</h1>
+      <p>4% 法则测算 · 30年复利曲线 · 本地存储与 JSON 备份</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-white" id="btnExportJson">JSON 备份</button>
+      <button class="btn btn-white" id="btnImportJson">导入恢复</button>
+      <input type="file" id="jsonFileInput" accept=".json" style="display:none;">
+      <button class="btn btn-white" id="btnReset">重置示例</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <!-- Asset Allocation Bar -->
+  <section class="panel" style="padding:14px 18px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:13px;">总资产结构分布</strong>
+      <span id="debtRatioText" style="font-size:12px;color:var(--muted);"></span>
+    </div>
+    <div class="alloc-bar" id="allocBar"></div>
+    <div class="alloc-legend" id="allocLegend"></div>
+  </section>
+
+  <div class="two-col">
+    <!-- Left: Assets & Debts -->
+    <section class="panel">
+      <div class="panel-head">
+        <span class="panel-title">资产与负债明细</span>
+        <button class="btn btn-primary btn-sm" id="btnAddItem">+ 新增条目</button>
+      </div>
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-pill active" data-cat="all">全部</button>
+        <button class="cat-pill" data-cat="cash">现金活期</button>
+        <button class="cat-pill" data-cat="stock">股票权益</button>
+        <button class="cat-pill" data-cat="fund">基金理财</button>
+        <button class="cat-pill" data-cat="other">其他资产</button>
+        <button class="cat-pill" data-cat="debt">负债贷款</button>
+      </div>
+      <div class="item-list" id="itemList"></div>
+    </section>
+
+    <!-- Right: FIRE 4% Simulator & 30-Year Chart -->
+    <section class="panel">
+      <div class="panel-head">
+        <span class="panel-title">4% FIRE 目标与 30 年复利模拟</span>
+        <span id="fireBadge" style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--gold-soft);color:var(--gold);"></span>
+      </div>
+
+      <div class="sim-controls">
+        <div class="ctrl-box">
+          <div class="ctrl-top">
+            <span>年生活支出 (万元)</span>
+            <input type="number" id="inAnnualSpend" min="2" max="200" step="1">
+          </div>
+          <input type="range" id="rgAnnualSpend" min="3" max="60" step="1">
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-top">
+            <span>安全提取率 SWR (%)</span>
+            <input type="number" id="inSwr" min="2.5" max="6" step="0.1">
+          </div>
+          <input type="range" id="rgSwr" min="2.5" max="5.5" step="0.1">
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-top">
+            <span>每月定投/储蓄 (元)</span>
+            <input type="number" id="inMonthlySave" min="0" max="200000" step="500">
+          </div>
+          <input type="range" id="rgMonthlySave" min="0" max="50000" step="500">
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-top">
+            <span>预期实际年化收益 (%)</span>
+            <input type="number" id="inRate" min="0" max="20" step="0.5">
+          </div>
+          <input type="range" id="rgRate" min="1" max="15" step="0.5">
+        </div>
+      </div>
+
+      <div class="fire-banner" id="fireBanner"></div>
+
+      <div class="chart-wrap" id="chartWrap"></div>
+
+      <div class="milestone-grid" id="milestoneGrid"></div>
+    </section>
+  </div>
+</main>
+
+<!-- Add/Edit Asset Modal -->
+<div class="modal-backdrop" id="itemModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="itemModalTitle">新增资产/负债</h3>
+      <button class="modal-close" data-close="itemModal">&times;</button>
+    </div>
+    <form id="itemForm">
+      <div class="modal-body">
+        <input type="hidden" id="fId">
+        <div class="form-group">
+          <label>科目名称 *</label>
+          <input type="text" id="fName" required placeholder="例如：沪深300指数ETF">
+        </div>
+        <div class="form-group">
+          <label>所属分类 *</label>
+          <select id="fCat">
+            <option value="cash">现金活期（存款/货币基金）</option>
+            <option value="stock">股票权益（A股/港美股）</option>
+            <option value="fund">基金理财（ETF/债基/定存）</option>
+            <option value="other">其他资产（公积金/黄金/房产净值）</option>
+            <option value="debt">负债贷款（房贷/车贷/信用卡）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>当前金额 (元) *</label>
+          <input type="number" id="fAmount" min="0" step="100" required placeholder="输入正数金额">
+        </div>
+        <div class="form-group">
+          <label>备注说明</label>
+          <input type="text" id="fNote" placeholder="如：定投账户 / 年化利率3.2%">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="itemModal">取消</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-head">
+      <h3 id="confirmTitle">确认操作</h3>
+      <button class="modal-close" data-close="confirmModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" style="font-size:14px;"></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" data-close="confirmModal">取消</button>
+      <button type="button" class="btn btn-primary" id="confirmOkBtn">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'xy_fire_asset_v1';
+  const CATS = {
+    cash:  { label: '现金活期', color: '#0ea5e9', bg: '#e0f2fe', text: '#0369a1' },
+    stock: { label: '股票权益', color: '#0f766e', bg: '#ccfbf1', text: '#0f766e' },
+    fund:  { label: '基金理财', color: '#8b5cf6', bg: '#ede9fe', text: '#6d28d9' },
+    other: { label: '其他资产', color: '#f59e0b', bg: '#fef3c7', text: '#b45309' },
+    debt:  { label: '负债贷款', color: '#e11d48', bg: '#ffe4e6', text: '#be123c' }
+  };
+
+  function createDemo() {
+    return {
+      items: [
+        { id: 'a1', name: '招商银行活期与应急金', cat: 'cash', amount: 85000, note: '6个月家庭备用金' },
+        { id: 'a2', name: '沪深300 & 中证500 ETF', cat: 'fund', amount: 260000, note: '每月定投核心宽基' },
+        { id: 'a3', name: '纳斯达克100 联接基金', cat: 'fund', amount: 145000, note: '全球科技配置' },
+        { id: 'a4', name: '红利低波与高股息个股', cat: 'stock', amount: 180000, note: '长期吃息组合' },
+        { id: 'a5', name: '黄金ETF与个人养老金', cat: 'other', amount: 92000, note: '避险与抵税配置' },
+        { id: 'a6', name: '住房公积金账户余额', cat: 'other', amount: 68000, note: '稳健积累' },
+        { id: 'd1', name: '个人消费贷/车贷余款', cat: 'debt', amount: 48000, note: '年化3.4%，剩16期' },
+        { id: 'd2', name: '本月信用卡待还账单', cat: 'debt', amount: 6500, note: '下月10日自动扣款' }
+      ],
+      sim: {
+        annualSpendWan: 12,
+        swr: 4.0,
+        monthlySave: 10000,
+        rate: 7.0
+      }
+    };
+  }
+
+  let state = loadState();
+  let activeCat = 'all';
+  let confirmFn = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (Array.isArray(p.items) && p.sim) return p;
+      }
+    } catch (e) {}
+    const d = createDemo();
+    saveState(d);
+    return d;
+  }
+
+  function saveState(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s || state)); } catch (e) {}
+  }
+
+  function toast(msg, type) {
+    const w = document.getElementById('toastWrap');
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || '');
+    el.textContent = msg;
+    w.appendChild(el);
+    setTimeout(() => { el.remove(); }, 2300);
+  }
+
+  function openConfirm(title, msg, fn) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = msg;
+    confirmFn = fn;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+  document.getElementById('confirmOkBtn').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.remove('open');
+    if (confirmFn) confirmFn();
+    confirmFn = null;
+  });
+  document.querySelectorAll('[data-close]').forEach(b => {
+    b.addEventListener('click', () => document.getElementById(b.getAttribute('data-close')).classList.remove('open'));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+  });
+
+  function fmtWan(num) {
+    return (num / 10000).toFixed(2) + '万';
+  }
+  function fmtYuan(num) {
+    return '¥' + Math.round(num).toLocaleString();
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function computeSummary() {
+    let totalAsset = 0;
+    let totalDebt = 0;
+    const byCat = { cash: 0, stock: 0, fund: 0, other: 0, debt: 0 };
+    state.items.forEach(it => {
+      const amt = Number(it.amount) || 0;
+      if (it.cat === 'debt') {
+        totalDebt += amt;
+        byCat.debt += amt;
+      } else {
+        totalAsset += amt;
+        if (byCat[it.cat] !== undefined) byCat[it.cat] += amt;
+      }
+    });
+    const netWorth = totalAsset - totalDebt;
+    const debtRatio = totalAsset > 0 ? (totalDebt / totalAsset) * 100 : 0;
+    const fireTarget = (state.sim.annualSpendWan * 10000) / (state.sim.swr / 100);
+    const firePct = fireTarget > 0 ? Math.max(0, (netWorth / fireTarget) * 100) : 0;
+
+    // 30-year simulation
+    const series = [];
+    let bal = netWorth;
+    const annualSave = state.sim.monthlySave * 12;
+    const r = state.sim.rate / 100;
+    let fireYear = netWorth >= fireTarget ? 0 : null;
+    series.push({ year: 0, val: bal });
+    for (let y = 1; y <= 30; y++) {
+      bal = bal * (1 + r) + annualSave;
+      series.push({ year: y, val: bal });
+      if (fireYear === null && bal >= fireTarget) fireYear = y;
+    }
+
+    return { totalAsset, totalDebt, netWorth, debtRatio, byCat, fireTarget, firePct, series, fireYear };
+  }
+
+  function renderKPIs(sum) {
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">个人净资产 (Net Worth)</div>
+        <div class="kpi-val teal">${fmtWan(sum.netWorth)}</div>
+        <div class="kpi-sub">${fmtYuan(sum.netWorth)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">总资产 / 总负债</div>
+        <div class="kpi-val" style="font-size:20px;">${fmtWan(sum.totalAsset)} <span style="color:var(--danger);font-size:15px;">/ -${fmtWan(sum.totalDebt)}</span></div>
+        <div class="kpi-sub">资产负债率 ${sum.debtRatio.toFixed(1)}%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">FIRE 目标金额 (${state.sim.swr}% 法则)</div>
+        <div class="kpi-val gold">${fmtWan(sum.fireTarget)}</div>
+        <div class="kpi-sub">覆盖年支出 ${state.sim.annualSpendWan} 万元</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">当前 FIRE 达成进度</div>
+        <div class="kpi-val ${sum.firePct >= 100 ? 'teal' : 'gold'}">${sum.firePct.toFixed(1)}%</div>
+        <div class="kpi-sub">${sum.fireYear === 0 ? '已达成财务自由！' : (sum.fireYear !== null ? '预计第 ' + sum.fireYear + ' 年达成' : '30年内暂未达成')}</div>
+      </div>
+    `;
+  }
+
+  function renderAlloc(sum) {
+    const assetCats = ['cash', 'stock', 'fund', 'other'];
+    const bar = document.getElementById('allocBar');
+    const legend = document.getElementById('allocLegend');
+    document.getElementById('debtRatioText').textContent = '总资产 ' + fmtWan(sum.totalAsset) + ' · 负债占比 ' + sum.debtRatio.toFixed(1) + '%';
+
+    if (sum.totalAsset <= 0) {
+      bar.innerHTML = '';
+      legend.innerHTML = '<span>暂无资产数据</span>';
+      return;
+    }
+
+    bar.innerHTML = assetCats.map(k => {
+      const pct = (sum.byCat[k] / sum.totalAsset) * 100;
+      if (pct <= 0) return '';
+      return `<div style="width:${pct.toFixed(2)}%;background:${CATS[k].color};" title="${CATS[k].label}: ${pct.toFixed(1)}%"></div>`;
+    }).join('');
+
+    legend.innerHTML = assetCats.map(k => {
+      const pct = (sum.byCat[k] / sum.totalAsset) * 100;
+      return `<span><i class="legend-dot" style="background:${CATS[k].color}"></i>${CATS[k].label} ${fmtWan(sum.byCat[k])} (${pct.toFixed(1)}%)</span>`;
+    }).join('');
+  }
+
+  function renderItems() {
+    const list = state.items.filter(it => activeCat === 'all' || it.cat === activeCat);
+    const wrap = document.getElementById('itemList');
+    if (!list.length) {
+      wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:32px;font-size:13px;">该分类下暂无记录</div>';
+      return;
+    }
+    wrap.innerHTML = list.map(it => {
+      const c = CATS[it.cat] || CATS.other;
+      const isDebt = it.cat === 'debt';
+      return `
+        <div class="asset-item">
+          <div class="asset-left">
+            <span class="cat-tag" style="background:${c.bg};color:${c.text}">${c.label}</span>
+            <div style="min-width:0;">
+              <div class="asset-name">${esc(it.name)}</div>
+              ${it.note ? `<div class="asset-note">${esc(it.note)}</div>` : ''}
+            </div>
+          </div>
+          <div class="asset-right">
+            <span class="asset-amt" style="color:${isDebt ? 'var(--danger)' : 'var(--text)'}">${isDebt ? '-' : ''}${fmtYuan(it.amount)}</span>
+            <button class="btn btn-outline btn-sm" data-edit="${it.id}">编辑</button>
+            <button class="btn btn-danger-soft btn-sm" data-del="${it.id}">删</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderChart(sum) {
+    const W = 580, H = 260;
+    const padL = 56, padR = 22, padT = 24, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const maxSeries = Math.max(...sum.series.map(p => p.val), sum.fireTarget * 1.15, 100000);
+    const minVal = Math.min(0, ...sum.series.map(p => p.val));
+    const range = maxSeries - minVal || 1;
+
+    const xOf = yr => padL + (yr / 30) * plotW;
+    const yOf = val => padT + plotH - ((val - minVal) / range) * plotH;
+
+    // Grid lines (5 steps)
+    let gridSvg = '';
+    for (let i = 0; i <= 4; i++) {
+      const v = minVal + (range * i) / 4;
+      const y = yOf(v);
+      gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3" />`;
+      gridSvg += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${Math.round(v / 10000)}万</text>`;
+    }
+
+    // X axis labels
+    let xSvg = '';
+    for (let yr = 0; yr <= 30; yr += 5) {
+      const x = xOf(yr);
+      xSvg += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#64748b">第${yr}年</text>`;
+    }
+
+    // Area & Line path
+    const pts = sum.series.map(p => `${xOf(p.year).toFixed(1)},${yOf(p.val).toFixed(1)}`);
+    const linePath = 'M ' + pts.join(' L ');
+    const areaPath = linePath + ` L ${xOf(30).toFixed(1)},${yOf(minVal).toFixed(1)} L ${xOf(0).toFixed(1)},${yOf(minVal).toFixed(1)} Z`;
+
+    // FIRE target line
+    const fireY = yOf(sum.fireTarget);
+    const fireLine = `
+      <line x1="${padL}" y1="${fireY.toFixed(1)}" x2="${W - padR}" y2="${fireY.toFixed(1)}" stroke="#d97706" stroke-width="1.8" stroke-dasharray="6,4" />
+      <text x="${W - padR - 4}" y="${(fireY - 6).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="#b45309">FIRE目标 ${fmtWan(sum.fireTarget)}</text>
+    `;
+
+    // FIRE intersection marker
+    let markerSvg = '';
+    if (sum.fireYear !== null) {
+      const pt = sum.series[sum.fireYear];
+      const cx = xOf(pt.year);
+      const cy = yOf(pt.val);
+      markerSvg = `
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.5" fill="#d97706" stroke="#fff" stroke-width="2" />
+        <rect x="${Math.min(W - 110, Math.max(padL, cx - 44)).toFixed(1)}" y="${Math.max(4, cy - 30).toFixed(1)}" width="94" height="20" rx="5" fill="#0f766e" />
+        <text x="${Math.min(W - 63, Math.max(padL + 47, cx + 3)).toFixed(1)}" y="${Math.max(18, cy - 16).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">第${sum.fireYear}年达成FIRE</text>
+      `;
+    }
+
+    document.getElementById('chartWrap').innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}">
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0f766e" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#0f766e" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        ${gridSvg}
+        ${xSvg}
+        <path d="${areaPath}" fill="url(#areaGrad)" />
+        <path d="${linePath}" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linejoin="round" />
+        ${fireLine}
+        ${markerSvg}
+      </svg>
+    `;
+
+    // Banner & badge
+    const badge = document.getElementById('fireBadge');
+    const banner = document.getElementById('fireBanner');
+    const gap = Math.max(0, sum.fireTarget - sum.netWorth);
+    if (sum.fireYear === 0) {
+      badge.textContent = '已达成 FIRE';
+      banner.innerHTML = `<span>恭喜！您的净资产已超过 FIRE 目标 <strong>${fmtWan(sum.netWorth - sum.fireTarget)}</strong>，按 ${state.sim.swr}% 提取每年可支配 <strong>${fmtWan(sum.netWorth * state.sim.swr / 100)}</strong>。</span>`;
+    } else if (sum.fireYear !== null) {
+      badge.textContent = '预计 ' + sum.fireYear + ' 年后达成';
+      banner.innerHTML = `<span>距离 FIRE 目标还差 <strong>${fmtWan(gap)}</strong> · 按每月定投 <strong>¥${state.sim.monthlySave.toLocaleString()}</strong>、年化 <strong>${state.sim.rate}%</strong> 测算，第 <strong>${sum.fireYear}</strong> 年资产将达 <strong>${fmtWan(sum.series[sum.fireYear].val)}</strong>。</span>`;
+    } else {
+      badge.textContent = '需提高储蓄或收益';
+      banner.innerHTML = `<span>当前参数下 30 年末资产预计 <strong>${fmtWan(sum.series[30].val)}</strong>，距离目标 <strong>${fmtWan(sum.fireTarget)}</strong> 仍有缺口，可尝试调整月定投额或年支出。</span>`;
+    }
+
+    // Milestones
+    const yrs = [5, 10, 15, 20, 25, 30];
+    document.getElementById('milestoneGrid').innerHTML = yrs.map(y => {
+      const v = sum.series[y].val;
+      const ok = v >= sum.fireTarget;
+      return `
+        <div class="ms-box ${ok ? 'reached' : ''}">
+          <div class="ms-yr">第 ${y} 年</div>
+          <div class="ms-val" style="color:${ok ? 'var(--primary)' : 'var(--text)'}">${fmtWan(v)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function syncInputs() {
+    document.getElementById('inAnnualSpend').value = state.sim.annualSpendWan;
+    document.getElementById('rgAnnualSpend').value = Math.min(60, state.sim.annualSpendWan);
+    document.getElementById('inSwr').value = state.sim.swr;
+    document.getElementById('rgSwr').value = state.sim.swr;
+    document.getElementById('inMonthlySave').value = state.sim.monthlySave;
+    document.getElementById('rgMonthlySave').value = Math.min(50000, state.sim.monthlySave);
+    document.getElementById('inRate').value = state.sim.rate;
+    document.getElementById('rgRate').value = Math.min(15, state.sim.rate);
+  }
+
+  function renderAll() {
+    const sum = computeSummary();
+    renderKPIs(sum);
+    renderAlloc(sum);
+    renderItems();
+    renderChart(sum);
+  }
+
+  function bindPair(numId, rngId, key, minVal, maxVal) {
+    const nEl = document.getElementById(numId);
+    const rEl = document.getElementById(rngId);
+    nEl.addEventListener('input', () => {
+      const v = Math.max(minVal, Math.min(maxVal, parseFloat(nEl.value) || minVal));
+      state.sim[key] = v;
+      rEl.value = v;
+      saveState();
+      renderAll();
+    });
+    rEl.addEventListener('input', () => {
+      const v = parseFloat(rEl.value);
+      state.sim[key] = v;
+      nEl.value = v;
+      saveState();
+      renderAll();
+    });
+  }
+
+  bindPair('inAnnualSpend', 'rgAnnualSpend', 'annualSpendWan', 1, 200);
+  bindPair('inSwr', 'rgSwr', 'swr', 2.0, 8.0);
+  bindPair('inMonthlySave', 'rgMonthlySave', 'monthlySave', 0, 200000);
+  bindPair('inRate', 'rgRate', 'rate', 0, 20);
+
+  // Category filter
+  document.getElementById('catTabs').addEventListener('click', e => {
+    const b = e.target.closest('.cat-pill');
+    if (!b) return;
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    b.classList.add('active');
+    activeCat = b.getAttribute('data-cat');
+    renderItems();
+  });
+
+  // Add item
+  document.getElementById('btnAddItem').addEventListener('click', () => {
+    document.getElementById('itemModalTitle').textContent = '新增资产/负债';
+    document.getElementById('itemForm').reset();
+    document.getElementById('fId').value = '';
+    document.getElementById('itemModal').classList.add('open');
+  });
+
+  // Edit / Delete item
+  document.getElementById('itemList').addEventListener('click', e => {
+    const editId = e.target.getAttribute('data-edit');
+    const delId = e.target.getAttribute('data-del');
+    if (editId) {
+      const it = state.items.find(x => x.id === editId);
+      if (!it) return;
+      document.getElementById('itemModalTitle').textContent = '编辑条目';
+      document.getElementById('fId').value = it.id;
+      document.getElementById('fName').value = it.name;
+      document.getElementById('fCat').value = it.cat;
+      document.getElementById('fAmount').value = it.amount;
+      document.getElementById('fNote').value = it.note || '';
+      document.getElementById('itemModal').classList.add('open');
+    } else if (delId) {
+      const it = state.items.find(x => x.id === delId);
+      if (!it) return;
+      openConfirm('删除条目', '确定删除「' + it.name + '」吗？', () => {
+        state.items = state.items.filter(x => x.id !== delId);
+        saveState();
+        renderAll();
+        toast('已删除条目', 'ok');
+      });
+    }
+  });
+
+  document.getElementById('itemForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('fId').value;
+    const item = {
+      id: id || ('i_' + Date.now()),
+      name: document.getElementById('fName').value.trim(),
+      cat: document.getElementById('fCat').value,
+      amount: Math.max(0, Number(document.getElementById('fAmount').value) || 0),
+      note: document.getElementById('fNote').value.trim()
+    };
+    if (id) {
+      const idx = state.items.findIndex(x => x.id === id);
+      if (idx >= 0) state.items[idx] = item;
+    } else {
+      state.items.unshift(item);
+    }
+    saveState();
+    document.getElementById('itemModal').classList.remove('open');
+    renderAll();
+    toast('已保存资产负债数据', 'ok');
+  });
+
+  // JSON Export
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'FIRE资产负债备份_' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('已下载 JSON 备份文件', 'ok');
+  });
+
+  // JSON Import
+  document.getElementById('btnImportJson').addEventListener('click', () => {
+    document.getElementById('jsonFileInput').click();
+  });
+  document.getElementById('jsonFileInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.items) || !parsed.sim) throw new Error('格式不正确');
+        state = parsed;
+        saveState();
+        syncInputs();
+        renderAll();
+        toast('已成功恢复 JSON 备份数据', 'ok');
+      } catch (err) {
+        toast('导入失败：JSON 文件格式无效', 'err');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // Reset
+  document.getElementById('btnReset').addEventListener('click', () => {
+    openConfirm('重置示例数据', '确认恢复为初始示例资产和 FIRE 参数吗？', () => {
+      state = createDemo();
+      saveState();
+      syncInputs();
+      renderAll();
+      toast('已恢复示例数据', 'ok');
+    });
+  });
+
+  syncInputs();
+  renderAll();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

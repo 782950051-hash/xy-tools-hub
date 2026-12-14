@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>客户次卡与消课管理系统</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --success: #10b981;
+    --success-soft: #ecfdf5;
+    --warning: #f59e0b;
+    --warning-soft: #fffbeb;
+    --danger: #ef4444;
+    --danger-soft: #fef2f2;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  .header {
+    background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+    color: #fff;
+    padding: 20px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.18);
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+  .brand p { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-white { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28); }
+  .btn-white:hover { background: rgba(255,255,255,0.26); }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #059669; }
+  .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+  .btn-danger-soft:hover { background: #fee2e2; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .kpi-value { font-size: 26px; font-weight: 800; margin-top: 6px; color: var(--text); }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .kpi-card.warn .kpi-value { color: var(--warning); }
+  .kpi-card.danger .kpi-value { color: var(--danger); }
+  .kpi-card.success .kpi-value { color: var(--success); }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .tab-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .search-box {
+    flex: 1;
+    min-width: 220px;
+    max-width: 340px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+  }
+  .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 14px;
+  }
+  .cust-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+  .cust-card.alert-border { border-left: 4px solid var(--warning); }
+  .cust-card.danger-border { border-left: 4px solid var(--danger); }
+
+  .cust-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .cust-name { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .cust-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-ok { background: var(--success-soft); color: var(--success); }
+  .badge-warn { background: var(--warning-soft); color: #b45309; }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); }
+  .badge-info { background: var(--primary-soft); color: var(--primary); }
+
+  .progress-wrap { background: #f1f5f9; border-radius: 8px; padding: 10px 12px; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .progress-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+  .cust-info-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cust-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    flex-wrap: wrap;
+  }
+  .cust-actions .btn-deduct { flex: 1; }
+
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; color: var(--text-muted); font-weight: 600; font-size: 12px; }
+  tr:last-child td { border-bottom: none; }
+  .change-minus { color: var(--danger); font-weight: 700; }
+  .change-plus { color: var(--success); font-weight: 700; }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--text-muted);
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px dashed var(--border);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 460px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+    overflow: hidden;
+    animation: popIn 0.16s ease-out;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h3 { font-size: 16px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; color: var(--text-muted); cursor: pointer; }
+  .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow-y: auto; }
+  .modal-foot { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc; }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Toast */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    animation: fadeUp 0.2s ease;
+  }
+  .toast.success { background: #065f46; }
+  .toast.warn { background: #92400e; }
+  .toast.error { background: #991b1b; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-value { font-size: 22px; }
+    .header { padding: 14px 16px; }
+    .brand h1 { font-size: 17px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .search-box { max-width: 100%; width: 100%; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <h1>客户次卡与消课管理系统</h1>
+      <p>离线单机版 · 自动本地保存 · 一键消课与余课预警</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-white" id="btnExportCsv">导出消课CSV</button>
+      <button class="btn btn-white" id="btnResetDemo">重置示例</button>
+      <button class="btn btn-success" id="btnAddCustomer">+ 新增客户次卡</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="cards">客户次卡台账</button>
+    <button class="tab-btn" data-tab="logs">消课与充值流水</button>
+  </div>
+
+  <!-- Cards View -->
+  <section id="viewCards">
+    <div class="toolbar">
+      <div class="filter-pills" id="cardFilters">
+        <button class="pill active" data-filter="all">全部客户</button>
+        <button class="pill" data-filter="low">余课不足 (≤3节)</button>
+        <button class="pill" data-filter="expiring">即将到期 (≤15天)</button>
+        <button class="pill" data-filter="inactive">已耗尽/已过期</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="cardSearch" placeholder="搜索客户姓名、手机号、课程或卡号...">
+      </div>
+    </div>
+    <div class="card-grid" id="cardGrid"></div>
+  </section>
+
+  <!-- Logs View -->
+  <section id="viewLogs" style="display:none;">
+    <div class="toolbar">
+      <div class="filter-pills" id="logFilters">
+        <button class="pill active" data-logtype="all">全部流水</button>
+        <button class="pill" data-logtype="deduct">仅消课记录</button>
+        <button class="pill" data-logtype="topup">仅充值续卡</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="logSearch" placeholder="搜索客户姓名、课程或备注...">
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>时间</th>
+            <th>客户</th>
+            <th>课程/卡种</th>
+            <th>类型</th>
+            <th>课时变动</th>
+            <th>变动后余课</th>
+            <th>金额/备注</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="logTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Add/Edit Customer Modal -->
+<div class="modal-backdrop" id="customerModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="custModalTitle">新增客户次卡</h3>
+      <button class="modal-close" data-close="customerModal">&times;</button>
+    </div>
+    <form id="customerForm">
+      <div class="modal-body">
+        <input type="hidden" id="fCustId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>客户姓名 *</label>
+            <input type="text" id="fName" required placeholder="例如：陈思雨">
+          </div>
+          <div class="form-group">
+            <label>联系电话 *</label>
+            <input type="tel" id="fPhone" required placeholder="138xxxx8821">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>课程/次卡项目 *</label>
+            <input type="text" id="fCourse" required placeholder="如：普拉提私教20次卡">
+          </div>
+          <div class="form-group">
+            <label>次卡编号</label>
+            <input type="text" id="fCardNo" placeholder="自动生成或手填">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>总课时 (节) *</label>
+            <input type="number" id="fTotal" min="1" max="999" required value="20">
+          </div>
+          <div class="form-group">
+            <label>当前剩余课时 (节) *</label>
+            <input type="number" id="fRemain" min="0" max="999" required value="20">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>有效期至 *</label>
+            <input type="date" id="fExpiry" required>
+          </div>
+          <div class="form-group">
+            <label>实收金额 (元)</label>
+            <input type="number" id="fPrice" min="0" step="1" value="2400">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>备注说明</label>
+          <input type="text" id="fNote" placeholder="如：周末上午班，教练李老师">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="customerModal">取消</button>
+        <button type="submit" class="btn btn-primary">保存次卡</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Top-up Modal -->
+<div class="modal-backdrop" id="topupModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>次卡充值续课</h3>
+      <button class="modal-close" data-close="topupModal">&times;</button>
+    </div>
+    <form id="topupForm">
+      <div class="modal-body">
+        <input type="hidden" id="tCustId">
+        <div id="tCustSummary" style="background:#f8fafc;padding:10px 12px;border-radius:8px;font-size:13px;"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>本次增加课时 (节) *</label>
+            <input type="number" id="tAddSessions" min="1" max="500" required value="10">
+          </div>
+          <div class="form-group">
+            <label>充值金额 (元)</label>
+            <input type="number" id="tAmount" min="0" step="1" value="1200">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>更新有效期至 *</label>
+          <input type="date" id="tNewExpiry" required>
+        </div>
+        <div class="form-group">
+          <label>充值备注</label>
+          <input type="text" id="tNote" placeholder="如：老客续费赠送1节">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="topupModal">取消</button>
+        <button type="submit" class="btn btn-success">确认充值</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Custom Confirm Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-head">
+      <h3 id="confirmTitle">操作确认</h3>
+      <button class="modal-close" data-close="confirmModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg" style="font-size:14px;color:var(--text);"></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" data-close="confirmModal">取消</button>
+      <button type="button" class="btn btn-primary" id="confirmOkBtn">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'xy_card_system_v1';
+
+  function fmtDate(d) {
+    const dt = new Date(d);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function addDays(base, days) {
+    const d = new Date(base);
+    d.setDate(d.getDate() + days);
+    return fmtDate(d);
+  }
+
+  function nowStr() {
+    const d = new Date();
+    return fmtDate(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function daysUntil(dateStr) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(dateStr + 'T00:00:00');
+    return Math.ceil((target - today) / 86400000);
+  }
+
+  function createDemoData() {
+    const today = new Date();
+    const customers = [
+      { id: 'c1', cardNo: 'CK-202601', name: '林悦然', phone: '13810294811', course: '普拉提核心私教课', total: 20, remain: 14, expiry: addDays(today, 95), price: 3600, note: '周二/周四晚19:00，李教练' },
+      { id: 'c2', cardNo: 'CK-202602', name: '周子轩', phone: '13928471022', course: '少儿Python编程进阶班', total: 30, remain: 2, expiry: addDays(today, 40), price: 4500, note: '余课不足，建议本周沟通续卡' },
+      { id: 'c3', cardNo: 'CK-202603', name: '许明珠', phone: '13655209183', course: '面部水光护理次卡', total: 10, remain: 4, expiry: addDays(today, 9), price: 1980, note: '即将到期，提醒预约护理' },
+      { id: 'c4', cardNo: 'CK-202604', name: '陈浩宇', phone: '15801928374', course: '羽毛球一对一特训', total: 15, remain: 11, expiry: addDays(today, 120), price: 2700, note: '周六上午10点固定场地' },
+      { id: 'c5', cardNo: 'CK-202605', name: '沈佳宁', phone: '13766128395', course: '钢琴考级冲刺一对一', total: 24, remain: 3, expiry: addDays(today, 12), price: 4800, note: '余课少且临近到期' },
+      { id: 'c6', cardNo: 'CK-202606', name: '赵文博', phone: '18611293846', course: '成人游泳私教12次卡', total: 12, remain: 0, expiry: addDays(today, 25), price: 2160, note: '课时已全部消完' },
+      { id: 'c7', cardNo: 'CK-202607', name: '吴雨桐', phone: '13588291037', course: '少儿美术创意启蒙课', total: 40, remain: 28, expiry: addDays(today, 180), price: 3800, note: '周日下午班，材料包已领' },
+      { id: 'c8', cardNo: 'CK-202608', name: '孙志远', phone: '13390182738', course: '肩颈理疗推拿10次卡', total: 10, remain: 2, expiry: addDays(today, -3), price: 1500, note: '次卡已过期，可联系延期续卡' }
+    ];
+    const todayPrefix = fmtDate(today);
+    const yestPrefix = addDays(today, -1);
+    const logs = [
+      { id: 'l1', custId: 'c1', custName: '林悦然', course: '普拉提核心私教课', type: 'deduct', delta: -1, remainAfter: 14, amount: 0, note: '常规消课 - 核心稳定训练', time: todayPrefix + ' 10:15' },
+      { id: 'l2', custId: 'c2', custName: '周子轩', course: '少儿Python编程进阶班', type: 'deduct', delta: -1, remainAfter: 2, amount: 0, note: '常规消课 - 函数与递归', time: todayPrefix + ' 09:30' },
+      { id: 'l3', custId: 'c4', custName: '陈浩宇', course: '羽毛球一对一特训', type: 'deduct', delta: -1, remainAfter: 11, amount: 0, note: '常规消课 - 网前小球练习', time: yestPrefix + ' 16:40' },
+      { id: 'l4', custId: 'c7', custName: '吴雨桐', course: '少儿美术创意启蒙课', type: 'topup', delta: 20, remainAfter: 28, amount: 1900, note: '老客续费加购20节', time: yestPrefix + ' 14:20' },
+      { id: 'l5', custId: 'c5', custName: '沈佳宁', course: '钢琴考级冲刺一对一', type: 'deduct', delta: -1, remainAfter: 3, amount: 0, note: '考级曲目模拟测评', time: addDays(today, -2) + ' 18:05' },
+      { id: 'l6', custId: 'c3', custName: '许明珠', course: '面部水光护理次卡', type: 'deduct', delta: -1, remainAfter: 4, amount: 0, note: '第6次补水护理完成', time: addDays(today, -3) + ' 15:10' }
+    ];
+    return { customers, logs };
+  }
+
+  let state = loadState();
+  let activeTab = 'cards';
+  let cardFilter = 'all';
+  let logFilter = 'all';
+  let confirmCallback = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.customers) && Array.isArray(parsed.logs)) return parsed;
+      }
+    } catch (e) {}
+    const demo = createDemoData();
+    saveState(demo);
+    return demo;
+  }
+
+  function saveState(s) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s || state));
+    } catch (e) {}
+  }
+
+  function toast(msg, type) {
+    const wrap = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || '');
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s';
+      setTimeout(() => el.remove(), 260);
+    }, 2200);
+  }
+
+  function openConfirm(title, msg, onOk) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = msg;
+    confirmCallback = onOk;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+
+  document.getElementById('confirmOkBtn').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.remove('open');
+    if (typeof confirmCallback === 'function') confirmCallback();
+    confirmCallback = null;
+  });
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', e => {
+      if (e.target === bg) bg.classList.remove('open');
+    });
+  });
+
+  function getCardStatus(c) {
+    const d = daysUntil(c.expiry);
+    const expired = d < 0;
+    const depleted = c.remain <= 0;
+    const low = !depleted && c.remain <= 3;
+    const expiring = !expired && d <= 15;
+    return { daysLeft: d, expired, depleted, low, expiring };
+  }
+
+  function renderKPIs() {
+    const todayPrefix = fmtDate(new Date());
+    let activeCount = 0;
+    let totalRemain = 0;
+    let alertCount = 0;
+    state.customers.forEach(c => {
+      const st = getCardStatus(c);
+      if (!st.expired && !st.depleted) activeCount++;
+      totalRemain += Math.max(0, Number(c.remain) || 0);
+      if (st.low || st.expiring || st.expired || st.depleted) alertCount++;
+    });
+    const todayDeducts = state.logs.filter(l => l.type === 'deduct' && l.time.startsWith(todayPrefix)).length;
+
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">有效次卡客户</div>
+        <div class="kpi-value">${activeCount} <span style="font-size:14px;font-weight:500;color:var(--text-muted)">/ ${state.customers.length}</span></div>
+        <div class="kpi-sub">未过期且有剩余课时</div>
+      </div>
+      <div class="kpi-card success">
+        <div class="kpi-label">总剩余课时</div>
+        <div class="kpi-value">${totalRemain} <span style="font-size:14px;font-weight:500">节</span></div>
+        <div class="kpi-sub">待核销课时总量</div>
+      </div>
+      <div class="kpi-card ${alertCount > 0 ? 'warn' : ''}">
+        <div class="kpi-label">续卡/到期预警</div>
+        <div class="kpi-value">${alertCount} <span style="font-size:14px;font-weight:500">人</span></div>
+        <div class="kpi-sub">余课≤3节、临期或已失效</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">今日消课次数</div>
+        <div class="kpi-value">${todayDeducts} <span style="font-size:14px;font-weight:500">次</span></div>
+        <div class="kpi-sub">累计流水 ${state.logs.length} 条</div>
+      </div>
+    `;
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function renderCards() {
+    const q = document.getElementById('cardSearch').value.trim().toLowerCase();
+    const list = state.customers.filter(c => {
+      const st = getCardStatus(c);
+      if (cardFilter === 'low' && !st.low) return false;
+      if (cardFilter === 'expiring' && !st.expiring) return false;
+      if (cardFilter === 'inactive' && !(st.expired || st.depleted)) return false;
+      if (q) {
+        const hay = (c.name + ' ' + c.phone + ' ' + c.course + ' ' + c.cardNo + ' ' + (c.note || '')).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const grid = document.getElementById('cardGrid');
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">暂无符合条件的客户次卡记录</div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(c => {
+      const st = getCardStatus(c);
+      const pct = c.total > 0 ? Math.min(100, Math.round((c.remain / c.total) * 100)) : 0;
+      let fillColor = 'var(--primary)';
+      let borderCls = '';
+      const badges = [];
+
+      if (st.expired) {
+        badges.push('<span class="badge badge-danger">已过期</span>');
+        borderCls = 'danger-border';
+        fillColor = 'var(--danger)';
+      } else if (st.expiring) {
+        badges.push('<span class="badge badge-warn">剩' + st.daysLeft + '天到期</span>');
+        borderCls = 'alert-border';
+      }
+
+      if (st.depleted) {
+        badges.push('<span class="badge badge-danger">课时已耗尽</span>');
+        borderCls = 'danger-border';
+        fillColor = 'var(--danger)';
+      } else if (st.low) {
+        badges.push('<span class="badge badge-warn">余课不足</span>');
+        if (!borderCls) borderCls = 'alert-border';
+        fillColor = 'var(--warning)';
+      }
+
+      if (!badges.length) {
+        badges.push('<span class="badge badge-ok">状态正常</span>');
+      }
+
+      const canDeduct = c.remain > 0 && !st.expired;
+
+      return `
+        <div class="cust-card ${borderCls}">
+          <div class="cust-head">
+            <div>
+              <div class="cust-name">${esc(c.name)} <span style="font-size:12px;font-weight:500;color:var(--text-muted)">${esc(c.cardNo)}</span></div>
+              <div class="cust-meta">${esc(c.course)} · ${esc(c.phone)}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">${badges.join('')}</div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-top">
+              <span>剩余课时：<strong style="font-size:16px;color:${fillColor}">${c.remain}</strong> / ${c.total} 节</span>
+              <span style="color:var(--text-muted)">${pct}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:${pct}%;background:${fillColor}"></div>
+            </div>
+          </div>
+
+          <div class="cust-info-row">
+            <span>有效期至：<strong>${esc(c.expiry)}</strong></span>
+            <span>实收：¥${Number(c.price || 0).toLocaleString()}</span>
+          </div>
+          ${c.note ? `<div style="font-size:12px;color:var(--text-muted);background:#f8fafc;padding:6px 10px;border-radius:6px;">备注：${esc(c.note)}</div>` : ''}
+
+          <div class="cust-actions">
+            <button class="btn btn-primary btn-sm btn-deduct" data-action="deduct" data-id="${c.id}" ${canDeduct ? '' : 'disabled style="opacity:0.45;cursor:not-allowed;"'}>一键消课 (-1)</button>
+            <button class="btn btn-outline btn-sm" data-action="topup" data-id="${c.id}">充值续卡</button>
+            <button class="btn btn-outline btn-sm" data-action="edit" data-id="${c.id}">编辑</button>
+            <button class="btn btn-danger-soft btn-sm" data-action="delete" data-id="${c.id}">删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderLogs() {
+    const q = document.getElementById('logSearch').value.trim().toLowerCase();
+    const list = state.logs.filter(l => {
+      if (logFilter !== 'all' && l.type !== logFilter) return false;
+      if (q) {
+        const hay = (l.custName + ' ' + l.course + ' ' + (l.note || '') + ' ' + l.time).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById('logTableBody');
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:32px;">暂无符合条件的流水记录</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(l => `
+      <tr>
+        <td style="white-space:nowrap;color:var(--text-muted)">${esc(l.time)}</td>
+        <td><strong>${esc(l.custName)}</strong></td>
+        <td>${esc(l.course)}</td>
+        <td>${l.type === 'deduct' ? '<span class="badge badge-info">消课核销</span>' : '<span class="badge badge-ok">充值续卡</span>'}</td>
+        <td class="${l.delta < 0 ? 'change-minus' : 'change-plus'}">${l.delta > 0 ? '+' + l.delta : l.delta} 节</td>
+        <td>${l.remainAfter} 节</td>
+        <td>${l.amount ? '¥' + l.amount + ' · ' : ''}${esc(l.note)}</td>
+        <td><button class="btn btn-outline btn-sm" data-undo-log="${l.id}">撤销</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderCards();
+    renderLogs();
+  }
+
+  // Tab switch
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeTab = btn.getAttribute('data-tab');
+      document.getElementById('viewCards').style.display = activeTab === 'cards' ? '' : 'none';
+      document.getElementById('viewLogs').style.display = activeTab === 'logs' ? '' : 'none';
+    });
+  });
+
+  // Filters
+  document.getElementById('cardFilters').addEventListener('click', e => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    document.querySelectorAll('#cardFilters .pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    cardFilter = btn.getAttribute('data-filter');
+    renderCards();
+  });
+
+  document.getElementById('logFilters').addEventListener('click', e => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    document.querySelectorAll('#logFilters .pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    logFilter = btn.getAttribute('data-logtype');
+    renderLogs();
+  });
+
+  document.getElementById('cardSearch').addEventListener('input', renderCards);
+  document.getElementById('logSearch').addEventListener('input', renderLogs);
+
+  // Card actions
+  document.getElementById('cardGrid').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+    const id = btn.getAttribute('data-id');
+    const cust = state.customers.find(c => c.id === id);
+    if (!cust) return;
+
+    if (action === 'deduct') {
+      if (cust.remain <= 0) {
+        toast('该客户剩余课时为0，请先充值续卡', 'warn');
+        return;
+      }
+      cust.remain -= 1;
+      state.logs.unshift({
+        id: 'l_' + Date.now(),
+        custId: cust.id,
+        custName: cust.name,
+        course: cust.course,
+        type: 'deduct',
+        delta: -1,
+        remainAfter: cust.remain,
+        amount: 0,
+        note: '一键消课核销',
+        time: nowStr()
+      });
+      saveState();
+      renderAll();
+      toast('已为 ' + cust.name + ' 消课 1 节，剩余 ' + cust.remain + ' 节', 'success');
+    } else if (action === 'topup') {
+      document.getElementById('tCustId').value = cust.id;
+      document.getElementById('tCustSummary').innerHTML = `<strong>${esc(cust.name)}</strong> · ${esc(cust.course)}<br>当前剩余 <strong>${cust.remain}</strong> 节，原有效期至 ${esc(cust.expiry)}`;
+      document.getElementById('tAddSessions').value = 10;
+      document.getElementById('tAmount').value = 1200;
+      const baseDate = daysUntil(cust.expiry) > 0 ? new Date(cust.expiry + 'T00:00:00') : new Date();
+      document.getElementById('tNewExpiry').value = addDays(baseDate, 90);
+      document.getElementById('tNote').value = '';
+      document.getElementById('topupModal').classList.add('open');
+    } else if (action === 'edit') {
+      document.getElementById('custModalTitle').textContent = '编辑客户次卡';
+      document.getElementById('fCustId').value = cust.id;
+      document.getElementById('fName').value = cust.name;
+      document.getElementById('fPhone').value = cust.phone;
+      document.getElementById('fCourse').value = cust.course;
+      document.getElementById('fCardNo').value = cust.cardNo;
+      document.getElementById('fTotal').value = cust.total;
+      document.getElementById('fRemain').value = cust.remain;
+      document.getElementById('fExpiry').value = cust.expiry;
+      document.getElementById('fPrice').value = cust.price || 0;
+      document.getElementById('fNote').value = cust.note || '';
+      document.getElementById('customerModal').classList.add('open');
+    } else if (action === 'delete') {
+      openConfirm('删除客户次卡', '确认删除「' + cust.name + '」的次卡档案吗？此操作不会删除历史流水。', () => {
+        state.customers = state.customers.filter(c => c.id !== cust.id);
+        saveState();
+        renderAll();
+        toast('已删除客户次卡', 'warn');
+      });
+    }
+  });
+
+  // Undo log
+  document.getElementById('logTableBody').addEventListener('click', e => {
+    const btn = e.target.closest('[data-undo-log]');
+    if (!btn) return;
+    const logId = btn.getAttribute('data-undo-log');
+    const log = state.logs.find(l => l.id === logId);
+    if (!log) return;
+    openConfirm('撤销流水记录', '撤销后将自动回退「' + log.custName + '」对应的课时变动（' + (log.delta > 0 ? '+' : '') + log.delta + '节），确定继续吗？', () => {
+      const cust = state.customers.find(c => c.id === log.custId);
+      if (cust) {
+        cust.remain = Math.max(0, cust.remain - log.delta);
+        if (log.type === 'topup') cust.total = Math.max(cust.remain, cust.total - log.delta);
+      }
+      state.logs = state.logs.filter(l => l.id !== logId);
+      saveState();
+      renderAll();
+      toast('已撤销该条流水并回退课时', 'success');
+    });
+  });
+
+  // Add customer button
+  document.getElementById('btnAddCustomer').addEventListener('click', () => {
+    document.getElementById('custModalTitle').textContent = '新增客户次卡';
+    document.getElementById('customerForm').reset();
+    document.getElementById('fCustId').value = '';
+    document.getElementById('fCardNo').value = 'CK-' + String(Date.now()).slice(-6);
+    document.getElementById('fExpiry').value = addDays(new Date(), 180);
+    document.getElementById('fTotal').value = 20;
+    document.getElementById('fRemain').value = 20;
+    document.getElementById('fPrice').value = 2400;
+    document.getElementById('customerModal').classList.add('open');
+  });
+
+  // Save customer form
+  document.getElementById('customerForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('fCustId').value;
+    const total = Math.max(1, parseInt(document.getElementById('fTotal').value, 10) || 1);
+    const remain = Math.max(0, parseInt(document.getElementById('fRemain').value, 10) || 0);
+    const payload = {
+      id: id || ('c_' + Date.now()),
+      cardNo: document.getElementById('fCardNo').value.trim() || ('CK-' + String(Date.now()).slice(-6)),
+      name: document.getElementById('fName').value.trim(),
+      phone: document.getElementById('fPhone').value.trim(),
+      course: document.getElementById('fCourse').value.trim(),
+      total: Math.max(total, remain),
+      remain: remain,
+      expiry: document.getElementById('fExpiry').value,
+      price: Number(document.getElementById('fPrice').value) || 0,
+      note: document.getElementById('fNote').value.trim()
+    };
+
+    if (id) {
+      const idx = state.customers.findIndex(c => c.id === id);
+      if (idx >= 0) state.customers[idx] = payload;
+      toast('次卡信息已更新', 'success');
+    } else {
+      state.customers.unshift(payload);
+      state.logs.unshift({
+        id: 'l_' + Date.now(),
+        custId: payload.id,
+        custName: payload.name,
+        course: payload.course,
+        type: 'topup',
+        delta: payload.remain,
+        remainAfter: payload.remain,
+        amount: payload.price,
+        note: '新客开卡入账',
+        time: nowStr()
+      });
+      toast('已新增客户次卡：' + payload.name, 'success');
+    }
+    saveState();
+    closeModal('customerModal');
+    renderAll();
+  });
+
+  // Top-up form
+  document.getElementById('topupForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('tCustId').value;
+    const cust = state.customers.find(c => c.id === id);
+    if (!cust) return;
+    const add = Math.max(1, parseInt(document.getElementById('tAddSessions').value, 10) || 1);
+    const amount = Number(document.getElementById('tAmount').value) || 0;
+    const newExpiry = document.getElementById('tNewExpiry').value;
+    const note = document.getElementById('tNote').value.trim() || '次卡充值续课';
+
+    cust.total += add;
+    cust.remain += add;
+    cust.price = (Number(cust.price) || 0) + amount;
+    if (newExpiry) cust.expiry = newExpiry;
+
+    state.logs.unshift({
+      id: 'l_' + Date.now(),
+      custId: cust.id,
+      custName: cust.name,
+      course: cust.course,
+      type: 'topup',
+      delta: add,
+      remainAfter: cust.remain,
+      amount: amount,
+      note: note,
+      time: nowStr()
+    });
+    saveState();
+    closeModal('topupModal');
+    renderAll();
+    toast('充值成功！' + cust.name + ' 当前剩余 ' + cust.remain + ' 节', 'success');
+  });
+
+  // Export CSV
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    const headers = ['时间', '客户姓名', '课程/卡种', '类型', '课时变动', '变动后余课', '金额(元)', '备注'];
+    const rows = state.logs.map(l => [
+      l.time,
+      l.custName,
+      l.course,
+      l.type === 'deduct' ? '消课核销' : '充值续卡',
+      l.delta,
+      l.remainAfter,
+      l.amount || 0,
+      l.note || ''
+    ]);
+    const csvContent = '\uFEFF' + [headers, ...rows].map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '客户消课流水_' + fmtDate(new Date()) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('已导出消课流水 CSV 文件', 'success');
+  });
+
+  // Reset demo
+  document.getElementById('btnResetDemo').addEventListener('click', () => {
+    openConfirm('重置示例数据', '将恢复为初始演示数据，当前本地修改会被覆盖，确定继续吗？', () => {
+      state = createDemoData();
+      saveState();
+      renderAll();
+      toast('已恢复初始示例数据', 'success');
+    });
+  });
+
+  renderAll();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

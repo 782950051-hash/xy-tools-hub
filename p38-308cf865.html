@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>项目甘特图与进度管理看板</title>
+<style>
+  :root {
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --primary-soft: #eff6ff;
+    --success: #10b981;
+    --success-soft: #ecfdf5;
+    --warning: #f59e0b;
+    --warning-soft: #fffbeb;
+    --danger: #ef4444;
+    --danger-soft: #fef2f2;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #fff;
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
+  }
+  .header-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .proj-title-input {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+    outline: none;
+    min-width: 240px;
+  }
+  .proj-title-input:focus { background: rgba(255,255,255,0.22); }
+  .header p { font-size: 12px; opacity: 0.85; margin-top: 3px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .container { max-width: 1320px; margin: 18px auto; padding: 0 16px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-white { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28); }
+  .btn-white:hover { background: rgba(255,255,255,0.28); }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+  .btn-sm { padding: 4px 8px; font-size: 12px; border-radius: 6px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .toolbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pill.danger-pill.active { background: var(--danger); border-color: var(--danger); }
+
+  .week-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .week-ctrl select {
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Gantt Board */
+  .gantt-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .gantt-scroll {
+    overflow-x: auto;
+    position: relative;
+  }
+  .gantt-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 980px;
+    table-layout: fixed;
+  }
+  .gantt-table th, .gantt-table td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid #f1f5f9;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+  .gantt-table thead th {
+    background: #f8fafc;
+    color: var(--muted);
+    font-weight: 700;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  .col-wbs { width: 52px; text-align: center; }
+  .col-task {
+    width: 210px;
+    text-align: left !important;
+    position: sticky;
+    left: 0;
+    background: #fff;
+    z-index: 4;
+    box-shadow: 2px 0 4px rgba(15,23,42,0.04);
+  }
+  thead .col-task { background: #f8fafc !important; z-index: 6; }
+  .col-owner { width: 82px; text-align: center; }
+  .col-prog { width: 78px; text-align: center; }
+  .col-act { width: 64px; text-align: center; }
+  .col-wk { width: 54px; text-align: center; position: relative; padding: 0 !important; }
+  .col-wk.curr-wk-head { background: #eff6ff !important; color: var(--primary) !important; }
+  .col-wk.curr-wk-cell { background: rgba(59, 130, 246, 0.06); }
+
+  .phase-row td {
+    background: #f1f5f9 !important;
+    font-weight: 700;
+    color: #334155;
+    padding: 6px 10px;
+  }
+
+  .task-name-wrap { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .task-title { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flag-overdue {
+    display: inline-block;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid #fecaca;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .badge-done { background: var(--success-soft); color: var(--success); font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; }
+
+  .gantt-bar-cell { position: relative; height: 34px; }
+  .gantt-bar {
+    position: absolute;
+    top: 6px;
+    height: 22px;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 2;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    transition: transform 0.12s;
+  }
+  .gantt-bar:hover { transform: scaleY(1.08); }
+  .gantt-bar-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.28;
+  }
+  .gantt-bar-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+  }
+  .gantt-bar-label {
+    position: relative;
+    z-index: 3;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    padding: 0 6px;
+    line-height: 22px;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  }
+
+  .prog-select {
+    width: 64px;
+    padding: 2px 4px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #fff;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 460px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+    overflow: hidden;
+  }
+  .modal-head { padding: 15px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-close { background: none; border: none; font-size: 20px; color: var(--muted); cursor: pointer; }
+  .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .form-group input, .form-group select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .toast-wrap {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    pointer-events: none;
+  }
+  .toast {
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+  .toast.ok { background: #10b981; }
+
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .kpi-val { font-size: 20px; }
+    .header { padding: 12px 14px; }
+    .proj-title-input { font-size: 15px; min-width: 180px; width: 100%; }
+    .col-task { width: 155px; }
+  }
+
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    body { background: #fff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .header { position: static; background: #1e3a8a !important; box-shadow: none; }
+    .header-actions, .toolbar, .col-act, .no-print { display: none !important; }
+    .container { max-width: 100%; margin: 10px 0; padding: 0; }
+    .gantt-scroll { overflow: visible; }
+    .gantt-table { min-width: 100%; }
+    .col-task { position: static; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <input type="text" class="proj-title-input" id="projTitleInput" value="2026 Q2 电商小程序改版上线项目">
+      <p>WBS 任务分解 · 可视化周度甘特图 · 延期红旗预警 · A4 横版打印</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-white" id="btnPrint">A4 打印导出</button>
+      <button class="btn btn-white" id="btnReset">重置示例</button>
+      <button class="btn btn-primary" style="background:#10b981;" id="btnAddTask">+ 新增 WBS 任务</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <section class="toolbar">
+    <div class="filter-pills" id="statusFilters">
+      <button class="pill active" data-st="all">全部任务</button>
+      <button class="pill" data-st="doing">进行中</button>
+      <button class="pill" data-st="done">已完成</button>
+      <button class="pill" data-st="todo">未开始</button>
+      <button class="pill danger-pill" data-st="overdue">⚑ 延期预警</button>
+    </div>
+    <div class="week-ctrl">
+      <label>当前进度周：
+        <select id="currWeekSel"></select>
+      </label>
+      <label>总周期：
+        <select id="totalWeeksSel">
+          <option value="12">12 周</option>
+          <option value="16">16 周</option>
+        </select>
+      </label>
+      <input type="text" id="ownerSearch" placeholder="按负责人/任务筛选..." style="padding:5px 9px;border:1px solid var(--border);border-radius:6px;font-size:12px;outline:none;">
+    </div>
+  </section>
+
+  <section class="gantt-panel">
+    <div class="gantt-scroll">
+      <table class="gantt-table" id="ganttTable"></table>
+    </div>
+  </section>
+</main>
+
+<!-- Add/Edit Task Modal -->
+<div class="modal-backdrop" id="taskModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="taskModalTitle">新增 WBS 任务</h3>
+      <button class="modal-close" data-close="taskModal">&times;</button>
+    </div>
+    <form id="taskForm">
+      <div class="modal-body">
+        <input type="hidden" id="fId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>WBS 编号 *</label>
+            <input type="text" id="fWbs" required placeholder="如：2.3">
+          </div>
+          <div class="form-group">
+            <label>所属阶段 *</label>
+            <input type="text" id="fPhase" required placeholder="如：核心研发与联调">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>任务名称 *</label>
+          <input type="text" id="fName" required placeholder="例如：订单支付模块开发">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>负责人 *</label>
+            <input type="text" id="fOwner" required placeholder="如：张涛">
+          </div>
+          <div class="form-group">
+            <label>完成进度 (%) *</label>
+            <input type="number" id="fProgress" min="0" max="100" step="5" required value="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>起始周 (W1-W16) *</label>
+            <input type="number" id="fStart" min="1" max="16" required value="1">
+          </div>
+          <div class="form-group">
+            <label>持续周数 *</label>
+            <input type="number" id="fDur" min="1" max="16" required value="2">
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-close="taskModal">取消</button>
+        <button type="submit" class="btn btn-primary">保存任务</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-head">
+      <h3 id="confirmTitle">确认操作</h3>
+      <button class="modal-close" data-close="confirmModal">&times;</button>
+    </div>
+    <div class="modal-body"><p id="confirmMsg" style="font-size:14px;"></p></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" data-close="confirmModal">取消</button>
+      <button type="button" class="btn btn-primary" id="confirmOkBtn">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'xy_project_gantt_v1';
+
+  function createDemo() {
+    return {
+      title: '2026 Q2 电商小程序改版上线项目',
+      totalWeeks: 12,
+      currentWeek: 5,
+      tasks: [
+        { id: 't1', wbs: '1.1', phase: '阶段一：需求调研与规划', name: '业务需求访谈与PRD定稿', owner: '林微', start: 1, dur: 2, progress: 100 },
+        { id: 't2', wbs: '1.2', phase: '阶段一：需求调研与规划', name: '技术架构评审与排期确认', owner: '张涛', start: 2, dur: 1, progress: 100 },
+        { id: 't3', wbs: '2.1', phase: '阶段二：UI/UX 设计', name: '核心页面高保真视觉设计', owner: '陈墨', start: 2, dur: 2, progress: 100 },
+        { id: 't4', wbs: '2.2', phase: '阶段二：UI/UX 设计', name: '组件库切图与交互标注交付', owner: '陈墨', start: 3, dur: 2, progress: 70 },
+        { id: 't5', wbs: '3.1', phase: '阶段三：核心研发与联调', name: '商品详情与购物车前端开发', owner: '周凯', start: 4, dur: 3, progress: 65 },
+        { id: 't6', wbs: '3.2', phase: '阶段三：核心研发与联调', name: '订单中心与支付网关接口', owner: '张涛', start: 3, dur: 2, progress: 60 },
+        { id: 't7', wbs: '3.3', phase: '阶段三：核心研发与联调', name: '营销优惠券与拼团后端服务', owner: '李明', start: 5, dur: 3, progress: 30 },
+        { id: 't8', wbs: '3.4', phase: '阶段三：核心研发与联调', name: '前后端全链路接口联调', owner: '周凯', start: 7, dur: 2, progress: 0 },
+        { id: 't9', wbs: '4.1', phase: '阶段四：测试验收与上线', name: '功能测试与高并发压测', owner: '赵敏', start: 8, dur: 2, progress: 0 },
+        { id: 't10', wbs: '4.2', phase: '阶段四：测试验收与上线', name: 'UAT 业务验收与缺陷修复', owner: '林微', start: 10, dur: 1, progress: 0 },
+        { id: 't11', wbs: '4.3', phase: '阶段四：测试验收与上线', name: '小程序提审发布与灰度监控', owner: '张涛', start: 11, dur: 2, progress: 0 }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let statusFilter = 'all';
+  let confirmFn = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && Array.isArray(p.tasks)) return p;
+      }
+    } catch (e) {}
+    const d = createDemo();
+    saveState(d);
+    return d;
+  }
+
+  function saveState(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s || state)); } catch (e) {}
+  }
+
+  function toast(msg, type) {
+    const w = document.getElementById('toastWrap');
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || '');
+    el.textContent = msg;
+    w.appendChild(el);
+    setTimeout(() => el.remove(), 2200);
+  }
+
+  function openConfirm(title, msg, fn) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = msg;
+    confirmFn = fn;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+  document.getElementById('confirmOkBtn').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.remove('open');
+    if (confirmFn) confirmFn();
+    confirmFn = null;
+  });
+  document.querySelectorAll('[data-close]').forEach(b => {
+    b.addEventListener('click', () => document.getElementById(b.getAttribute('data-close')).classList.remove('open'));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+  });
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function getTaskStatus(t) {
+    const endWk = t.start + t.dur - 1;
+    const isDone = t.progress >= 100;
+    // Overdue if planned end week is <= currentWeek and not 100% done (strictly < currentWeek or past end week)
+    const isOverdue = !isDone && (endWk < state.currentWeek || (endWk === state.currentWeek && t.progress < 80));
+    const isTodo = t.progress === 0 && !isOverdue;
+    const isDoing = !isDone && !isTodo;
+    return { endWk, isDone, isOverdue, isTodo, isDoing };
+  }
+
+  function initControls() {
+    document.getElementById('projTitleInput').value = state.title;
+    document.getElementById('totalWeeksSel').value = String(state.totalWeeks);
+    const sel = document.getElementById('currWeekSel');
+    sel.innerHTML = '';
+    for (let w = 1; w <= state.totalWeeks; w++) {
+      const o = document.createElement('option');
+      o.value = w;
+      o.textContent = '第 ' + w + ' 周 (W' + w + ')';
+      if (w === state.currentWeek) o.selected = true;
+      sel.appendChild(o);
+    }
+  }
+
+  function renderKPIs() {
+    const total = state.tasks.length;
+    let done = 0, doing = 0, overdue = 0, weightSum = 0, durSum = 0;
+    state.tasks.forEach(t => {
+      const st = getTaskStatus(t);
+      if (st.isDone) done++;
+      else if (st.isDoing) doing++;
+      if (st.isOverdue) overdue++;
+      weightSum += t.progress * t.dur;
+      durSum += t.dur;
+    });
+    const overall = durSum > 0 ? Math.round(weightSum / durSum) : 0;
+
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">项目加权总进度</div>
+        <div class="kpi-val" style="color:var(--primary)">${overall}%</div>
+        <div class="kpi-sub">当前位于第 ${state.currentWeek} / ${state.totalWeeks} 周</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">WBS 总任务数</div>
+        <div class="kpi-val">${total} <span style="font-size:13px;font-weight:500">项</span></div>
+        <div class="kpi-sub">总规划工期 ${durSum} 人周</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">已完成 / 进行中</div>
+        <div class="kpi-val" style="color:var(--success)">${done} <span style="font-size:14px;color:var(--muted)">/ ${doing}</span></div>
+        <div class="kpi-sub">未开始 ${Math.max(0, total - done - doing)} 项</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">⚑ 延期预警任务</div>
+        <div class="kpi-val" style="color:${overdue > 0 ? 'var(--danger)' : 'var(--success)'}">${overdue} <span style="font-size:13px;font-weight:500">项</span></div>
+        <div class="kpi-sub">${overdue > 0 ? '请优先关注标红任务' : '全部任务按期推进'}</div>
+      </div>
+    `;
+  }
+
+  function renderGantt() {
+    const q = document.getElementById('ownerSearch').value.trim().toLowerCase();
+    const filtered = state.tasks.filter(t => {
+      const st = getTaskStatus(t);
+      if (statusFilter === 'done' && !st.isDone) return false;
+      if (statusFilter === 'doing' && !st.isDoing) return false;
+      if (statusFilter === 'todo' && !st.isTodo) return false;
+      if (statusFilter === 'overdue' && !st.isOverdue) return false;
+      if (q && !(t.name + ' ' + t.owner + ' ' + t.wbs + ' ' + t.phase).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const W = state.totalWeeks;
+    let wkHeaders = '';
+    for (let w = 1; w <= W; w++) {
+      wkHeaders += `<th class="col-wk ${w === state.currentWeek ? 'curr-wk-head' : ''}">W${w}</th>`;
+    }
+
+    // Group by phase preserving order
+    const phases = [];
+    const phaseMap = {};
+    filtered.forEach(t => {
+      const p = t.phase || '未分组阶段';
+      if (!phaseMap[p]) { phaseMap[p] = []; phases.push(p); }
+      phaseMap[p].push(t);
+    });
+
+    let bodyHtml = '';
+    if (!filtered.length) {
+      bodyHtml = `<tr><td colspan="${5 + W}" style="text-align:center;color:var(--muted);padding:32px;">暂无符合筛选条件的 WBS 任务</td></tr>`;
+    } else {
+      phases.forEach(pName => {
+        bodyHtml += `<tr class="phase-row"><td colspan="${5 + W}">${esc(pName)}</td></tr>`;
+        phaseMap[pName].forEach(t => {
+          const st = getTaskStatus(t);
+          const barColor = st.isOverdue ? '#ef4444' : (st.isDone ? '#10b981' : (t.progress > 0 ? '#3b82f6' : '#94a3b8'));
+          const clampedStart = Math.max(1, Math.min(W, t.start));
+          const clampedDur = Math.max(1, Math.min(W - clampedStart + 1, t.dur));
+
+          let wkCells = '';
+          for (let w = 1; w <= W; w++) {
+            const isCurr = w === state.currentWeek;
+            if (w === clampedStart) {
+              const barWidthPct = clampedDur * 100;
+              wkCells += `
+                <td class="col-wk gantt-bar-cell ${isCurr ? 'curr-wk-cell' : ''}">
+                  <div class="gantt-bar" data-edit="${t.id}" style="left:3px;width:calc(${barWidthPct}% - 6px);" title="${esc(t.name)} (W${t.start}-W${st.endWk}, ${t.progress}%)">
+                    <div class="gantt-bar-bg" style="background:${barColor}"></div>
+                    <div class="gantt-bar-fill" style="width:${t.progress}%;background:${barColor}"></div>
+                    <div class="gantt-bar-label">${t.progress}%</div>
+                  </div>
+                </td>`;
+            } else {
+              wkCells += `<td class="col-wk ${isCurr ? 'curr-wk-cell' : ''}"></td>`;
+            }
+          }
+
+          let progOpts = '';
+          for (let p = 0; p <= 100; p += 10) {
+            progOpts += `<option value="${p}" ${Math.round(t.progress / 10) * 10 === p ? 'selected' : ''}>${p}%</option>`;
+          }
+
+          bodyHtml += `
+            <tr>
+              <td class="col-wbs" style="color:var(--muted);font-weight:600">${esc(t.wbs)}</td>
+              <td class="col-task">
+                <div class="task-name-wrap">
+                  <span class="task-title" title="${esc(t.name)}">${esc(t.name)}</span>
+                  ${st.isOverdue ? '<span class="flag-overdue">⚑ 延期</span>' : (st.isDone ? '<span class="badge-done">完成</span>' : '')}
+                </div>
+              </td>
+              <td class="col-owner">${esc(t.owner)}</td>
+              <td class="col-prog">
+                <select class="prog-select" data-prog="${t.id}">${progOpts}</select>
+              </td>
+              <td class="col-act no-print">
+                <button class="btn btn-outline btn-sm" data-edit="${t.id}">改</button>
+                <button class="btn btn-danger-soft btn-sm" data-del="${t.id}">删</button>
+              </td>
+              ${wkCells}
+            </tr>
+          `;
+        });
+      });
+    }
+
+    document.getElementById('ganttTable').innerHTML = `
+      <thead>
+        <tr>
+          <th class="col-wbs">WBS</th>
+          <th class="col-task">任务名称</th>
+          <th class="col-owner">负责人</th>
+          <th class="col-prog">进度</th>
+          <th class="col-act no-print">操作</th>
+          ${wkHeaders}
+        </tr>
+      </thead>
+      <tbody>${bodyHtml}</tbody>
+    `;
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderGantt();
+  }
+
+  // Event listeners
+  document.getElementById('projTitleInput').addEventListener('input', e => {
+    state.title = e.target.value;
+    saveState();
+  });
+
+  document.getElementById('currWeekSel').addEventListener('change', e => {
+    state.currentWeek = parseInt(e.target.value, 10) || 1;
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('totalWeeksSel').addEventListener('change', e => {
+    state.totalWeeks = parseInt(e.target.value, 10) || 12;
+    if (state.currentWeek > state.totalWeeks) state.currentWeek = state.totalWeeks;
+    saveState();
+    initControls();
+    renderAll();
+  });
+
+  document.getElementById('statusFilters').addEventListener('click', e => {
+    const b = e.target.closest('.pill');
+    if (!b) return;
+    document.querySelectorAll('#statusFilters .pill').forEach(p => p.classList.remove('active'));
+    b.classList.add('active');
+    statusFilter = b.getAttribute('data-st');
+    renderGantt();
+  });
+
+  document.getElementById('ownerSearch').addEventListener('input', renderGantt);
+
+  // Gantt table interactions
+  document.getElementById('ganttTable').addEventListener('change', e => {
+    const id = e.target.getAttribute('data-prog');
+    if (!id) return;
+    const t = state.tasks.find(x => x.id === id);
+    if (!t) return;
+    t.progress = parseInt(e.target.value, 10) || 0;
+    saveState();
+    renderAll();
+    toast('已更新「' + t.name + '」进度为 ' + t.progress + '%', 'ok');
+  });
+
+  document.getElementById('ganttTable').addEventListener('click', e => {
+    const editEl = e.target.closest('[data-edit]');
+    const delEl = e.target.closest('[data-del]');
+    if (editEl) {
+      const t = state.tasks.find(x => x.id === editEl.getAttribute('data-edit'));
+      if (!t) return;
+      document.getElementById('taskModalTitle').textContent = '编辑 WBS 任务';
+      document.getElementById('fId').value = t.id;
+      document.getElementById('fWbs').value = t.wbs;
+      document.getElementById('fPhase').value = t.phase;
+      document.getElementById('fName').value = t.name;
+      document.getElementById('fOwner').value = t.owner;
+      document.getElementById('fProgress').value = t.progress;
+      document.getElementById('fStart').value = t.start;
+      document.getElementById('fDur').value = t.dur;
+      document.getElementById('taskModal').classList.add('open');
+    } else if (delEl) {
+      const id = delEl.getAttribute('data-del');
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      openConfirm('删除任务', '确认删除 WBS 任务「' + t.name + '」吗？', () => {
+        state.tasks = state.tasks.filter(x => x.id !== id);
+        saveState();
+        renderAll();
+        toast('已删除任务', 'ok');
+      });
+    }
+  });
+
+  document.getElementById('btnAddTask').addEventListener('click', () => {
+    document.getElementById('taskModalTitle').textContent = '新增 WBS 任务';
+    document.getElementById('taskForm').reset();
+    document.getElementById('fId').value = '';
+    document.getElementById('fWbs').value = '4.' + (state.tasks.length + 1);
+    document.getElementById('fPhase').value = '阶段三：核心研发与联调';
+    document.getElementById('fStart').value = state.currentWeek;
+    document.getElementById('fDur').value = 2;
+    document.getElementById('fProgress').value = 0;
+    document.getElementById('taskModal').classList.add('open');
+  });
+
+  document.getElementById('taskForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('fId').value;
+    const task = {
+      id: id || ('t_' + Date.now()),
+      wbs: document.getElementById('fWbs').value.trim(),
+      phase: document.getElementById('fPhase').value.trim(),
+      name: document.getElementById('fName').value.trim(),
+      owner: document.getElementById('fOwner').value.trim(),
+      progress: Math.max(0, Math.min(100, parseInt(document.getElementById('fProgress').value, 10) || 0)),
+      start: Math.max(1, Math.min(state.totalWeeks, parseInt(document.getElementById('fStart').value, 10) || 1)),
+      dur: Math.max(1, Math.min(state.totalWeeks, parseInt(document.getElementById('fDur').value, 10) || 1))
+    };
+    if (id) {
+      const idx = state.tasks.findIndex(x => x.id === id);
+      if (idx >= 0) state.tasks[idx] = task;
+    } else {
+      state.tasks.push(task);
+    }
+    saveState();
+    document.getElementById('taskModal').classList.remove('open');
+    renderAll();
+    toast('WBS 任务已保存', 'ok');
+  });
+
+  document.getElementById('btnPrint').addEventListener('click', () => {
+    window.print();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    openConfirm('重置示例项目', '恢复为初始 WBS 甘特图示例数据吗？', () => {
+      state = createDemo();
+      saveState();
+      initControls();
+      renderAll();
+      toast('已恢复示例项目数据', 'ok');
+    });
+  });
+
+  initControls();
+  renderAll();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

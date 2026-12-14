@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小微店铺智能进销存与毛利看板</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #10b981;
+    --success-soft: #ecfdf5;
+    --warning: #f59e0b;
+    --warning-soft: #fffbeb;
+    --danger: #ef4444;
+    --danger-soft: #fef2f2;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+  .container { max-width: 1240px; margin: 0 auto; padding: 16px; }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.18);
+  }
+  header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+  header p { font-size: 13px; opacity: 0.88; margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    border: 1px solid transparent; cursor: pointer; transition: all 0.15s;
+    background: var(--primary); color: #fff;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn-light { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28); }
+  .btn-light:hover { background: rgba(255,255,255,0.26); }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #059669; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .kpi-value { font-size: 24px; font-weight: 700; margin: 6px 0 4px; color: var(--text); }
+  .kpi-sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .tag {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .tag-ok { background: var(--success-soft); color: #047857; }
+  .tag-warn { background: var(--warning-soft); color: #b45309; }
+  .tag-danger { background: var(--danger-soft); color: #b91c1c; }
+  .tag-blue { background: var(--primary-soft); color: #1d4ed8; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  .chart-legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; }
+
+  .tabs {
+    display: flex; gap: 8px; border-bottom: 1px solid var(--border);
+    margin-bottom: 14px; padding-bottom: 10px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 7px 14px; border-radius: 8px; border: none; background: transparent;
+    font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+  .toolbar {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;
+  }
+  .input, .select {
+    padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; color: var(--text); background: #fff; outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .search-input { flex: 1; min-width: 180px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 780px; }
+  th {
+    text-align: left; padding: 10px 12px; background: #f8fafc;
+    color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  tr:hover td { background: #fafcff; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  th.num { text-align: right; }
+  .actions-cell { display: flex; gap: 5px; flex-wrap: nowrap; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+    display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 480px;
+    padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); max-height: 92vh; overflow-y: auto;
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 14px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+  .toast-box {
+    position: fixed; bottom: 22px; right: 22px; z-index: 2000;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    animation: slideUp 0.2s ease;
+  }
+  .toast.ok { background: #065f46; }
+  .toast.err { background: #991b1b; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .alert-banner {
+    background: var(--danger-soft); border: 1px solid #fecaca; color: #991b1b;
+    padding: 10px 14px; border-radius: 10px; margin-bottom: 16px;
+    font-size: 13px; display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  .empty-state { text-align: center; padding: 32px; color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 768px) {
+    .container { padding: 10px; }
+    header { padding: 16px; }
+    header h1 { font-size: 18px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-value { font-size: 19px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .header-actions { width: 100%; }
+    .header-actions .btn { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>小微店铺智能进销存与毛利看板</h1>
+      <p>纯离线本地存储 · SKU库存预警 · 出入库流水 · 实时毛利分析</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-light" onclick="openTxModal()">+ 快速出入库</button>
+      <button class="btn btn-light" onclick="openSkuModal()">+ 新增商品</button>
+      <button class="btn btn-light" onclick="exportCSV()">导出CSV</button>
+      <button class="btn btn-light" id="resetBtn" onclick="confirmReset()">恢复示例</button>
+    </div>
+  </header>
+
+  <div class="alert-banner" id="lowStockBanner">
+    <span id="lowStockText"></span>
+    <button class="btn btn-sm btn-danger" onclick="filterLowStockOnly()">只看预警商品</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">累计出库销售额</div>
+      <div class="kpi-value" id="kpiRevenue">¥0</div>
+      <div class="kpi-sub">出库单数 <strong id="kpiOutCount">0</strong> 笔</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">销售商品成本 (COGS)</div>
+      <div class="kpi-value" id="kpiCost">¥0</div>
+      <div class="kpi-sub">采购入库总额 <strong id="kpiInTotal">¥0</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">实现毛利 &amp; 毛利率</div>
+      <div class="kpi-value" id="kpiProfit" style="color:var(--success)">¥0</div>
+      <div class="kpi-sub">综合毛利率 <span class="tag tag-ok" id="kpiMargin">0%</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">当前库存总估值</div>
+      <div class="kpi-value" id="kpiInvVal">¥0</div>
+      <div class="kpi-sub">SKU <strong id="kpiSkuCount">0</strong> 个 · 预警 <span class="tag tag-danger" id="kpiLowCount">0</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">畅销商品销售额 / 成本 / 毛利对比 (TOP 8)</div>
+      <div class="chart-legend">
+        <span><i class="legend-dot" style="background:#3b82f6"></i>销售额</span>
+        <span><i class="legend-dot" style="background:#94a3b8"></i>销售成本</span>
+        <span><i class="legend-dot" style="background:#10b981"></i>毛利</span>
+      </div>
+    </div>
+    <div class="chart-wrap" id="chartContainer"></div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabInv" onclick="switchTab('inv')">商品库存台账</button>
+      <button class="tab-btn" id="tabLog" onclick="switchTab('log')">出入库流水明细</button>
+    </div>
+
+    <div id="panelInv">
+      <div class="toolbar">
+        <input class="input search-input" id="searchSku" placeholder="搜索 SKU 编码或商品名称..." oninput="renderInventory()">
+        <select class="select" id="filterCat" onchange="renderInventory()">
+          <option value="">全部分类</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="onlyLowStock" onchange="renderInventory()"> 仅看低库存预警
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU编码</th>
+              <th>商品名称</th>
+              <th>分类</th>
+              <th class="num">进货价</th>
+              <th class="num">销售价</th>
+              <th class="num">单品毛利率</th>
+              <th class="num">当前库存</th>
+              <th class="num">安全库存</th>
+              <th>状态</th>
+              <th class="num">库存估值</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="invTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="panelLog" style="display:none;">
+      <div class="toolbar">
+        <select class="select" id="filterLogType" onchange="renderLogs()">
+          <option value="">全部类型</option>
+          <option value="in">采购入库</option>
+          <option value="out">销售出库</option>
+        </select>
+        <input class="input search-input" id="searchLog" placeholder="搜索商品名称或备注..." oninput="renderLogs()">
+        <button class="btn btn-outline btn-sm" onclick="exportLogsCSV()">导出流水CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>类型</th>
+              <th>SKU / 商品名称</th>
+              <th class="num">数量</th>
+              <th class="num">单价</th>
+              <th class="num">金额</th>
+              <th class="num">预估毛利</th>
+              <th>备注</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="logTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SKU Modal -->
+<div class="modal-backdrop" id="skuModal">
+  <div class="modal">
+    <h3 id="skuModalTitle">新增商品 SKU</h3>
+    <input type="hidden" id="editSkuId">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>SKU 编码</label>
+        <input class="input" id="fSkuCode" placeholder="如 SP-101">
+      </div>
+      <div class="form-group">
+        <label>商品分类</label>
+        <input class="input" id="fSkuCat" placeholder="如 饮品/零食/日用">
+      </div>
+      <div class="form-group full">
+        <label>商品名称</label>
+        <input class="input" id="fSkuName" placeholder="请输入完整商品名称">
+      </div>
+      <div class="form-group">
+        <label>进货价 (元)</label>
+        <input class="input" id="fSkuCost" type="number" step="0.01" min="0">
+      </div>
+      <div class="form-group">
+        <label>销售价 (元)</label>
+        <input class="input" id="fSkuPrice" type="number" step="0.01" min="0">
+      </div>
+      <div class="form-group">
+        <label>当前库存</label>
+        <input class="input" id="fSkuStock" type="number" step="1" min="0">
+      </div>
+      <div class="form-group">
+        <label>安全库存预警值</label>
+        <input class="input" id="fSkuSafe" type="number" step="1" min="0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('skuModal')">取消</button>
+      <button class="btn" onclick="saveSku()">保存商品</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stock In/Out Modal -->
+<div class="modal-backdrop" id="txModal">
+  <div class="modal">
+    <h3>快速出入库登记</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>业务类型</label>
+        <select class="select" id="tType" onchange="syncTxPrice()">
+          <option value="out">销售出库 (扣减库存)</option>
+          <option value="in">采购入库 (增加库存)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>日期</label>
+        <input class="input" id="tDate" type="date">
+      </div>
+      <div class="form-group full">
+        <label>选择商品</label>
+        <select class="select" id="tSkuId" onchange="syncTxPrice()"></select>
+      </div>
+      <div class="form-group">
+        <label>数量</label>
+        <input class="input" id="tQty" type="number" min="1" step="1" value="1">
+      </div>
+      <div class="form-group">
+        <label>成交单价 (元)</label>
+        <input class="input" id="tPrice" type="number" step="0.01" min="0">
+      </div>
+      <div class="form-group full">
+        <label>备注</label>
+        <input class="input" id="tNote" placeholder="如：门店零售 / 微信团购 / 批发补货">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('txModal')">取消</button>
+      <button class="btn btn-success" onclick="saveTx()">确认提交</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:360px;">
+    <h3 id="confirmTitle">确认操作</h3>
+    <p id="confirmMsg" style="font-size:13px;color:var(--muted);margin-bottom:8px;"></p>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('confirmModal')">取消</button>
+      <button class="btn btn-danger" id="confirmOkBtn">确认执行</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script>
+const STORAGE_KEY = 'xy_shop_inventory_v1';
+
+const DEMO_DATA = {
+  skus: [
+    { id: 's1', code: 'CF-001', name: '手冲挂耳咖啡礼盒(12包)', cat: '饮品冲调', cost: 28.5, price: 68.0, stock: 42, safe: 15 },
+    { id: 's2', code: 'CF-002', name: '冷萃浓缩咖啡液(10颗)', cat: '饮品冲调', cost: 22.0, price: 49.9, stock: 9, safe: 15 },
+    { id: 's3', code: 'SN-001', name: '每日坚果大礼包(750g)', cat: '休闲零食', cost: 34.0, price: 79.0, stock: 26, safe: 12 },
+    { id: 's4', code: 'SN-002', name: '海盐芝士苏打饼干(盒)', cat: '休闲零食', cost: 9.8, price: 24.5, stock: 6, safe: 10 },
+    { id: 's5', code: 'HM-001', name: '便携保温随行杯(480ml)', cat: '生活日用', cost: 31.0, price: 89.0, stock: 18, safe: 8 },
+    { id: 's6', code: 'HM-002', name: '雪松香薰无火藤条(150ml)', cat: '生活日用', cost: 19.5, price: 59.0, stock: 0, safe: 8 },
+    { id: 's7', code: 'TE-001', name: '白桃乌龙冷泡茶袋(20包)', cat: '饮品冲调', cost: 12.5, price: 36.0, stock: 54, safe: 20 },
+    { id: 's8', code: 'SN-003', name: '冻干草莓脆(120g罐装)', cat: '休闲零食', cost: 14.0, price: 35.0, stock: 11, safe: 15 }
+  ],
+  logs: [
+    { id: 'l1', date: '2026-12-01', type: 'in', skuId: 's1', qty: 60, price: 28.5, cost: 28.5, note: '月初常规补货' },
+    { id: 'l2', date: '2026-12-02', type: 'out', skuId: 's1', qty: 18, price: 68.0, cost: 28.5, note: '企业下午茶团购' },
+    { id: 'l3', date: '2026-12-03', type: 'out', skuId: 's3', qty: 22, price: 79.0, cost: 34.0, note: '门店周末促销' },
+    { id: 'l4', date: '2026-12-04', type: 'out', skuId: 's2', qty: 25, price: 49.9, cost: 22.0, note: '社群接龙出货' },
+    { id: 'l5', date: '2026-12-05', type: 'out', skuId: 's5', qty: 14, price: 89.0, cost: 31.0, note: '伴手礼定制单' },
+    { id: 'l6', date: '2026-12-06', type: 'in', skuId: 's7', qty: 80, price: 12.5, cost: 12.5, note: '厂家直发补货' },
+    { id: 'l7', date: '2026-12-07', type: 'out', skuId: 's7', qty: 26, price: 36.0, cost: 12.5, note: '门店零售汇总' },
+    { id: 'l8', date: '2026-12-08', type: 'out', skuId: 's4', qty: 30, price: 24.5, cost: 9.8, note: '线上小程序订单' },
+    { id: 'l9', date: '2026-12-10', type: 'out', skuId: 's6', qty: 16, price: 59.0, cost: 19.5, note: '节日礼盒售罄' },
+    { id: 'l10', date: '2026-12-12', type: 'out', skuId: 's8', qty: 24, price: 35.0, cost: 14.0, note: '双十二店铺活动' }
+  ]
+};
+
+let state = loadState();
+let pendingConfirmFn = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.skus) && Array.isArray(parsed.logs)) return parsed;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEMO_DATA));
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function fmtMoney(n) {
+  return '¥' + Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function showToast(msg, type = '') {
+  const box = document.getElementById('toastBox');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function openConfirm(title, msg, fn) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  pendingConfirmFn = fn;
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+document.getElementById('confirmOkBtn').onclick = function() {
+  closeModal('confirmModal');
+  if (typeof pendingConfirmFn === 'function') pendingConfirmFn();
+};
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function switchTab(tab) {
+  document.getElementById('tabInv').classList.toggle('active', tab === 'inv');
+  document.getElementById('tabLog').classList.toggle('active', tab === 'log');
+  document.getElementById('panelInv').style.display = tab === 'inv' ? '' : 'none';
+  document.getElementById('panelLog').style.display = tab === 'log' ? '' : 'none';
+}
+
+function filterLowStockOnly() {
+  switchTab('inv');
+  document.getElementById('onlyLowStock').checked = true;
+  renderInventory();
+}
+
+function renderAll() {
+  renderKPIs();
+  renderChart();
+  renderCatOptions();
+  renderInventory();
+  renderLogs();
+}
+
+function renderKPIs() {
+  let revenue = 0, cogs = 0, outCount = 0, inTotal = 0;
+  state.logs.forEach(l => {
+    if (l.type === 'out') {
+      revenue += l.qty * l.price;
+      cogs += l.qty * l.cost;
+      outCount++;
+    } else {
+      inTotal += l.qty * l.price;
+    }
+  });
+  const profit = revenue - cogs;
+  const margin = revenue > 0 ? (profit / revenue * 100) : 0;
+
+  let invVal = 0;
+  const lowSkus = [];
+  state.skus.forEach(s => {
+    invVal += s.stock * s.cost;
+    if (s.stock <= s.safe) lowSkus.push(s);
+  });
+
+  document.getElementById('kpiRevenue').textContent = fmtMoney(revenue);
+  document.getElementById('kpiOutCount').textContent = outCount;
+  document.getElementById('kpiCost').textContent = fmtMoney(cogs);
+  document.getElementById('kpiInTotal').textContent = fmtMoney(inTotal);
+  document.getElementById('kpiProfit').textContent = fmtMoney(profit);
+  document.getElementById('kpiMargin').textContent = margin.toFixed(1) + '%';
+  document.getElementById('kpiInvVal').textContent = fmtMoney(invVal);
+  document.getElementById('kpiSkuCount').textContent = state.skus.length;
+  document.getElementById('kpiLowCount').textContent = lowSkus.length;
+
+  const banner = document.getElementById('lowStockBanner');
+  if (lowSkus.length > 0) {
+    banner.style.display = 'flex';
+    const names = lowSkus.slice(0, 3).map(s => `${s.name}(余${s.stock})`).join('、');
+    document.getElementById('lowStockText').textContent =
+      `库存预警：当前有 ${lowSkus.length} 个商品低于安全库存（${names}${lowSkus.length > 3 ? ' 等' : ''}），请及时补货！`;
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+function renderChart() {
+  const bySku = {};
+  state.skus.forEach(s => { bySku[s.id] = { name: s.name, rev: 0, cost: 0, profit: 0 }; });
+  state.logs.forEach(l => {
+    if (l.type === 'out' && bySku[l.skuId]) {
+      bySku[l.skuId].rev += l.qty * l.price;
+      bySku[l.skuId].cost += l.qty * l.cost;
+      bySku[l.skuId].profit += l.qty * (l.price - l.cost);
+    }
+  });
+  const items = Object.values(bySku).sort((a, b) => b.rev - a.rev).slice(0, 8);
+  const maxVal = Math.max(100, ...items.map(i => i.rev));
+  const W = Math.max(640, items.length * 92);
+  const H = 220;
+  const padL = 52, padR = 16, padT = 22, padB = 42;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const groupW = plotW / Math.max(1, items.length);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:540px;height:220px;display:block;">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + plotH - (plotH * i / 4);
+    const val = Math.round(maxVal * i / 4);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">¥${val}</text>`;
+  }
+
+  items.forEach((it, idx) => {
+    const cx = padL + idx * groupW + groupW / 2;
+    const bw = Math.min(18, groupW * 0.22);
+    const vals = [
+      { v: it.rev, c: '#3b82f6', dx: -bw - 2 },
+      { v: it.cost, c: '#94a3b8', dx: 0 },
+      { v: Math.max(0, it.profit), c: '#10b981', dx: bw + 2 }
+    ];
+    vals.forEach(b => {
+      const bh = (b.v / maxVal) * plotH;
+      const y = padT + plotH - bh;
+      svg += `<rect x="${cx + b.dx - bw/2}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="${b.c}">
+        <title>${it.name}: ¥${b.v.toFixed(2)}</title></rect>`;
+    });
+    const shortName = it.name.length > 6 ? it.name.slice(0, 6) + '…' : it.name;
+    svg += `<text x="${cx}" y="${H - 16}" text-anchor="middle" font-size="11" fill="#475569">${shortName}</text>`;
+  });
+  svg += '</svg>';
+  document.getElementById('chartContainer').innerHTML = svg;
+}
+
+function renderCatOptions() {
+  const sel = document.getElementById('filterCat');
+  const cur = sel.value;
+  const cats = [...new Set(state.skus.map(s => s.cat).filter(Boolean))];
+  sel.innerHTML = '<option value="">全部分类</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  sel.value = cur;
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderInventory() {
+  const q = document.getElementById('searchSku').value.trim().toLowerCase();
+  const cat = document.getElementById('filterCat').value;
+  const onlyLow = document.getElementById('onlyLowStock').checked;
+
+  const list = state.skus.filter(s => {
+    if (cat && s.cat !== cat) return false;
+    if (onlyLow && s.stock > s.safe) return false;
+    if (q && !(s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('invTbody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="11" class="empty-state">暂无匹配的商品记录</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(s => {
+    const margin = s.price > 0 ? ((s.price - s.cost) / s.price * 100) : 0;
+    let badge = '<span class="tag tag-ok">库存充足</span>';
+    if (s.stock <= 0) badge = '<span class="tag tag-danger">已缺货</span>';
+    else if (s.stock <= s.safe) badge = '<span class="tag tag-warn">低库存预警</span>';
+
+    return `<tr>
+      <td><strong>${esc(s.code)}</strong></td>
+      <td>${esc(s.name)}</td>
+      <td><span class="tag tag-blue">${esc(s.cat || '未分类')}</span></td>
+      <td class="num">¥${s.cost.toFixed(2)}</td>
+      <td class="num">¥${s.price.toFixed(2)}</td>
+      <td class="num">${margin.toFixed(1)}%</td>
+      <td class="num"><strong style="color:${s.stock <= s.safe ? 'var(--danger)' : 'var(--text)'}">${s.stock}</strong></td>
+      <td class="num">${s.safe}</td>
+      <td>${badge}</td>
+      <td class="num">${fmtMoney(s.stock * s.cost)}</td>
+      <td>
+        <div class="actions-cell">
+          <button class="btn btn-sm btn-success" onclick="openTxModal('${s.id}','in')">入库</button>
+          <button class="btn btn-sm" onclick="openTxModal('${s.id}','out')">出库</button>
+          <button class="btn btn-sm btn-outline" onclick="openSkuModal('${s.id}')">编辑</button>
+          <button class="btn btn-sm btn-outline" style="color:var(--danger)" onclick="deleteSku('${s.id}')">删</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderLogs() {
+  const type = document.getElementById('filterLogType').value;
+  const q = document.getElementById('searchLog').value.trim().toLowerCase();
+  const skuMap = Object.fromEntries(state.skus.map(s => [s.id, s]));
+
+  const list = state.logs.slice().reverse().filter(l => {
+    if (type && l.type !== type) return false;
+    const sku = skuMap[l.skuId];
+    const name = sku ? (sku.code + ' ' + sku.name) : '已删除商品';
+    if (q && !(name.toLowerCase().includes(q) || (l.note || '').toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('logTbody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state">暂无出入库流水</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map(l => {
+    const sku = skuMap[l.skuId];
+    const amt = l.qty * l.price;
+    const profit = l.type === 'out' ? l.qty * (l.price - l.cost) : 0;
+    const badge = l.type === 'in'
+      ? '<span class="tag tag-blue">采购入库</span>'
+      : '<span class="tag tag-ok">销售出库</span>';
+    return `<tr>
+      <td>${esc(l.date)}</td>
+      <td>${badge}</td>
+      <td>${sku ? `<strong>${esc(sku.code)}</strong> ${esc(sku.name)}` : '已删除商品'}</td>
+      <td class="num">${l.type === 'in' ? '+' : '-'}${l.qty}</td>
+      <td class="num">¥${l.price.toFixed(2)}</td>
+      <td class="num"><strong>${fmtMoney(amt)}</strong></td>
+      <td class="num" style="color:${l.type === 'out' ? 'var(--success)' : 'var(--muted)'}">${l.type === 'out' ? fmtMoney(profit) : '-'}</td>
+      <td>${esc(l.note || '-')}</td>
+      <td><button class="btn btn-sm btn-outline" style="color:var(--danger)" onclick="deleteLog('${l.id}')">撤销</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openSkuModal(id) {
+  const modal = document.getElementById('skuModal');
+  if (id) {
+    const s = state.skus.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById('skuModalTitle').textContent = '编辑商品 SKU';
+    document.getElementById('editSkuId').value = s.id;
+    document.getElementById('fSkuCode').value = s.code;
+    document.getElementById('fSkuCat').value = s.cat;
+    document.getElementById('fSkuName').value = s.name;
+    document.getElementById('fSkuCost').value = s.cost;
+    document.getElementById('fSkuPrice').value = s.price;
+    document.getElementById('fSkuStock').value = s.stock;
+    document.getElementById('fSkuSafe').value = s.safe;
+  } else {
+    document.getElementById('skuModalTitle').textContent = '新增商品 SKU';
+    document.getElementById('editSkuId').value = '';
+    document.getElementById('fSkuCode').value = 'SP-' + String(state.skus.length + 101);
+    document.getElementById('fSkuCat').value = '休闲零食';
+    document.getElementById('fSkuName').value = '';
+    document.getElementById('fSkuCost').value = '';
+    document.getElementById('fSkuPrice').value = '';
+    document.getElementById('fSkuStock').value = '20';
+    document.getElementById('fSkuSafe').value = '10';
+  }
+  modal.classList.add('open');
+}
+
+function saveSku() {
+  const id = document.getElementById('editSkuId').value;
+  const code = document.getElementById('fSkuCode').value.trim();
+  const cat = document.getElementById('fSkuCat').value.trim() || '其他';
+  const name = document.getElementById('fSkuName').value.trim();
+  const cost = parseFloat(document.getElementById('fSkuCost').value);
+  const price = parseFloat(document.getElementById('fSkuPrice').value);
+  const stock = parseInt(document.getElementById('fSkuStock').value, 10);
+  const safe = parseInt(document.getElementById('fSkuSafe').value, 10);
+
+  if (!code || !name || isNaN(cost) || isNaN(price) || isNaN(stock) || isNaN(safe)) {
+    showToast('请完整填写商品信息和有效数字', 'err');
+    return;
+  }
+  if (id) {
+    const s = state.skus.find(x => x.id === id);
+    if (s) Object.assign(s, { code, cat, name, cost, price, stock, safe });
+    showToast('商品信息已更新', 'ok');
+  } else {
+    state.skus.push({ id: 's' + Date.now(), code, cat, name, cost, price, stock, safe });
+    showToast('新增商品成功', 'ok');
+  }
+  saveState();
+  closeModal('skuModal');
+  renderAll();
+}
+
+function deleteSku(id) {
+  const s = state.skus.find(x => x.id === id);
+  if (!s) return;
+  openConfirm('删除商品', `确定要删除商品「${s.name}」吗？历史流水将保留但不再关联此SKU。`, () => {
+    state.skus = state.skus.filter(x => x.id !== id);
+    saveState();
+    renderAll();
+    showToast('已删除商品', 'ok');
+  });
+}
+
+function openTxModal(skuId, type) {
+  if (!state.skus.length) {
+    showToast('请先新增至少一个商品', 'err');
+    return;
+  }
+  const sel = document.getElementById('tSkuId');
+  sel.innerHTML = state.skus.map(s => `<option value="${s.id}">${esc(s.code)} - ${esc(s.name)} (库存:${s.stock})</option>`).join('');
+  if (skuId) sel.value = skuId;
+  document.getElementById('tType').value = type || 'out';
+  document.getElementById('tDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('tQty').value = 1;
+  document.getElementById('tNote').value = '';
+  syncTxPrice();
+  document.getElementById('txModal').classList.add('open');
+}
+
+function syncTxPrice() {
+  const sku = state.skus.find(x => x.id === document.getElementById('tSkuId').value);
+  const type = document.getElementById('tType').value;
+  if (sku) {
+    document.getElementById('tPrice').value = type === 'in' ? sku.cost : sku.price;
+  }
+}
+
+function saveTx() {
+  const skuId = document.getElementById('tSkuId').value;
+  const type = document.getElementById('tType').value;
+  const date = document.getElementById('tDate').value || new Date().toISOString().slice(0, 10);
+  const qty = parseInt(document.getElementById('tQty').value, 10);
+  const price = parseFloat(document.getElementById('tPrice').value);
+  const note = document.getElementById('tNote').value.trim();
+
+  const sku = state.skus.find(x => x.id === skuId);
+  if (!sku || isNaN(qty) || qty <= 0 || isNaN(price) || price < 0) {
+    showToast('请填写有效的数量和单价', 'err');
+    return;
+  }
+  if (type === 'out' && qty > sku.stock) {
+    showToast(`库存不足！当前仅剩 ${sku.stock} 件`, 'err');
+    return;
+  }
+  if (type === 'in') sku.stock += qty;
+  else sku.stock -= qty;
+
+  state.logs.push({
+    id: 'l' + Date.now(),
+    date, type, skuId, qty, price,
+    cost: sku.cost,
+    note
+  });
+  saveState();
+  closeModal('txModal');
+  renderAll();
+  showToast(type === 'in' ? `入库成功 +${qty} 件` : `出库成功 -${qty} 件`, 'ok');
+}
+
+function deleteLog(id) {
+  const log = state.logs.find(l => l.id === id);
+  if (!log) return;
+  openConfirm('撤销流水', '撤销该条流水将同步回滚对应商品库存，确定继续？', () => {
+    const sku = state.skus.find(s => s.id === log.skuId);
+    if (sku) {
+      if (log.type === 'in') sku.stock = Math.max(0, sku.stock - log.qty);
+      else sku.stock += log.qty;
+    }
+    state.logs = state.logs.filter(l => l.id !== id);
+    saveState();
+    renderAll();
+    showToast('已撤销流水并回滚库存', 'ok');
+  });
+}
+
+function confirmReset() {
+  openConfirm('恢复示例数据', '将清空当前本地记录并恢复内置店铺演示数据，确定吗？', () => {
+    state = JSON.parse(JSON.stringify(DEMO_DATA));
+    saveState();
+    renderAll();
+    showToast('已恢复示例数据', 'ok');
+  });
+}
+
+function downloadCSV(filename, rows) {
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV 已导出：' + filename, 'ok');
+}
+
+function exportCSV() {
+  const rows = [['SKU编码', '商品名称', '分类', '进货价', '销售价', '单品毛利率%', '当前库存', '安全库存', '库存估值']];
+  state.skus.forEach(s => {
+    const m = s.price > 0 ? ((s.price - s.cost) / s.price * 100).toFixed(1) : '0';
+    rows.push([s.code, s.name, s.cat, s.cost, s.price, m, s.stock, s.safe, (s.stock * s.cost).toFixed(2)]);
+  });
+  downloadCSV('小微店铺库存台账.csv', rows);
+}
+
+function exportLogsCSV() {
+  const skuMap = Object.fromEntries(state.skus.map(s => [s.id, s]));
+  const rows = [['日期', '类型', 'SKU编码', '商品名称', '数量', '单价', '金额', '预估毛利', '备注']];
+  state.logs.forEach(l => {
+    const s = skuMap[l.skuId] || { code: '-', name: '已删除' };
+    const amt = (l.qty * l.price).toFixed(2);
+    const prof = l.type === 'out' ? (l.qty * (l.price - l.cost)).toFixed(2) : '0';
+    rows.push([l.date, l.type === 'in' ? '采购入库' : '销售出库', s.code, s.name, l.qty, l.price, amt, prof, l.note || '']);
+  });
+  downloadCSV('小微店铺出入库流水.csv', rows);
+}
+
+renderAll();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

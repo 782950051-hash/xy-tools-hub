@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>差旅费用报销审批单自动大写生成器</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --primary: #1d4ed8;
+    --primary-dark: #1e40af;
+    --primary-bg: #eff6ff;
+    --danger: #dc2626;
+    --success: #15803d;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 18px 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(29, 78, 216, 0.2);
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .header-title h1 { font-size: 21px; font-weight: 700; }
+  .header-title p { font-size: 13px; opacity: 0.88; margin-top: 3px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-white { background: #fff; color: var(--primary); }
+  .btn-ghost-white { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-danger-outline { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .card-title { font-size: 15px; font-weight: 700; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.span2 { grid-column: span 2; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .field input, .field select {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+  }
+
+  .rmb-banner {
+    background: var(--primary-bg);
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .rmb-upper { font-size: 20px; font-weight: 800; color: var(--primary-dark); letter-spacing: 1px; }
+  .rmb-lower { font-size: 20px; font-weight: 800; color: var(--text); }
+
+  .table-wrap { overflow-x: auto; }
+  table.edit-table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 13px; }
+  table.edit-table th, table.edit-table td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  table.edit-table th { font-size: 12px; color: var(--muted); background: #f8fafc; font-weight: 600; }
+  table.edit-table input, table.edit-table select {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+
+  /* Printable Form Preview */
+  .sheet-wrap {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 26px 28px;
+    box-shadow: var(--shadow);
+  }
+  .sheet-header { text-align: center; margin-bottom: 14px; }
+  .sheet-company { font-size: 14px; color: #334155; font-weight: 600; }
+  .sheet-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 6px;
+    margin: 4px 0;
+    display: inline-block;
+    border-bottom: 3px double #0f172a;
+    padding-bottom: 3px;
+  }
+  .sheet-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  table.form-sheet {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    border: 2px solid #0f172a;
+  }
+  table.form-sheet th, table.form-sheet td {
+    border: 1px solid #334155;
+    padding: 8px 9px;
+    text-align: center;
+  }
+  table.form-sheet th { background: #f8fafc; font-weight: 700; }
+  table.form-sheet td.left { text-align: left; }
+  table.form-sheet td.right { text-align: right; font-variant-numeric: tabular-nums; }
+  .sig-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+    font-size: 13px;
+  }
+  .sig-box { border-bottom: 1px solid #475569; padding-bottom: 18px; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 390px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 768px) {
+    .form-grid { grid-template-columns: repeat(2, 1fr); }
+    .field.span2 { grid-column: span 2; }
+    .sheet-wrap { padding: 14px; }
+    .sig-row { grid-template-columns: repeat(2, 1fr); }
+    .rmb-upper { font-size: 16px; }
+    .header-title h1 { font-size: 18px; }
+  }
+
+  @media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    body { background: #fff; padding: 0; }
+    header, .no-print, .toast, .modal-backdrop { display: none !important; }
+    .container { max-width: 100%; padding: 0; }
+    .sheet-wrap { border: none; box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <h1>差旅费用报销审批单自动大写生成器</h1>
+      <p>交通/住宿/餐饮/补助明细自动汇总 · 人民币金额精准转财务大写 · 支持 A4 打印与 PNG 导出</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-white" id="btnPrint">A4 打印 / 存PDF</button>
+      <button class="btn btn-white" id="btnExportPng">导出高清 PNG</button>
+      <button class="btn btn-ghost-white" id="btnReset">重置演示</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- LIVE RMB BANNER -->
+  <div class="rmb-banner no-print">
+    <div>
+      <div style="font-size:12px;color:var(--muted);font-weight:600;">报销合计金额（财务规范大写，点击可复制）</div>
+      <div class="rmb-upper" id="bannerUpper" style="cursor:pointer;" title="点击复制大写金额"></div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:12px;color:var(--muted);font-weight:600;" id="bannerSummary"></div>
+      <div class="rmb-lower" id="bannerLower"></div>
+    </div>
+  </div>
+
+  <!-- EDITOR: BASIC INFO -->
+  <div class="card no-print">
+    <div class="card-head">
+      <div class="card-title">1. 出差基本信息</div>
+      <div style="font-size:12px;color:var(--muted);">修改后实时同步下方标准审批单并自动保存</div>
+    </div>
+    <div class="form-grid">
+      <div class="field span2">
+        <label>单位 / 公司名称</label>
+        <input type="text" id="h_company">
+      </div>
+      <div class="field">
+        <label>报销单号</label>
+        <input type="text" id="h_docNo">
+      </div>
+      <div class="field">
+        <label>填单日期</label>
+        <input type="date" id="h_fillDate">
+      </div>
+      <div class="field">
+        <label>报销人姓名</label>
+        <input type="text" id="h_applicant">
+      </div>
+      <div class="field">
+        <label>所属部门</label>
+        <input type="text" id="h_dept">
+      </div>
+      <div class="field">
+        <label>出差开始日期</label>
+        <input type="date" id="h_startDate">
+      </div>
+      <div class="field">
+        <label>出差结束日期</label>
+        <input type="date" id="h_endDate">
+      </div>
+      <div class="field span2">
+        <label>出差事由与行程</label>
+        <input type="text" id="h_reason">
+      </div>
+      <div class="field">
+        <label>预借差旅费（元）</label>
+        <input type="number" id="h_advance" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label>收款账号 / 备注</label>
+        <input type="text" id="h_account">
+      </div>
+    </div>
+  </div>
+
+  <!-- EDITOR: ITEMIZED ROWS -->
+  <div class="card no-print">
+    <div class="card-head">
+      <div class="card-title">2. 差旅费用明细项</div>
+      <button class="btn btn-primary btn-sm" id="btnAddRow">+ 添加费用行</button>
+    </div>
+    <div class="table-wrap">
+      <table class="edit-table">
+        <thead>
+          <tr>
+            <th style="width:125px;">日期</th>
+            <th style="width:115px;">费用类别</th>
+            <th>行程 / 费用说明</th>
+            <th style="width:80px;">发票张数</th>
+            <th style="width:120px;">金额（元）</th>
+            <th style="width:140px;">备注</th>
+            <th style="width:60px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="editRowsTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STANDARD PRINTABLE SHEET -->
+  <div class="sheet-wrap" id="printSheet">
+    <div class="sheet-header">
+      <div class="sheet-company" id="p_company"></div>
+      <div class="sheet-title">差旅费报销审批单</div>
+    </div>
+    <div class="sheet-meta">
+      <span>部门：<strong id="p_dept"></strong></span>
+      <span>报销人：<strong id="p_applicant"></strong></span>
+      <span>填单日期：<strong id="p_fillDate"></strong></span>
+      <span>单据编号：<strong id="p_docNo"></strong></span>
+    </div>
+    <div class="table-wrap">
+      <table class="form-sheet">
+        <tbody>
+          <tr>
+            <th style="width:14%;">出差起止日期</th>
+            <td colspan="2" id="p_tripDates"></td>
+            <th style="width:12%;">出差天数</th>
+            <td id="p_tripDays"></td>
+            <th style="width:14%;">附单据张数</th>
+            <td id="p_totalReceipts"></td>
+          </tr>
+          <tr>
+            <th>出差事由</th>
+            <td colspan="6" class="left" id="p_reason"></td>
+          </tr>
+          <tr>
+            <th>日期</th>
+            <th style="width:13%;">费用类别</th>
+            <th colspan="2">起止地点及费用说明</th>
+            <th style="width:10%;">单据(张)</th>
+            <th style="width:15%;">金额（元）</th>
+            <th style="width:16%;">备注</th>
+          </tr>
+        </tbody>
+        <tbody id="p_rows"></tbody>
+        <tbody>
+          <tr>
+            <th colspan="2">分类小计</th>
+            <td colspan="5" class="left" id="p_catSummary"></td>
+          </tr>
+          <tr>
+            <th>报销金额（大写）</th>
+            <td colspan="4" class="left" style="font-weight:800;font-size:15px;letter-spacing:1px;" id="p_upper"></td>
+            <th>小写合计</th>
+            <td class="right" style="font-weight:800;font-size:15px;" id="p_lower"></td>
+          </tr>
+          <tr>
+            <th>预借差旅费</th>
+            <td class="right" id="p_advance"></td>
+            <th>应补领 / 应退回</th>
+            <td colspan="2" style="font-weight:700;" id="p_netPay"></td>
+            <th>收款信息</th>
+            <td class="left" id="p_account"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sig-row">
+      <div class="sig-box">报销人签字：</div>
+      <div class="sig-box">部门负责人审批：</div>
+      <div class="sig-box">财务复核：</div>
+      <div class="sig-box">总经理审批：</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>重置演示数据</h3>
+      <button class="modal-close" id="closeConfirm">&times;</button>
+    </div>
+    <p style="font-size:14px;color:var(--muted);">将恢复为默认差旅报销示例（合计 ¥3,822.35），确认覆盖当前内容吗？</p>
+    <div class="modal-foot">
+      <button class="btn btn-outline" id="cancelConfirm">取消</button>
+      <button class="btn btn-primary" id="okConfirm">确认重置</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'xy_travel_expense_v1';
+  const CATEGORIES = ['交通费', '住宿费', '餐饮费', '出差补助', '其他费用'];
+
+  function numberToChineseRMB(num) {
+    if (isNaN(num)) return '零元整';
+    const isNeg = num < 0;
+    const cents = Math.round(Math.abs(Number(num)) * 100);
+    if (cents === 0) return '零元整';
+
+    const digits = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+    const radices = ['', '拾', '佰', '仟'];
+    const bigRadices = ['', '万', '亿', '兆'];
+
+    const intPart = Math.floor(cents / 100);
+    const jiao = Math.floor((cents % 100) / 10);
+    const fen = cents % 10;
+
+    let intStr = '';
+    if (intPart > 0) {
+      const s = String(intPart);
+      let zeroCount = 0;
+      for (let i = 0; i < s.length; i++) {
+        const d = Number(s[i]);
+        const pos = s.length - 1 - i;
+        const quotient = Math.floor(pos / 4);
+        const modulus = pos % 4;
+        if (d === 0) {
+          zeroCount++;
+        } else {
+          if (zeroCount > 0) intStr += digits[0];
+          zeroCount = 0;
+          intStr += digits[d] + radices[modulus];
+        }
+        if (modulus === 0 && zeroCount < 4) {
+          intStr += bigRadices[quotient];
+          zeroCount = 0;
+        }
+      }
+      intStr += '元';
+    }
+
+    let decStr = '';
+    if (jiao === 0 && fen === 0) {
+      decStr = '整';
+    } else if (jiao > 0 && fen === 0) {
+      decStr = digits[jiao] + '角整';
+    } else if (jiao === 0 && fen > 0) {
+      decStr = (intPart > 0 ? '零' : '') + digits[fen] + '分';
+    } else {
+      decStr = digits[jiao] + '角' + digits[fen] + '分';
+    }
+
+    return (isNeg ? '负' : '') + intStr + decStr;
+  }
+
+  function getDemoState() {
+    const today = new Date().toISOString().slice(0, 10);
+    return {
+      company: '星耀科技有限公司',
+      docNo: 'CL-' + today.replace(/-/g, '') + '-01',
+      fillDate: today,
+      applicant: '林知夏',
+      dept: '大客户事业部',
+      startDate: '2026-12-08',
+      endDate: '2026-12-11',
+      reason: '赴上海拜访华东区重点客户并参加年度渠道签约会',
+      advance: 1000,
+      account: '招商银行尾号 6821',
+      rows: [
+        { id: 'r1', date: '2026-12-08', cat: '交通费', desc: '北京南 → 上海虹桥 高铁二等座（往返）', receipts: 2, amount: 1324.00, note: '电子铁路客票' },
+        { id: 'r2', date: '2026-12-08', cat: '住宿费', desc: '上海静安全季酒店 3晚（含早）', receipts: 1, amount: 1494.00, note: '专票已附水单' },
+        { id: 'r3', date: '2026-12-09', cat: '交通费', desc: '上海市内打车往返客户园区', receipts: 4, amount: 216.35, note: '附行程单' },
+        { id: 'r4', date: '2026-12-10', cat: '餐饮费', desc: '客户午餐工作简餐及途中餐饮', receipts: 3, amount: 388.00, note: '电子普票' },
+        { id: 'r5', date: '2026-12-11', cat: '出差补助', desc: '外埠出差津贴（100元/天 × 4天）', receipts: 0, amount: 400.00, note: '按公司制度标准' }
+      ]
+    };
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.rows)) return parsed;
+      }
+    } catch (e) {}
+    return getDemoState();
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function fmtMoney(n) {
+    return (Number(n) || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calcDays() {
+    if (!state.startDate || !state.endDate) return '-';
+    const d1 = new Date(state.startDate);
+    const d2 = new Date(state.endDate);
+    const diff = Math.round((d2 - d1) / 86400000) + 1;
+    return diff > 0 ? diff + ' 天' : '1 天';
+  }
+
+  function computeSummary() {
+    let total = 0;
+    let totalReceipts = 0;
+    const byCat = {};
+    CATEGORIES.forEach(c => { byCat[c] = 0; });
+    state.rows.forEach(r => {
+      const amt = Number(r.amount) || 0;
+      total += amt;
+      totalReceipts += Math.max(0, Math.round(Number(r.receipts) || 0));
+      byCat[r.cat] = (byCat[r.cat] || 0) + amt;
+    });
+    total = Math.round(total * 100) / 100;
+    const advance = Math.round((Number(state.advance) || 0) * 100) / 100;
+    const net = Math.round((total - advance) * 100) / 100;
+    return { total, totalReceipts, byCat, advance, net, upper: numberToChineseRMB(total) };
+  }
+
+  function syncHeaderInputs() {
+    document.getElementById('h_company').value = state.company || '';
+    document.getElementById('h_docNo').value = state.docNo || '';
+    document.getElementById('h_fillDate').value = state.fillDate || '';
+    document.getElementById('h_applicant').value = state.applicant || '';
+    document.getElementById('h_dept').value = state.dept || '';
+    document.getElementById('h_startDate').value = state.startDate || '';
+    document.getElementById('h_endDate').value = state.endDate || '';
+    document.getElementById('h_reason').value = state.reason || '';
+    document.getElementById('h_advance').value = state.advance || 0;
+    document.getElementById('h_account').value = state.account || '';
+  }
+
+  function renderEditRows() {
+    const tbody = document.getElementById('editRowsTbody');
+    tbody.innerHTML = state.rows.map(r => `
+      <tr data-rid="${r.id}">
+        <td><input type="date" data-field="date" value="${esc(r.date)}"></td>
+        <td>
+          <select data-field="cat">
+            ${CATEGORIES.map(c => `<option value="${c}" ${r.cat === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </td>
+        <td><input type="text" data-field="desc" value="${esc(r.desc)}" placeholder="行程/事由说明"></td>
+        <td><input type="number" data-field="receipts" min="0" step="1" value="${r.receipts}"></td>
+        <td><input type="number" data-field="amount" min="0" step="0.01" value="${r.amount}"></td>
+        <td><input type="text" data-field="note" value="${esc(r.note)}" placeholder="备注"></td>
+        <td><button type="button" class="btn btn-danger-outline btn-sm" data-del="${r.id}">删</button></td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('tr[data-rid]').forEach(tr => {
+      const id = tr.dataset.rid;
+      tr.querySelectorAll('[data-field]').forEach(el => {
+        el.addEventListener('input', () => {
+          const row = state.rows.find(x => x.id === id);
+          if (!row) return;
+          const f = el.dataset.field;
+          row[f] = (f === 'amount' || f === 'receipts') ? Number(el.value) || 0 : el.value;
+          saveState();
+          renderPreview();
+        });
+      });
+    });
+
+    tbody.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.rows.length <= 1) {
+          showToast('至少保留一行费用明细');
+          return;
+        }
+        state.rows = state.rows.filter(x => x.id !== btn.dataset.del);
+        saveState();
+        renderEditRows();
+        renderPreview();
+      });
+    });
+  }
+
+  function renderPreview() {
+    const sum = computeSummary();
+    document.getElementById('bannerUpper').textContent = sum.upper;
+    document.getElementById('bannerLower').textContent = '¥ ' + fmtMoney(sum.total);
+    document.getElementById('bannerSummary').textContent = `共 ${state.rows.length} 笔明细 · 附单据 ${sum.totalReceipts} 张`;
+
+    document.getElementById('p_company').textContent = state.company || '差旅报销单位';
+    document.getElementById('p_dept').textContent = state.dept || '-';
+    document.getElementById('p_applicant').textContent = state.applicant || '-';
+    document.getElementById('p_fillDate').textContent = state.fillDate || '-';
+    document.getElementById('p_docNo').textContent = state.docNo || '-';
+    document.getElementById('p_tripDates').textContent = `${state.startDate || '-'} 至 ${state.endDate || '-'}`;
+    document.getElementById('p_tripDays').textContent = calcDays();
+    document.getElementById('p_totalReceipts').textContent = sum.totalReceipts + ' 张';
+    document.getElementById('p_reason').textContent = state.reason || '-';
+
+    const pRows = document.getElementById('p_rows');
+    const minRows = Math.max(5, state.rows.length);
+    let html = '';
+    for (let i = 0; i < minRows; i++) {
+      const r = state.rows[i];
+      if (r) {
+        html += `
+          <tr>
+            <td>${esc(r.date)}</td>
+            <td>${esc(r.cat)}</td>
+            <td colspan="2" class="left">${esc(r.desc)}</td>
+            <td>${r.receipts || 0}</td>
+            <td class="right">${fmtMoney(r.amount)}</td>
+            <td class="left">${esc(r.note)}</td>
+          </tr>
+        `;
+      } else {
+        html += `<tr><td>&nbsp;</td><td></td><td colspan="2"></td><td></td><td></td><td></td></tr>`;
+      }
+    }
+    pRows.innerHTML = html;
+
+    const catParts = CATEGORIES.filter(c => sum.byCat[c] > 0).map(c => `${c} ¥${fmtMoney(sum.byCat[c])}`);
+    document.getElementById('p_catSummary').textContent = catParts.length ? catParts.join('  |  ') : '无费用明细';
+    document.getElementById('p_upper').textContent = sum.upper;
+    document.getElementById('p_lower').textContent = '¥ ' + fmtMoney(sum.total);
+    document.getElementById('p_advance').textContent = '¥ ' + fmtMoney(sum.advance);
+    document.getElementById('p_netPay').textContent = sum.net >= 0
+      ? `应补领 ¥ ${fmtMoney(sum.net)}`
+      : `应退回 ¥ ${fmtMoney(Math.abs(sum.net))}`;
+    document.getElementById('p_account').textContent = state.account || '-';
+  }
+
+  function exportPng() {
+    const sum = computeSummary();
+    const rowCount = Math.max(5, state.rows.length);
+    const W = 1560;
+    const rowH = 44;
+    const H = 560 + rowCount * rowH;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    const font = '"PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.font = `600 22px ${font}`;
+    ctx.fillText(state.company || '差旅费报销单位', W / 2, 56);
+
+    ctx.font = `800 34px ${font}`;
+    ctx.fillText('差 旅 费 报 销 审 批 单', W / 2, 106);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 200, 118); ctx.lineTo(W / 2 + 200, 118);
+    ctx.moveTo(W / 2 - 200, 123); ctx.lineTo(W / 2 + 200, 123);
+    ctx.stroke();
+
+    const L = 60, R = W - 60, TW = R - L;
+    ctx.font = `600 18px ${font}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`部门：${state.dept || '-'}`, L, 162);
+    ctx.fillText(`报销人：${state.applicant || '-'}`, L + 340, 162);
+    ctx.fillText(`填单日期：${state.fillDate || '-'}`, L + 680, 162);
+    ctx.textAlign = 'right';
+    ctx.fillText(`单据号：${state.docNo || '-'}`, R, 162);
+
+    const cols = [0, 190, 360, 880, 1010, 1210, TW];
+    let y = 180;
+
+    function drawCell(x1, y1, x2, y2, text, align, bold, bg) {
+      if (bg) {
+        ctx.fillStyle = bg;
+        ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+      }
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `${bold ? '700' : '400'} 17px ${font}`;
+      ctx.textBaseline = 'middle';
+      const cy = (y1 + y2) / 2;
+      const str = String(text || '');
+      if (align === 'left') {
+        ctx.textAlign = 'left';
+        ctx.fillText(str, x1 + 12, cy, x2 - x1 - 24);
+      } else if (align === 'right') {
+        ctx.textAlign = 'right';
+        ctx.fillText(str, x2 - 12, cy, x2 - x1 - 24);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.fillText(str, (x1 + x2) / 2, cy, x2 - x1 - 16);
+      }
+    }
+
+    // Row 1: trip meta
+    drawCell(L, y, L + 190, y + rowH, '出差起止日期', 'center', true, '#f8fafc');
+    drawCell(L + 190, y, L + 620, y + rowH, `${state.startDate || '-'} 至 ${state.endDate || '-'}`, 'center', false);
+    drawCell(L + 620, y, L + 790, y + rowH, '出差天数', 'center', true, '#f8fafc');
+    drawCell(L + 790, y, L + 960, y + rowH, calcDays(), 'center', false);
+    drawCell(L + 960, y, L + 1150, y + rowH, '附单据张数', 'center', true, '#f8fafc');
+    drawCell(L + 1150, y, R, y + rowH, sum.totalReceipts + ' 张', 'center', false);
+    y += rowH;
+
+    // Row 2: reason
+    drawCell(L, y, L + 190, y + rowH, '出差事由', 'center', true, '#f8fafc');
+    drawCell(L + 190, y, R, y + rowH, state.reason || '-', 'left', false);
+    y += rowH;
+
+    // Header row
+    const headers = ['日期', '费用类别', '起止地点及费用说明', '单据(张)', '金额（元）', '备注'];
+    for (let i = 0; i < headers.length; i++) {
+      drawCell(L + cols[i], y, L + cols[i + 1], y + rowH, headers[i], 'center', true, '#f8fafc');
+    }
+    y += rowH;
+
+    // Item rows
+    for (let i = 0; i < rowCount; i++) {
+      const r = state.rows[i];
+      drawCell(L + cols[0], y, L + cols[1], y + rowH, r ? r.date : '', 'center', false);
+      drawCell(L + cols[1], y, L + cols[2], y + rowH, r ? r.cat : '', 'center', false);
+      drawCell(L + cols[2], y, L + cols[3], y + rowH, r ? r.desc : '', 'left', false);
+      drawCell(L + cols[3], y, L + cols[4], y + rowH, r ? r.receipts : '', 'center', false);
+      drawCell(L + cols[4], y, L + cols[5], y + rowH, r ? fmtMoney(r.amount) : '', 'right', false);
+      drawCell(L + cols[5], y, L + cols[6], y + rowH, r ? r.note : '', 'left', false);
+      y += rowH;
+    }
+
+    // Category summary
+    const catParts = CATEGORIES.filter(c => sum.byCat[c] > 0).map(c => `${c} ¥${fmtMoney(sum.byCat[c])}`);
+    drawCell(L, y, L + 190, y + rowH, '分类小计', 'center', true, '#f8fafc');
+    drawCell(L + 190, y, R, y + rowH, catParts.join('  |  ') || '无', 'left', false);
+    y += rowH;
+
+    // Uppercase & Total
+    drawCell(L, y, L + 220, y + rowH + 6, '报销金额（大写）', 'center', true, '#f8fafc');
+    drawCell(L + 220, y, L + 1050, y + rowH + 6, sum.upper, 'left', true);
+    drawCell(L + 1050, y, L + 1210, y + rowH + 6, '小写合计', 'center', true, '#f8fafc');
+    drawCell(L + 1210, y, R, y + rowH + 6, '¥ ' + fmtMoney(sum.total), 'right', true);
+    y += rowH + 6;
+
+    // Advance & Net
+    drawCell(L, y, L + 190, y + rowH, '预借差旅费', 'center', true, '#f8fafc');
+    drawCell(L + 190, y, L + 390, y + rowH, '¥ ' + fmtMoney(sum.advance), 'right', false);
+    drawCell(L + 390, y, L + 610, y + rowH, '应补领 / 应退回', 'center', true, '#f8fafc');
+    const netText = sum.net >= 0 ? `应补领 ¥ ${fmtMoney(sum.net)}` : `应退回 ¥ ${fmtMoney(Math.abs(sum.net))}`;
+    drawCell(L + 610, y, L + 980, y + rowH, netText, 'center', true);
+    drawCell(L + 980, y, L + 1140, y + rowH, '收款信息', 'center', true, '#f8fafc');
+    drawCell(L + 1140, y, R, y + rowH, state.account || '-', 'left', false);
+    y += rowH;
+
+    // Outer thick border
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.6;
+    ctx.strokeRect(L, 180, TW, y - 180);
+
+    // Signatures
+    const sigs = ['报销人签字：', '部门负责人审批：', '财务复核：', '总经理审批：'];
+    const sigW = TW / 4;
+    ctx.textAlign = 'left';
+    ctx.font = `600 18px ${font}`;
+    ctx.fillStyle = '#0f172a';
+    sigs.forEach((s, idx) => {
+      const sx = L + idx * sigW;
+      ctx.fillText(s, sx, y + 48);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(sx, y + 72);
+      ctx.lineTo(sx + sigW - 30, y + 72);
+      ctx.stroke();
+    });
+
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `差旅报销审批单_${state.applicant || '导出'}_${state.fillDate || ''}.png`;
+    a.click();
+    showToast('已导出高清审批单 PNG');
+  }
+
+  // Bindings
+  const headerFields = [
+    ['h_company', 'company'], ['h_docNo', 'docNo'], ['h_fillDate', 'fillDate'],
+    ['h_applicant', 'applicant'], ['h_dept', 'dept'], ['h_startDate', 'startDate'],
+    ['h_endDate', 'endDate'], ['h_reason', 'reason'], ['h_advance', 'advance'],
+    ['h_account', 'account']
+  ];
+  headerFields.forEach(([elId, key]) => {
+    document.getElementById(elId).addEventListener('input', e => {
+      state[key] = key === 'advance' ? Number(e.target.value) || 0 : e.target.value;
+      saveState();
+      renderPreview();
+    });
+  });
+
+  document.getElementById('btnAddRow').addEventListener('click', () => {
+    state.rows.push({
+      id: 'r_' + Date.now(),
+      date: state.endDate || new Date().toISOString().slice(0, 10),
+      cat: '交通费',
+      desc: '',
+      receipts: 1,
+      amount: 0,
+      note: ''
+    });
+    saveState();
+    renderEditRows();
+    renderPreview();
+  });
+
+  document.getElementById('bannerUpper').addEventListener('click', () => {
+    const txt = document.getElementById('bannerUpper').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast('已复制大写金额：' + txt)).catch(() => showToast('大写金额：' + txt));
+    } else {
+      showToast('大写金额：' + txt);
+    }
+  });
+
+  document.getElementById('btnPrint').addEventListener('click', () => window.print());
+  document.getElementById('btnExportPng').addEventListener('click', exportPng);
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.add('open');
+  });
+  document.getElementById('closeConfirm').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('open'));
+  document.getElementById('cancelConfirm').addEventListener('click', () => document.getElementById('confirmModal').classList.remove('open'));
+  document.getElementById('okConfirm').addEventListener('click', () => {
+    state = getDemoState();
+    saveState();
+    syncHeaderInputs();
+    renderEditRows();
+    renderPreview();
+    document.getElementById('confirmModal').classList.remove('open');
+    showToast('已恢复默认报销单演示数据');
+  });
+
+  syncHeaderInputs();
+  renderEditRows();
+  renderPreview();
+})();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

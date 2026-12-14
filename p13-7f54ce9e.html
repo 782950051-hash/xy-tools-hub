@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能排班考勤与薪资核算台</title>
+<style>
+  :root {
+    --bg: #f5f3ff;
+    --card: #ffffff;
+    --text: #1e1b4b;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --primary-soft: #eef2ff;
+    --success: #10b981;
+    --success-soft: #ecfdf5;
+    --warning: #f59e0b;
+    --warning-soft: #fffbeb;
+    --danger: #ef4444;
+    --danger-soft: #fef2f2;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(79, 70, 229, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #f6f7fb;
+    color: var(--ink);
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+  header {
+    background: linear-gradient(135deg, #312e81, #4f46e5);
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.18);
+  }
+  header h1 { font-size: 20px; font-weight: 700; }
+  header p { font-size: 13px; opacity: 0.9; margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    border: 1px solid transparent; cursor: pointer; transition: all 0.15s;
+    background: var(--primary); color: #fff;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn-light { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.3); }
+  .btn-light:hover { background: rgba(255,255,255,0.26); }
+  .btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+
+  .config-bar {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 16px; margin-bottom: 16px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+    box-shadow: var(--shadow); font-size: 13px;
+  }
+  .cfg-item { display: flex; align-items: center; gap: 6px; }
+  .cfg-item label { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .input, .select {
+    padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; color: var(--ink); background: #fff; outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .kpi-card {
+    background: var(--card); border-radius: var(--radius); padding: 16px 18px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 24px; font-weight: 800; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 18px;
+    box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .tabs {
+    display: flex; gap: 8px; border-bottom: 1px solid var(--border);
+    margin-bottom: 14px; padding-bottom: 10px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 7px 14px; border-radius: 8px; border: none; background: transparent;
+    font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 920px; }
+  th {
+    text-align: left; padding: 10px; background: #f8fafc; color: var(--muted);
+    font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  tr:hover td { background: #fafbff; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+
+  .shift-chip {
+    display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px;
+    font-weight: 700; cursor: pointer; user-select: none; min-width: 48px; text-align: center;
+  }
+  .sh-早 { background: #dbeafe; color: #1d4ed8; }
+  .sh-中 { background: #fef3c7; color: #b45309; }
+  .sh-晚 { background: #ede9fe; color: #6d28d9; }
+  .sh-休 { background: #f1f5f9; color: #64748b; }
+
+  .inline-num {
+    width: 64px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px;
+    text-align: right; font-size: 12px;
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+    display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 540px;
+    padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.22); max-height: 92vh; overflow-y: auto;
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 14px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+  /* Printable Payslip */
+  .payslip-box {
+    border: 1.5px solid #312e81; border-radius: 10px; padding: 18px; background: #fff;
+  }
+  .ps-header { text-align: center; border-bottom: 2px solid #312e81; padding-bottom: 10px; margin-bottom: 12px; }
+  .ps-header h4 { font-size: 17px; color: #312e81; }
+  .ps-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 12px; flex-wrap: wrap; gap: 6px; }
+  .ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; font-size: 13px; }
+  .ps-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; }
+  .ps-net {
+    margin-top: 14px; padding: 12px 14px; background: #eef2ff; border-radius: 8px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 800; color: #312e81;
+  }
+  .ps-sign {
+    margin-top: 16px; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
+  }
+
+  .toast-box {
+    position: fixed; bottom: 22px; right: 22px; z-index: 2000;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  }
+  .toast.ok { background: #166534; }
+  .toast.err { background: #991b1b; }
+
+  @media (max-width: 768px) {
+    .container { padding: 10px; }
+    header { padding: 16px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi-val { font-size: 19px; }
+    .form-grid, .ps-grid { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body * { visibility: hidden; }
+    #payslipPrintArea, #payslipPrintArea * { visibility: visible; }
+    #payslipPrintArea {
+      position: fixed; left: 0; top: 0; width: 100%; padding: 20px; background: #fff;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>智能排班考勤与薪资核算台</h1>
+      <p>门店/团队周排班 · 月度考勤加班追踪 · 自动薪资核算 · 一键打印个人工资条</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-light" onclick="openEmpModal()">+ 新增员工</button>
+      <button class="btn btn-light" onclick="exportCSV()">导出工资表CSV</button>
+      <button class="btn btn-light" onclick="resetDemo()">恢复示例</button>
+    </div>
+  </header>
+
+  <div class="config-bar">
+    <div class="cfg-item">
+      <label>薪资月份</label>
+      <input class="input" id="cfgMonth" type="month" value="2026-12" onchange="updateCfg()">
+    </div>
+    <div class="cfg-item">
+      <label>公司/门店名</label>
+      <input class="input" id="cfgCompany" style="width:150px" value="星悦精选生活馆" onchange="updateCfg()">
+    </div>
+    <div class="cfg-item">
+      <label>月计薪天数</label>
+      <input class="input" id="cfgDays" type="number" step="0.25" style="width:74px" value="21.75" onchange="updateCfg()">
+    </div>
+    <div class="cfg-item">
+      <label>加班时薪(元/h)</label>
+      <input class="input" id="cfgOtRate" type="number" step="1" style="width:74px" value="35" onchange="updateCfg()">
+    </div>
+    <div class="cfg-item">
+      <label>迟到扣款(元/次)</label>
+      <input class="input" id="cfgLateFee" type="number" step="5" style="width:74px" value="30" onchange="updateCfg()">
+    </div>
+    <div class="cfg-item">
+      <label>全勤奖(元)</label>
+      <input class="input" id="cfgFullBonus" type="number" step="50" style="width:74px" value="300" onchange="updateCfg()">
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">在职核算人数</div>
+      <div class="kpi-val" id="kpiCount">0 人</div>
+      <div class="kpi-sub">本月全勤人数 <strong id="kpiFullCnt">0</strong> 人</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">本月实发薪资总额</div>
+      <div class="kpi-val" id="kpiNetTotal" style="color:var(--primary)">¥0</div>
+      <div class="kpi-sub">应发总额 <strong id="kpiGrossTotal">¥0</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">人均实发薪资</div>
+      <div class="kpi-val" id="kpiAvg">¥0</div>
+      <div class="kpi-sub">扣款合计 <strong id="kpiDeductTotal">¥0</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">团队累计加班工时</div>
+      <div class="kpi-val" id="kpiOtHours" style="color:var(--warning)">0 h</div>
+      <div class="kpi-sub">加班费合计 <strong id="kpiOtPay">¥0</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPay" onclick="switchTab('pay')">薪资核算与工资条</button>
+      <button class="tab-btn" id="tabAtt" onclick="switchTab('att')">月度考勤与加班录入</button>
+      <button class="tab-btn" id="tabShift" onclick="switchTab('shift')">智能周排班表 (点击切换班次)</button>
+    </div>
+
+    <div id="panelPay">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>员工姓名</th>
+              <th>岗位</th>
+              <th class="num">基本工资</th>
+              <th class="num">绩效/提成</th>
+              <th class="num">全勤奖</th>
+              <th class="num">加班费</th>
+              <th class="num">考勤扣款</th>
+              <th class="num">社保/个税</th>
+              <th class="num">实发工资</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="payTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="panelAtt" style="display:none;">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">直接修改下方考勤数据，薪资核算表将实时联动更新（无迟到且无请假自动发放全勤奖）。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>员工姓名</th>
+              <th>岗位</th>
+              <th class="num">出勤天数</th>
+              <th class="num">事假/病假(天)</th>
+              <th class="num">迟到/早退(次)</th>
+              <th class="num">加班工时(h)</th>
+              <th class="num">绩效/提成(元)</th>
+              <th class="num">自动核算加班费</th>
+              <th class="num">自动考勤扣款</th>
+            </tr>
+          </thead>
+          <tbody id="attTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="panelShift" style="display:none;">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">点击任意单元格可循环切换班次：<strong>早班 → 中班 → 晚班 → 休息</strong>，底部自动统计每日在岗人数。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>员工姓名</th>
+              <th>岗位</th>
+              <th>周一</th>
+              <th>周二</th>
+              <th>周三</th>
+              <th>周四</th>
+              <th>周五</th>
+              <th>周六</th>
+              <th>周日</th>
+              <th class="num">周排班天数</th>
+            </tr>
+          </thead>
+          <tbody id="shiftTbody"></tbody>
+          <tfoot id="shiftTfoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Employee Modal -->
+<div class="modal-backdrop" id="empModal">
+  <div class="modal">
+    <h3 id="empModalTitle">新增 / 编辑员工</h3>
+    <input type="hidden" id="editEmpId">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>姓名</label>
+        <input class="input" id="eName" placeholder="员工姓名">
+      </div>
+      <div class="form-group">
+        <label>岗位 / 部门</label>
+        <input class="input" id="eRole" placeholder="如 店长 / 导购 / 收银">
+      </div>
+      <div class="form-group">
+        <label>基本工资 (元)</label>
+        <input class="input" id="eBase" type="number" step="100">
+      </div>
+      <div class="form-group">
+        <label>绩效 / 销售提成 (元)</label>
+        <input class="input" id="eBonus" type="number" step="50">
+      </div>
+      <div class="form-group">
+        <label>社保公积金个人扣款 (元)</label>
+        <input class="input" id="eSocial" type="number" step="10">
+      </div>
+      <div class="form-group">
+        <label>本月加班工时 (小时)</label>
+        <input class="input" id="eOt" type="number" step="0.5">
+      </div>
+      <div class="form-group">
+        <label>请假天数 (天)</label>
+        <input class="input" id="eLeave" type="number" step="0.5">
+      </div>
+      <div class="form-group">
+        <label>迟到次数 (次)</label>
+        <input class="input" id="eLate" type="number" step="1">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('empModal')">取消</button>
+      <button class="btn" onclick="saveEmp()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payslip Modal -->
+<div class="modal-backdrop" id="payslipModal">
+  <div class="modal" style="max-width:560px;">
+    <h3>个人电子工资条预览</h3>
+    <div id="payslipPrintArea"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('payslipModal')">关闭</button>
+      <button class="btn" onclick="window.print()">一键打印 / 另存为PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script>
+const STORAGE_KEY = 'xy_shift_payroll_v1';
+const SHIFTS = ['早', '中', '晚', '休'];
+
+const DEMO_STATE = {
+  cfg: { month: '2026-12', company: '星悦精选生活馆', workDays: 21.75, otRate: 35, lateFee: 30, fullBonus: 300 },
+  staff: [
+    { id: 'p1', name: '王佳宁', role: '店长', base: 7500, bonus: 1800, attend: 22, leave: 0, late: 0, ot: 12, social: 780, shifts: ['早','早','中','早','早','中','休'] },
+    { id: 'p2', name: '李明轩', role: '资深导购', base: 5200, bonus: 1450, attend: 21, leave: 1, late: 0, ot: 8, social: 560, shifts: ['早','中','休','早','中','晚','早'] },
+    { id: 'p3', name: '张雨桐', role: '收银主管', base: 5500, bonus: 600, attend: 22, leave: 0, late: 0, ot: 6, social: 580, shifts: ['早','早','早','休','早','早','中'] },
+    { id: 'p4', name: '刘浩然', role: '门店运营', base: 6200, bonus: 1200, attend: 21.5, leave: 0.5, late: 1, ot: 14, social: 640, shifts: ['中','中','中','中','休','晚','晚'] },
+    { id: 'p5', name: '陈小雪', role: '导购员', base: 4500, bonus: 980, attend: 22, leave: 0, late: 0, ot: 5, social: 480, shifts: ['晚','晚','休','中','晚','早','早'] },
+    { id: 'p6', name: '周子墨', role: '库管理货', base: 4800, bonus: 400, attend: 20, leave: 2, late: 2, ot: 10, social: 490, shifts: ['早','早','早','早','早','休','休'] },
+    { id: 'p7', name: '赵思涵', role: '直播客服', base: 5600, bonus: 1650, attend: 22, leave: 0, late: 0, ot: 16, social: 590, shifts: ['中','晚','晚','晚','休','晚','中'] }
+  ]
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && p.cfg && Array.isArray(p.staff)) return p;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEMO_STATE));
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function showToast(msg, type = '') {
+  const box = document.getElementById('toastBox');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function calcPayroll(e) {
+  const fullBonus = (Number(e.leave || 0) === 0 && Number(e.late || 0) === 0) ? state.cfg.fullBonus : 0;
+  const otPay = Number(e.ot || 0) * state.cfg.otRate;
+  const dayRate = Number(e.base || 0) / Math.max(1, state.cfg.workDays);
+  const leaveDeduct = Number(e.leave || 0) * dayRate;
+  const lateDeduct = Number(e.late || 0) * state.cfg.lateFee;
+  const attDeduct = leaveDeduct + lateDeduct;
+  const gross = Number(e.base || 0) + Number(e.bonus || 0) + fullBonus + otPay;
+  const totalDeduct = attDeduct + Number(e.social || 0);
+  const net = Math.max(0, gross - totalDeduct);
+  return { fullBonus, otPay, leaveDeduct, lateDeduct, attDeduct, gross, totalDeduct, net };
+}
+
+function syncCfg() {
+  document.getElementById('cfgMonth').value = state.cfg.month;
+  document.getElementById('cfgCompany').value = state.cfg.company;
+  document.getElementById('cfgDays').value = state.cfg.workDays;
+  document.getElementById('cfgOtRate').value = state.cfg.otRate;
+  document.getElementById('cfgLateFee').value = state.cfg.lateFee;
+  document.getElementById('cfgFullBonus').value = state.cfg.fullBonus;
+}
+
+function updateCfg() {
+  state.cfg.month = document.getElementById('cfgMonth').value || '2026-12';
+  state.cfg.company = document.getElementById('cfgCompany').value.trim() || '本公司';
+  state.cfg.workDays = parseFloat(document.getElementById('cfgDays').value) || 21.75;
+  state.cfg.otRate = parseFloat(document.getElementById('cfgOtRate').value) || 0;
+  state.cfg.lateFee = parseFloat(document.getElementById('cfgLateFee').value) || 0;
+  state.cfg.fullBonus = parseFloat(document.getElementById('cfgFullBonus').value) || 0;
+  saveState();
+  renderAll();
+}
+
+function switchTab(tab) {
+  ['pay','att','shift'].forEach(t => {
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = t === tab ? '' : 'none';
+  });
+}
+
+function renderAll() {
+  renderKPIs();
+  renderPayTable();
+  renderAttTable();
+  renderShiftTable();
+}
+
+function renderKPIs() {
+  let netTotal = 0, grossTotal = 0, deductTotal = 0, otHours = 0, otPay = 0, fullCnt = 0;
+  state.staff.forEach(e => {
+    const p = calcPayroll(e);
+    netTotal += p.net;
+    grossTotal += p.gross;
+    deductTotal += p.totalDeduct;
+    otHours += Number(e.ot || 0);
+    otPay += p.otPay;
+    if (p.fullBonus > 0) fullCnt++;
+  });
+  const avg = state.staff.length ? netTotal / state.staff.length : 0;
+  document.getElementById('kpiCount').textContent = state.staff.length + ' 人';
+  document.getElementById('kpiFullCnt').textContent = fullCnt;
+  document.getElementById('kpiNetTotal').textContent = '¥' + netTotal.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('kpiGrossTotal').textContent = '¥' + grossTotal.toFixed(2);
+  document.getElementById('kpiAvg').textContent = '¥' + avg.toFixed(0);
+  document.getElementById('kpiDeductTotal').textContent = '¥' + deductTotal.toFixed(2);
+  document.getElementById('kpiOtHours').textContent = otHours.toFixed(1) + ' h';
+  document.getElementById('kpiOtPay').textContent = '¥' + otPay.toFixed(2);
+}
+
+function renderPayTable() {
+  const tbody = document.getElementById('payTbody');
+  if (!state.staff.length) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--muted)">暂无员工数据</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.staff.map(e => {
+    const p = calcPayroll(e);
+    return `<tr>
+      <td><strong>${esc(e.name)}</strong></td>
+      <td>${esc(e.role)}</td>
+      <td class="num">¥${e.base.toFixed(0)}</td>
+      <td class="num">¥${e.bonus.toFixed(0)}</td>
+      <td class="num" style="color:${p.fullBonus ? 'var(--success)' : 'var(--muted)'}">¥${p.fullBonus.toFixed(0)}</td>
+      <td class="num">¥${p.otPay.toFixed(0)}</td>
+      <td class="num" style="color:${p.attDeduct ? 'var(--danger)' : 'var(--muted)'}">-¥${p.attDeduct.toFixed(2)}</td>
+      <td class="num">-¥${e.social.toFixed(0)}</td>
+      <td class="num"><strong style="color:var(--primary);font-size:14px;">¥${p.net.toFixed(2)}</strong></td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-sm" onclick="openPayslip('${e.id}')">工资条</button>
+        <button class="btn btn-sm btn-outline" onclick="openEmpModal('${e.id}')">编辑</button>
+        <button class="btn btn-sm btn-outline" style="color:var(--danger)" onclick="deleteEmp('${e.id}')">删</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function updateAttField(id, field, val) {
+  const e = state.staff.find(x => x.id === id);
+  if (!e) return;
+  e[field] = Math.max(0, parseFloat(val) || 0);
+  saveState();
+  renderKPIs();
+  renderPayTable();
+  // update row calculated cells cleanly
+  const p = calcPayroll(e);
+  const otEl = document.getElementById('attOt_' + id);
+  const ddEl = document.getElementById('attDd_' + id);
+  if (otEl) otEl.textContent = '¥' + p.otPay.toFixed(0);
+  if (ddEl) ddEl.textContent = '-¥' + p.attDeduct.toFixed(2);
+}
+
+function renderAttTable() {
+  const tbody = document.getElementById('attTbody');
+  tbody.innerHTML = state.staff.map(e => {
+    const p = calcPayroll(e);
+    return `<tr>
+      <td><strong>${esc(e.name)}</strong></td>
+      <td>${esc(e.role)}</td>
+      <td class="num"><input class="inline-num" type="number" step="0.5" value="${e.attend}" onchange="updateAttField('${e.id}','attend',this.value)"></td>
+      <td class="num"><input class="inline-num" type="number" step="0.5" value="${e.leave}" onchange="updateAttField('${e.id}','leave',this.value)"></td>
+      <td class="num"><input class="inline-num" type="number" step="1" value="${e.late}" onchange="updateAttField('${e.id}','late',this.value)"></td>
+      <td class="num"><input class="inline-num" type="number" step="0.5" value="${e.ot}" onchange="updateAttField('${e.id}','ot',this.value)"></td>
+      <td class="num"><input class="inline-num" type="number" step="50" style="width:78px" value="${e.bonus}" onchange="updateAttField('${e.id}','bonus',this.value)"></td>
+      <td class="num" id="attOt_${e.id}" style="color:var(--success);font-weight:600;">¥${p.otPay.toFixed(0)}</td>
+      <td class="num" id="attDd_${e.id}" style="color:var(--danger);font-weight:600;">-¥${p.attDeduct.toFixed(2)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleShift(id, dayIdx) {
+  const e = state.staff.find(x => x.id === id);
+  if (!e) return;
+  if (!Array.isArray(e.shifts)) e.shifts = ['早','早','早','早','早','休','休'];
+  const cur = e.shifts[dayIdx] || '早';
+  e.shifts[dayIdx] = SHIFTS[(SHIFTS.indexOf(cur) + 1) % SHIFTS.length];
+  saveState();
+  renderShiftTable();
+}
+
+function renderShiftTable() {
+  const tbody = document.getElementById('shiftTbody');
+  const dayCounts = [0,0,0,0,0,0,0];
+  tbody.innerHTML = state.staff.map(e => {
+    const sh = Array.isArray(e.shifts) ? e.shifts : ['早','早','早','早','早','休','休'];
+    let workDays = 0;
+    const cells = sh.map((s, idx) => {
+      if (s !== '休') { workDays++; dayCounts[idx]++; }
+      return `<td><span class="shift-chip sh-${s}" onclick="toggleShift('${e.id}',${idx})">${s}班</span></td>`.replace('休班', '休息');
+    }).join('');
+    return `<tr><td><strong>${esc(e.name)}</strong></td><td>${esc(e.role)}</td>${cells}<td class="num"><strong>${workDays} 天</strong></td></tr>`;
+  }).join('');
+
+  document.getElementById('shiftTfoot').innerHTML = `<tr style="background:#f8fafc;font-weight:700;">
+    <td colspan="2">每日在岗人数合计</td>
+    ${dayCounts.map(c => `<td>${c} 人</td>`).join('')}
+    <td class="num">-</td>
+  </tr>`;
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function openEmpModal(id) {
+  if (id) {
+    const e = state.staff.find(x => x.id === id);
+    if (!e) return;
+    document.getElementById('empModalTitle').textContent = '编辑员工信息';
+    document.getElementById('editEmpId').value = e.id;
+    document.getElementById('eName').value = e.name;
+    document.getElementById('eRole').value = e.role;
+    document.getElementById('eBase').value = e.base;
+    document.getElementById('eBonus').value = e.bonus;
+    document.getElementById('eSocial').value = e.social;
+    document.getElementById('eOt').value = e.ot;
+    document.getElementById('eLeave').value = e.leave;
+    document.getElementById('eLate').value = e.late;
+  } else {
+    document.getElementById('empModalTitle').textContent = '新增员工';
+    document.getElementById('editEmpId').value = '';
+    document.getElementById('eName').value = '';
+    document.getElementById('eRole').value = '导购员';
+    document.getElementById('eBase').value = '5000';
+    document.getElementById('eBonus').value = '800';
+    document.getElementById('eSocial').value = '500';
+    document.getElementById('eOt').value = '0';
+    document.getElementById('eLeave').value = '0';
+    document.getElementById('eLate').value = '0';
+  }
+  document.getElementById('empModal').classList.add('open');
+}
+
+function saveEmp() {
+  const id = document.getElementById('editEmpId').value;
+  const name = document.getElementById('eName').value.trim();
+  if (!name) { showToast('请输入员工姓名', 'err'); return; }
+  const data = {
+    name,
+    role: document.getElementById('eRole').value.trim() || '员工',
+    base: parseFloat(document.getElementById('eBase').value) || 0,
+    bonus: parseFloat(document.getElementById('eBonus').value) || 0,
+    social: parseFloat(document.getElementById('eSocial').value) || 0,
+    ot: parseFloat(document.getElementById('eOt').value) || 0,
+    leave: parseFloat(document.getElementById('eLeave').value) || 0,
+    late: parseInt(document.getElementById('eLate').value, 10) || 0
+  };
+  if (id) {
+    const e = state.staff.find(x => x.id === id);
+    if (e) Object.assign(e, data);
+    showToast(`已更新「${name}」信息`, 'ok');
+  } else {
+    state.staff.push({ id: 'p' + Date.now(), attend: 22, shifts: ['早','早','早','早','早','休','休'], ...data });
+    showToast(`已新增员工「${name}」`, 'ok');
+  }
+  saveState();
+  closeModal('empModal');
+  renderAll();
+}
+
+function deleteEmp(id) {
+  state.staff = state.staff.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+  showToast('已删除员工记录', 'ok');
+}
+
+function openPayslip(id) {
+  const e = state.staff.find(x => x.id === id);
+  if (!e) return;
+  const p = calcPayroll(e);
+  document.getElementById('payslipPrintArea').innerHTML = `
+    <div class="payslip-box">
+      <div class="ps-header">
+        <h4>${esc(state.cfg.company)} · 员工工资条</h4>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;">薪资周期：${esc(state.cfg.month)}</div>
+      </div>
+      <div class="ps-meta">
+        <span>姓名：<strong>${esc(e.name)}</strong></span>
+        <span>岗位：<strong>${esc(e.role)}</strong></span>
+        <span>出勤：<strong>${e.attend} 天</strong> (请假 ${e.leave} 天 / 迟到 ${e.late} 次)</span>
+      </div>
+      <div class="ps-grid">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#4f46e5;margin-bottom:4px;">应发项目</div>
+          <div class="ps-row"><span>基本工资</span><strong>¥${e.base.toFixed(2)}</strong></div>
+          <div class="ps-row"><span>绩效 / 销售提成</span><strong>¥${e.bonus.toFixed(2)}</strong></div>
+          <div class="ps-row"><span>全勤奖励</span><strong>¥${p.fullBonus.toFixed(2)}</strong></div>
+          <div class="ps-row"><span>加班费 (${e.ot}h × ¥${state.cfg.otRate})</span><strong>¥${p.otPay.toFixed(2)}</strong></div>
+          <div class="ps-row" style="font-weight:700;"><span>应发小计</span><span>¥${p.gross.toFixed(2)}</span></div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#dc2626;margin-bottom:4px;">扣款项目</div>
+          <div class="ps-row"><span>请假扣款 (${e.leave}天)</span><strong>-¥${p.leaveDeduct.toFixed(2)}</strong></div>
+          <div class="ps-row"><span>迟到扣款 (${e.late}次)</span><strong>-¥${p.lateDeduct.toFixed(2)}</strong></div>
+          <div class="ps-row"><span>社保公积金个人部分</span><strong>-¥${e.social.toFixed(2)}</strong></div>
+          <div class="ps-row" style="font-weight:700;"><span>扣款小计</span><span>-¥${p.totalDeduct.toFixed(2)}</span></div>
+        </div>
+      </div>
+      <div class="ps-net">
+        <span>本月实发薪资 (Net Pay)</span>
+        <span>¥${p.net.toFixed(2)}</span>
+      </div>
+      <div class="ps-sign">
+        <span>制表人：人事财务</span>
+        <span>员工核对签字：______________</span>
+        <span>日期：${new Date().toISOString().slice(0,10)}</span>
+      </div>
+    </div>`;
+  document.getElementById('payslipModal').classList.add('open');
+}
+
+function exportCSV() {
+  const rows = [['月份','姓名','岗位','出勤天数','请假天数','迟到次数','加班小时','基本工资','绩效提成','全勤奖','加班费','考勤扣款','社保扣款','实发工资']];
+  state.staff.forEach(e => {
+    const p = calcPayroll(e);
+    rows.push([
+      state.cfg.month, e.name, e.role, e.attend, e.leave, e.late, e.ot,
+      e.base, e.bonus, p.fullBonus, p.otPay.toFixed(2), p.attDeduct.toFixed(2), e.social, p.net.toFixed(2)
+    ]);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `员工薪资核算表_${state.cfg.month}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('薪资表 CSV 已导出', 'ok');
+}
+
+function resetDemo() {
+  state = JSON.parse(JSON.stringify(DEMO_STATE));
+  saveState();
+  syncCfg();
+  renderAll();
+  showToast('已恢复示例员工数据', 'ok');
+}
+
+syncCfg();
+renderAll();
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
