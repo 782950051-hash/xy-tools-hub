@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-15 19:58:00",
+  "updated_at": "2026-12-15 20:13:40",
   "summary": {
-    "total_cum_revenue": 222.82,
+    "total_cum_revenue": 26.84,
     "today_total_revenue": 0.0,
-    "total_cum_orders": 10,
+    "total_cum_orders": 7,
     "today_total_orders": 0,
     "total_on_sale": 43,
     "total_pending_ship": 0
@@ -16,10 +16,12 @@
     "source": "live_goofish",
     "today_revenue": 0.0,
     "today_orders": 0,
-    "rev_7d": 22.85,
-    "orders_7d": 6,
-    "cum_revenue": 222.82,
-    "cum_orders": 10,
+    "rev_7d": 19.86,
+    "orders_7d": 5,
+    "refund_orders": 2,
+    "refund_amount": 5.98,
+    "cum_revenue": 26.84,
+    "cum_orders": 7,
     "on_sale": 34,
     "pending_ship": 0,
     "views": 339,
@@ -118,6 +120,8 @@
     "today_orders": 0,
     "rev_7d": 0.0,
     "orders_7d": 0,
+    "refund_orders": 0,
+    "refund_amount": 0.0,
     "cum_revenue": 0.0,
     "cum_orders": 0,
     "on_sale": 9,
@@ -127,8 +131,8 @@
     "unit_price_mode_a": 6.88,
     "unit_cost_wechat": 1.0,
     "wechat_platform": {
-      "online": false,
-      "approved": 3,
+      "online": true,
+      "approved": 2,
       "in_review": 3,
       "total": 6
     },
@@ -183,15 +187,15 @@
     "acct1_goofish": true,
     "acct2_chrome_9223": true,
     "acct2_goofish": true,
-    "wechat_cover_platform": false
+    "wechat_cover_platform": true
   },
   "history": [
     {
       "date": "2026-12-15",
       "a1_rev": 0.0,
       "a2_rev": 0.0,
-      "total_cum_rev": 222.82,
-      "a1_cum_rev": 222.82,
+      "total_cum_rev": 26.84,
+      "a1_cum_rev": 26.84,
       "a2_cum_rev": 0.0
     }
   ]
