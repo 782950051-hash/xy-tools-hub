@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>闲鱼双店经营数据驾驶舱</title>
+<style>
+:root {
+  --bg: #0b0d12;
+  --surface: #12151e;
+  --surface-2: #181c28;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --subtle: #6b7280;
+  --gold: #f59e0b;
+  --gold-soft: rgba(245,158,11,0.14);
+  --emerald: #10b981;
+  --emerald-soft: rgba(16,185,129,0.14);
+  --rose: #f43f5e;
+  --rose-soft: rgba(244,63,94,0.14);
+  --blue: #3b82f6;
+  --blue-soft: rgba(59,130,246,0.14);
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding: 24px 18px 64px;
+}
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1220px; margin: 0 auto; }
+
+/* Header */
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+}
+.brand h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; }
+.brand p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sync-time { font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 7px 12px; border-radius: 999px; }
+.btn {
+  appearance: none; border: 1px solid rgba(245,158,11,0.45); background: var(--gold-soft); color: #fde68a;
+  font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  transition: all .18s ease; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: rgba(245,158,11,0.24); transform: translateY(-1px); }
+.btn:disabled { opacity: .5; cursor: wait; transform: none; }
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px;
+}
+@media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.kpi-lbl { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .3px; }
+.kpi-val { font-size: 30px; font-weight: 800; margin-top: 8px; letter-spacing: -0.5px; }
+.kpi-val.gold { color: #fbbf24; }
+.kpi-val.emerald { color: #34d399; }
+.kpi-sub { font-size: 12px; color: var(--subtle); margin-top: 6px; }
+
+/* Dual Shop Section */
+.shops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 22px; }
+@media (max-width: 860px) { .shops { grid-template-columns: 1fr; } }
+.shop-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px; display: flex; flex-direction: column; gap: 16px;
+}
+.shop-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.shop-title { font-size: 18px; font-weight: 800; }
+.shop-cat { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.pill {
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.pill.ok { background: var(--emerald-soft); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+.pill.warn { background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244,63,94,0.3); }
+.pill.info { background: var(--blue-soft); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+
+.metrics-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.metric-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.metric-box .ml { font-size: 11px; color: var(--muted); }
+.metric-box .mv { font-size: 20px; font-weight: 800; margin-top: 4px; }
+.metric-box .ms { font-size: 11px; color: var(--subtle); margin-top: 2px; }
+
+.bar-wrap { margin-top: 4px; }
+.bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.bar-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; display: flex; }
+.bar-seg-1 { background: linear-gradient(90deg, #3b82f6, #60a5fa); height: 100%; }
+.bar-seg-2 { background: linear-gradient(90deg, #f59e0b, #fbbf24); height: 100%; }
+
+/* Tables */
+.panels { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; margin-bottom: 22px; }
+@media (max-width: 960px) { .panels { grid-template-columns: 1fr; } }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.panel-head h2 { font-size: 15px; font-weight: 800; }
+.panel-head span { font-size: 12px; color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); }
+td { padding: 10px 6px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+.prod-name { max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.r { text-align: right; }
+.tag-a { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--gold-soft); color: #fde68a; font-weight: 700; }
+.tag-b { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+
+/* Health Footer */
+.health-bar {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+}
+.health-items { display: flex; flex-wrap: wrap; gap: 10px; }
+.h-chip {
+  font-size: 12px; padding: 5px 11px; border-radius: 999px; background: var(--surface-2);
+  border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 6px;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; }
+.dot.on { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+.dot.off { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <h1>闲鱼双店经营数据驾驶舱</h1>
+      <p>1 号店（王百万的万 · 效率工具） + 2 号店（红包封面大王 · VX动态封面）合并经营总览</p>
+    </div>
+    <div class="actions">
+      <span class="sync-time num" id="syncTime">同步时间：加载中…</span>
+      <button class="btn" id="syncBtn" onclick="triggerSync()" style="display:none">↻ 立即同步实时数据</button>
+    </div>
+  </div>
+
+  <!-- Top KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-lbl">双店合并累计虚拟品收入</div>
+      <div class="kpi-val gold num" id="kTotalRev">¥0.00</div>
+      <div class="kpi-sub num" id="kTotalOrders">累计成交 0 单</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">今日合并实付收入</div>
+      <div class="kpi-val emerald num" id="kTodayRev">¥0.00</div>
+      <div class="kpi-sub num" id="kTodayOrders">今日成交 0 单 · 待发货 0 单</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">双店在售商品总数</div>
+      <div class="kpi-val num" id="kOnSale">0</div>
+      <div class="kpi-sub num" id="kOnSaleSplit">1号店 50 件 + 2号店 9 件</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">微信官方封面审核进度</div>
+      <div class="kpi-val num" id="kWechat">3 / 6</div>
+      <div class="kpi-sub num" id="kWechatSub">已过审 3 款 · 审核中 3 款（满槽）</div>
+    </div>
+  </div>
+
+  <!-- Dual Shop Cards -->
+  <div class="shops">
+    <div class="shop-card">
+      <div class="shop-head">
+        <div>
+          <div class="shop-title" id="a1Name">1号店 · 王百万的万</div>
+          <div class="shop-cat" id="a1Cat">离线效率工具 + 网页版双渠道矩阵</div>
+        </div>
+        <span class="pill" id="a1Pill">检测中…</span>
+      </div>
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="ml">累计虚拟品收入</div>
+          <div class="mv num" id="a1CumRev">¥0.00</div>
+          <div class="ms num" id="a1CumOrd">0 单</div>
+        </div>
+        <div class="metric-box">
+          <div class="ml">今日收入</div>
+          <div class="mv num" id="a1TodayRev">¥0.00</div>
+          <div class="ms num" id="a1TodayOrd">今日 0 单</div>
+        </div>
+        <div class="metric-box">
+          <div class="ml">在售 / 想要 / 浏览</div>
+          <div class="mv num" id="a1OnSale">50</div>
+          <div class="ms num" id="a1Traffic">想要 0 · 浏览 0</div>
+        </div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span>双店营收占比（1号店 vs 2号店）</span><span class="num" id="shareText">100% / 0%</span></div>
+        <div class="bar-track"><div class="bar-seg-1" id="bar1" style="width:100%"></div><div class="bar-seg-2" id="bar2" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="shop-card">
+      <div class="shop-head">
+        <div>
+          <div class="shop-title" id="a2Name">2号店 · 红包封面大王</div>
+          <div class="shop-cat" id="a2Cat">VX红包封面（模式A正版序列码 + 模式B素材定制）</div>
+        </div>
+        <span class="pill" id="a2Pill">检测中…</span>
+      </div>
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="ml">累计收入（30日）</div>
+          <div class="mv num" id="a2CumRev">¥0.00</div>
+          <div class="ms num" id="a2CumOrd">0 单</div>
+        </div>
+        <div class="metric-box">
+          <div class="ml">今日收入</div>
+          <div class="mv num" id="a2TodayRev">¥0.00</div>
+          <div class="ms num" id="a2TodayOrd">今日 0 单</div>
+        </div>
+        <div class="metric-box">
+          <div class="ml">在售 SKU（A+B）</div>
+          <div class="mv num" id="a2OnSale">9</div>
+          <div class="ms num">模式A 3款 + 模式B 6款</div>
+        </div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span>模式A单笔毛利模型</span><span class="num" style="color:#34d399">售价 ¥6.88 − 微信成本 ¥1.00 = 净赚 ¥5.88（毛利率 85.5%）</span></div>
+        <div class="bar-track"><div class="bar-seg-2" style="width:85.5%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboards -->
+  <div class="panels">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>1号店 · 热门虚拟品表现 Top 8</h2>
+        <span id="a1CacheNote">已自动过滤个人闲置实物</span>
+      </div>
+      <table>
+        <thead><tr><th>商品标题</th><th class="r">单价</th><th class="r">销量</th><th class="r">想要</th><th class="r">浏览</th></tr></thead>
+        <tbody id="a1Table"></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>2号店 · 红包封面在售矩阵</h2>
+        <span>模式A正版序列码 + 模式B素材定制</span>
+      </div>
+      <table>
+        <thead><tr><th>编码/名称</th><th>模式</th><th class="r">售价</th><th class="r">状态</th></tr></thead>
+        <tbody id="a2Table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- System Health -->
+  <div class="health-bar">
+    <div style="font-size:13px;font-weight:700;color:#d1d5db">自动化值守与登录态监控</div>
+    <div class="health-items" id="healthChips"></div>
+  </div>
+</div>
+
+<script>
+const IS_LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+if (IS_LOCAL) document.getElementById('syncBtn').style.display = 'inline-flex';
+
+const fmt = v => '¥' + Number(v || 0).toFixed(2);
+
+function render(d) {
+  document.getElementById('syncTime').textContent = '最后同步：' + (d.updated_at || '-');
+  const s = d.summary || {};
+  const a1 = d.account1 || {};
+  const a2 = d.account2 || {};
+  const wx = a2.wechat_platform || {};
+
+  document.getElementById('kTotalRev').textContent = fmt(s.total_cum_revenue);
+  document.getElementById('kTotalOrders').textContent = `累计虚拟品成交 ${s.total_cum_orders || 0} 单`;
+  document.getElementById('kTodayRev').textContent = fmt(s.today_total_revenue);
+  document.getElementById('kTodayOrders').textContent = `今日成交 ${s.today_total_orders || 0} 单 · 待发货 ${s.total_pending_ship || 0} 单`;
+  document.getElementById('kOnSale').textContent = s.total_on_sale || 0;
+  document.getElementById('kOnSaleSplit').textContent = `1号店 ${a1.on_sale || 0} 件 + 2号店 ${a2.on_sale || 0} 件`;
+  document.getElementById('kWechat').textContent = `${wx.approved ?? 3} / ${wx.total ?? 6}`;
+  document.getElementById('kWechatSub').textContent = `已过审 ${wx.approved ?? 3} 款 · 审核中 ${wx.in_review ?? 3} 款`;
+
+  const p1 = document.getElementById('a1Pill');
+  p1.className = 'pill ' + (a1.online ? 'ok' : 'warn');
+  p1.textContent = a1.online ? '● 闲管家实时在线' : '● 闲管家需重登（显示缓存）';
+  document.getElementById('a1CumRev').textContent = fmt(a1.cum_revenue);
+  document.getElementById('a1CumOrd').textContent = `累计 ${a1.cum_orders || 0} 单`;
+  document.getElementById('a1TodayRev').textContent = fmt(a1.today_revenue);
+  document.getElementById('a1TodayOrd').textContent = `今日 ${a1.today_orders || 0} 单`;
+  document.getElementById('a1OnSale').textContent = a1.on_sale || 50;
+  document.getElementById('a1Traffic').textContent = `想要 ${a1.wants || 0} · 浏览 ${a1.views || 0}`;
+
+  const p2 = document.getElementById('a2Pill');
+  p2.className = 'pill ' + (a2.online ? 'ok' : 'warn');
+  p2.textContent = a2.online ? '● 闲管家实时在线' : '● 闲管家需重登';
+  document.getElementById('a2CumRev').textContent = fmt(a2.cum_revenue);
+  document.getElementById('a2CumOrd').textContent = `累计 ${a2.cum_orders || 0} 单`;
+  document.getElementById('a2TodayRev').textContent = fmt(a2.today_revenue);
+  document.getElementById('a2TodayOrd').textContent = `今日 ${a2.today_orders || 0} 单`;
+  document.getElementById('a2OnSale').textContent = a2.on_sale || 9;
+
+  const tot = (a1.cum_revenue || 0) + (a2.cum_revenue || 0);
+  const pct1 = tot > 0 ? Math.round((a1.cum_revenue / tot) * 100) : 50;
+  const pct2 = 100 - pct1;
+  document.getElementById('shareText').textContent = `${pct1}% / ${pct2}%`;
+  document.getElementById('bar1').style.width = pct1 + '%';
+  document.getElementById('bar2').style.width = pct2 + '%';
+
+  const t1 = document.getElementById('a1Table');
+  t1.innerHTML = (a1.top_products || []).slice(0, 8).map(p => `
+    <tr>
+      <td><div class="prod-name" title="${p.title}">${p.title}</div></td>
+      <td class="r num">${fmt(p.price)}</td>
+      <td class="r num" style="color:${p.sales>0?'#34d399':'#6b7280'};font-weight:700">${p.sales}</td>
+      <td class="r num">${p.wants}</td>
+      <td class="r num">${p.views}</td>
+    </tr>`).join('');
+
+  const t2 = document.getElementById('a2Table');
+  t2.innerHTML = (a2.catalog_highlights || []).map(p => `
+    <tr>
+      <td><div class="prod-name"><b>${p.code}</b> ${p.title}</div></td>
+      <td><span class="${p.mode.includes('A') ? 'tag-a' : 'tag-b'}">${p.mode}</span></td>
+      <td class="r num" style="font-weight:700">${fmt(p.price)}</td>
+      <td class="r" style="color:#34d399;font-size:12px">${p.status}</td>
+    </tr>`).join('');
+
+  const h = d.health || {};
+  const chips = [
+    ['1号店自动发货桥接', h.acct1_bridge_18765],
+    ['1号店闲管家登录', h.acct1_goofish],
+    ['2号店闲管家登录', h.acct2_goofish],
+    ['微信红包封面平台', h.wechat_cover_platform],
+  ];
+  document.getElementById('healthChips').innerHTML = chips.map(([lbl, ok]) =>
+    `<span class="h-chip"><span class="dot ${ok ? 'on' : 'off'}"></span>${lbl}：${ok ? '正常' : '需重登'}</span>`
+  ).join('');
+}
+
+async function loadData() {
+  const url = IS_LOCAL ? '/api/data' : ('assets/ops_dashboard_data.json?t=' + Date.now());
+  const r = await fetch(url);
+  render(await r.json());
+}
+
+async function triggerSync() {
+  const btn = document.getElementById('syncBtn');
+  btn.disabled = true;
+  btn.textContent = '↻ 同步双店数据中…';
+  try {
+    const r = await fetch('/api/sync', { method: 'POST' });
+    const j = await r.json();
+    if (j.ok && j.data) render(j.data);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '↻ 立即同步实时数据';
+  }
+}
+
+loadData();
+</script>
+</body>
+</html>
