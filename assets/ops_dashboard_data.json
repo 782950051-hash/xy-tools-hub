@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15 18:20:12",
+  "updated_at": "2026-12-15 18:21:05",
   "summary": {
     "total_cum_revenue": 19.94,
     "today_total_revenue": 0.0,
@@ -127,8 +127,8 @@
     "unit_price_mode_a": 6.88,
     "unit_cost_wechat": 1.0,
     "wechat_platform": {
-      "online": false,
-      "approved": 3,
+      "online": true,
+      "approved": 2,
       "in_review": 3,
       "total": 6
     },
@@ -183,7 +183,7 @@
     "acct1_goofish": false,
     "acct2_chrome_9223": true,
     "acct2_goofish": true,
-    "wechat_cover_platform": false
+    "wechat_cover_platform": true
   },
   "history": [
     {
