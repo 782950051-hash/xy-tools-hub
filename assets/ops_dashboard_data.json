@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16 23:58:26",
+  "updated_at": "2026-12-17 00:28:44",
   "summary": {
     "total_cum_revenue": 26.84,
     "today_total_revenue": 0.0,
@@ -200,6 +200,14 @@
     },
     {
       "date": "2026-12-16",
+      "a1_rev": 0.0,
+      "a2_rev": 0.0,
+      "total_cum_rev": 26.84,
+      "a1_cum_rev": 26.84,
+      "a2_cum_rev": 0.0
+    },
+    {
+      "date": "2026-12-17",
       "a1_rev": 0.0,
       "a2_rev": 0.0,
       "total_cum_rev": 26.84,
