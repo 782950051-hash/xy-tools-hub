@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-17 16:38:46",
+  "updated_at": "2026-12-17 17:09:05",
   "summary": {
     "total_cum_revenue": 26.84,
     "today_total_revenue": 0.0,
     "total_cum_orders": 7,
     "today_total_orders": 0,
-    "total_on_sale": 43,
+    "total_on_sale": 46,
     "total_pending_ship": 0
   },
   "account1": {
@@ -114,8 +114,8 @@
     "name": "2号店 · 红包封面大王",
     "xianyu_id": "xy517093684878",
     "category": "VX红包封面（模式A正版序列码 + 模式B素材定制）",
-    "online": false,
-    "source": "offline",
+    "online": true,
+    "source": "live_goofish",
     "today_revenue": 0.0,
     "today_orders": 0,
     "rev_7d": 0.0,
@@ -124,17 +124,17 @@
     "refund_amount": 0.0,
     "cum_revenue": 0.0,
     "cum_orders": 0,
-    "on_sale": 9,
+    "on_sale": 12,
     "pending_ship": 0,
     "mode_a_count": 3,
     "mode_b_count": 6,
     "unit_price_mode_a": 6.88,
     "unit_cost_wechat": 1.0,
     "wechat_platform": {
-      "online": false,
-      "approved": 3,
+      "online": true,
+      "approved": 4,
       "in_review": 3,
-      "total": 6
+      "total": 8
     },
     "catalog_highlights": [
       {
@@ -185,9 +185,9 @@
     "acct1_bridge_18765": true,
     "acct1_chrome_9222": true,
     "acct1_goofish": true,
-    "acct2_chrome_9223": false,
-    "acct2_goofish": false,
-    "wechat_cover_platform": false
+    "acct2_chrome_9223": true,
+    "acct2_goofish": true,
+    "wechat_cover_platform": true
   },
   "history": [
     {
