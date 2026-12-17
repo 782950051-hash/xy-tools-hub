@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17 23:42:13",
+  "updated_at": "2026-12-18 00:12:27",
   "summary": {
     "total_cum_revenue": 26.84,
     "today_total_revenue": 0.0,
@@ -16,8 +16,8 @@
     "source": "live_goofish",
     "today_revenue": 0.0,
     "today_orders": 0,
-    "rev_7d": 16.87,
-    "orders_7d": 4,
+    "rev_7d": 6.98,
+    "orders_7d": 2,
     "refund_orders": 2,
     "refund_amount": 5.98,
     "cum_revenue": 26.84,
@@ -208,6 +208,14 @@
     },
     {
       "date": "2026-12-17",
+      "a1_rev": 0.0,
+      "a2_rev": 0.0,
+      "total_cum_rev": 26.84,
+      "a1_cum_rev": 26.84,
+      "a2_cum_rev": 0.0
+    },
+    {
+      "date": "2026-12-18",
       "a1_rev": 0.0,
       "a2_rev": 0.0,
       "total_cum_rev": 26.84,
