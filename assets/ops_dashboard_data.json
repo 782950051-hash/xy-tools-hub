@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18 10:17:05",
+  "updated_at": "2026-12-18 10:47:19",
   "summary": {
     "total_cum_revenue": 26.84,
     "today_total_revenue": 0.0,
@@ -132,8 +132,8 @@
     "unit_cost_wechat": 1.0,
     "wechat_platform": {
       "online": true,
-      "approved": 4,
-      "in_review": 3,
+      "approved": 5,
+      "in_review": 2,
       "total": 8
     },
     "catalog_highlights": [
