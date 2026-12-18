@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-18 18:51:06",
+  "updated_at": "2026-12-18 19:21:19",
   "summary": {
     "total_cum_revenue": 26.84,
     "today_total_revenue": 0.0,
     "total_cum_orders": 7,
     "today_total_orders": 0,
-    "total_on_sale": 52,
-    "total_pending_ship": 0
+    "total_on_sale": 51,
+    "total_pending_ship": 1
   },
   "account1": {
     "name": "1号店 · 王百万的万",
@@ -22,8 +22,8 @@
     "refund_amount": 5.98,
     "cum_revenue": 26.84,
     "cum_orders": 7,
-    "on_sale": 34,
-    "pending_ship": 0,
+    "on_sale": 33,
+    "pending_ship": 1,
     "views": 339,
     "wants": 9,
     "cache_ts": "2026-12-13 21:13",
