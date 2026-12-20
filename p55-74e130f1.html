@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 春节备货与拜年红包预算记账本</title>
+<style>
+:root{--bg:#f6f7fb;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#2563eb;--accent2:#10b981;--danger:#ef4444;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 48px}
+.hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#fff;padding:22px 24px;border-radius:18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.hero h1{margin:0 0 4px;font-size:22px}
+.hero p{margin:0;opacity:.85;font-size:13px}
+.badge{background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+.card h2{margin:0 0 12px;font-size:16px;display:flex;align-items:center;justify-content:space-between}
+label{display:block;font-size:13px;font-weight:600;color:#334155;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;font-family:inherit;background:#fff}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{border:none;border-radius:9px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:.15s}
+button:hover{opacity:.92}
+button.sec{background:#e2e8f0;color:#0f172a}
+button.ok{background:var(--accent2);color:#fff}
+button.danger{background:var(--danger);color:#fff}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.kpi .v{font-size:20px;font-weight:800;color:var(--accent)}
+.kpi .k{font-size:12px;color:var(--muted);margin-top:2px}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th,.table td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.table th{background:#f8fafc;color:#475569;font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dbeafe;color:#1d4ed8}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;display:none;z-index:9999}
+@media print{.no-print{display:none!important}body{background:#fff}.card{border:none;box-shadow:none}.grid{grid-template-columns:1fr}}
+@media(max-width:768px){.grid{grid-template-columns:1fr}.kpi-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero no-print">
+    <div><h1>2027 春节备货与拜年红包预算记账本</h1><p>统筹年货采买、压岁钱礼单与返乡行李，实时汇总预算不超支</p></div>
+    <div class="badge">W-55 · 2027春节必备</div>
+  </div>
+  
+<div class="grid">
+  <div class="card no-print">
+    <h2>新增年货 / 红包预算项</h2>
+    <label>分类</label>
+    <select id="cat"><option>压岁钱/红包</option><option>长辈/亲友年礼</option><option>家里年货食材</option><option>返乡车票/穿搭</option></select>
+    <label>项目名称</label><input id="name" placeholder="例如：给外婆拜年礼盒">
+    <label>预算金额 (元)</label><input id="amt" type="number" value="300">
+    <div class="row">
+      <button onclick="add()">加入过年清单</button>
+      <button class="ok" onclick="window.print()">打印A4清单</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>2027 春节预算总览</h2>
+    <div class="kpi-row">
+      <div class="kpi"><div class="v" id="kTot">¥0</div><div class="k">过年总预算</div></div>
+      <div class="kpi"><div class="v" id="kPaid" style="color:#10b981">¥0</div><div class="k">已采购/已备好</div></div>
+      <div class="kpi"><div class="v" id="kLeft" style="color:#dc2626">¥0</div><div class="k">待采购余额</div></div>
+    </div>
+    <table class="table"><thead><tr><th>状态</th><th>分类</th><th>项目</th><th>预算</th><th class="no-print">操作</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+</div>
+
+</div>
+<div id="toast" class="toast"></div>
+<script>
+function toast(msg){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',2200);}
+function dlCanvas(cv, name){const a=document.createElement('a');a.download=name;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();toast('已导出高清PNG图片');}
+function dlText(txt, name){const b=new Blob([txt],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(b);document.body.appendChild(a);a.click();a.remove();toast('已导出文件');}
+
+
+let rows = JSON.parse(localStorage.getItem('xy_w55_rows') || 'null') || [
+  {cat:'压岁钱/红包',name:'父母春节大红包',amt:2000,done:false},
+  {cat:'压岁钱/红包',name:'侄子外甥压岁钱(3人)',amt:600,done:false},
+  {cat:'长辈/亲友年礼',name:'坚果礼盒+茶叶礼盒',amt:450,done:true},
+  {cat:'家里年货食材',name:'春联福字+瓜子砂糖橘',amt:260,done:false},
+  {cat:'返乡车票/穿搭',name:'往返高铁票预留',amt:720,done:true}
+];
+function save(){localStorage.setItem('xy_w55_rows', JSON.stringify(rows));}
+function add(){
+  const cat=document.getElementById('cat').value, name=document.getElementById('name').value.trim(), amt=+document.getElementById('amt').value||0;
+  if(!name) return toast('请填写项目名称');
+  rows.unshift({cat,name,amt,done:false}); save(); document.getElementById('name').value=''; render(); toast('已加入清单');
+}
+function tog(i){rows[i].done=!rows[i].done; save(); render();}
+function del(i){rows.splice(i,1); save(); render();}
+function render(){
+  let tot=0, paid=0;
+  document.getElementById('tb').innerHTML = rows.map((r,i)=>{
+    tot += r.amt; if(r.done) paid += r.amt;
+    return `<tr><td style="cursor:pointer" onclick="tog(${i})">${r.done?'✅ 已备':'⬜ 待买'}</td><td><span class="pill">${r.cat}</span></td><td>${r.name}</td><td><b>¥${r.amt}</b></td><td class="no-print"><button class="sec" style="padding:3px 8px;font-size:12px" onclick="del(${i})">删</button></td></tr>`;
+  }).join('');
+  document.getElementById('kTot').textContent='¥'+tot;
+  document.getElementById('kPaid').textContent='¥'+paid;
+  document.getElementById('kLeft').textContent='¥'+(tot-paid);
+}
+render();
+
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

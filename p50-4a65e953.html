@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 年终总结述职与成果卡片工作台</title>
+<style>
+:root{--bg:#f6f7fb;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#2563eb;--accent2:#10b981;--danger:#ef4444;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 48px}
+.hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#fff;padding:22px 24px;border-radius:18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.hero h1{margin:0 0 4px;font-size:22px}
+.hero p{margin:0;opacity:.85;font-size:13px}
+.badge{background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+.card h2{margin:0 0 12px;font-size:16px;display:flex;align-items:center;justify-content:space-between}
+label{display:block;font-size:13px;font-weight:600;color:#334155;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;font-family:inherit;background:#fff}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{border:none;border-radius:9px;padding:9px 15px;font-size:14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:.15s}
+button:hover{opacity:.92}
+button.sec{background:#e2e8f0;color:#0f172a}
+button.ok{background:var(--accent2);color:#fff}
+button.danger{background:var(--danger);color:#fff}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.kpi .v{font-size:20px;font-weight:800;color:var(--accent)}
+.kpi .k{font-size:12px;color:var(--muted);margin-top:2px}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th,.table td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.table th{background:#f8fafc;color:#475569;font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dbeafe;color:#1d4ed8}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;display:none;z-index:9999}
+@media print{.no-print{display:none!important}body{background:#fff}.card{border:none;box-shadow:none}.grid{grid-template-columns:1fr}}
+@media(max-width:768px){.grid{grid-template-columns:1fr}.kpi-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero no-print">
+    <div><h1>2026 年终总结述职与成果卡片工作台</h1><p>选择岗位模板，填入年度业绩数据，一键生成述职大纲与高清汇报成果卡</p></div>
+    <div class="badge">W-50 · 职场年终必备</div>
+  </div>
+  
+<div class="grid">
+  <div class="card no-print">
+    <h2>填写年度汇报信息</h2>
+    <label>岗位模板</label>
+    <select id="role" onchange="applyPreset()">
+      <option value="ops">运营 / 新媒体 / 电商</option>
+      <option value="sales">销售 / 商务 / 客户经理</option>
+      <option value="tech">技术 / 研发 / 产品经理</option>
+      <option value="hr">行政 / HR / 财务支持</option>
+      <option value="edu">教师 / 教培 / 教研</option>
+      <option value="gen">通用职场 / 管理岗</option>
+    </select>
+    <label>姓名与部门</label>
+    <input id="who" value="王小明 · 增长运营部" oninput="render()">
+    <label>核心业绩指标（每行一项：名称|数值|同比）</label>
+    <textarea id="kpis" oninput="render()">GMV年度达成|486万|+38%
+核心转化率|6.4%|+1.8pp
+复购用户数|1.28万|+52%</textarea>
+    <label>2026 三大亮点项目（每行一条）</label>
+    <textarea id="wins" oninput="render()">搭建自动化内容获客闭环，单月自然流量增长2.3倍
+优化老客分层触达流程，复购率由19%提升至31%
+沉淀标准化SOP文档18份，团队新人上手周期缩短40%</textarea>
+    <label>不足与复盘</label>
+    <textarea id="gaps" oninput="render()">旺季跨部门排期协同偏紧，前期预案颗粒度仍可进一步前置</textarea>
+    <label>2027 核心规划（每行一条）</label>
+    <textarea id="plans" oninput="render()">Q1完成核心产品矩阵升级，冲击单季营收突破180万
+建立数据驱动周复盘机制，将高ROI渠道预算占比提升至70%</textarea>
+    <div class="row">
+      <button onclick="copyDraft()">复制述职演讲稿</button>
+      <button class="ok" onclick="dlCanvas(document.getElementById('cv'),'2026年终成果卡.png')">导出成果卡PNG</button>
+      <button class="sec" onclick="window.print()">打印A4汇报稿</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>年度成果可视化卡片（可直接放PPT）</h2>
+    <canvas id="cv" width="900" height="500" style="width:100%;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:16px"></canvas>
+    <h2>自动生成的结构化述职稿</h2>
+    <div id="draft" style="white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;font-size:14px"></div>
+  </div>
+</div>
+
+</div>
+<div id="toast" class="toast"></div>
+<script>
+function toast(msg){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',2200);}
+function dlCanvas(cv, name){const a=document.createElement('a');a.download=name;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();toast('已导出高清PNG图片');}
+function dlText(txt, name){const b=new Blob([txt],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(b);document.body.appendChild(a);a.click();a.remove();toast('已导出文件');}
+
+
+const PRESETS = {
+  ops: {who:"王小明 · 增长运营部", kpis:"GMV年度达成|486万|+38%\n核心转化率|6.4%|+1.8pp\n复购用户数|1.28万|+52%", wins:"搭建自动化内容获客闭环，单月自然流量增长2.3倍\n优化老客分层触达流程，复购率由19%提升至31%\n沉淀标准化SOP文档18份，团队新人上手周期缩短40%"},
+  sales: {who:"李华 · 大客户销售部", kpis:"年度回款额|820万|达成率124%\n新签标杆客户|26家|+44%\n客户续费率|91%|行业领先", wins:"攻克3家头部行业标杆客户，单客年均贡献超80万\n建立商机分级跟进台账，成交周期缩短18天\n联合售后优化交付回访机制，转介绍占比达27%"},
+  tech: {who:"张伟 · 核心研发中心", kpis:"系统可用性|99.98%|零P0故障\n需求按期交付|96.5%|+12pp\n核心接口提速|62%|成本降31%", wins:"主导核心服务架构重构，峰值并发承载能力提升3倍\n落地自动化测试与发布流水线，回归测试耗时缩短65%\n攻克高并发缓存雪崩隐患，全年稳定支撑大促节点"},
+  hr: {who:"陈敏 · 人力行政部", kpis:"关键岗到岗率|95%|缩短9天\n员工满意度|4.7/5|+0.5分\n行政降本增效|18.4%|省42万", wins:"搭建全周期入职培养体系，试用期留存率提升至92%\n优化采购与办公流程数字化审批，单据处理效率翻倍\n策划12场企业文化与员工关怀活动，团队凝聚力显著提升"},
+  edu: {who:"林老师 · 教研教学组", kpis:"所带班级均分|+11.4分|年级前列\n家长满意度|98.2%|零投诉\n教研公开课|8节|区级获奖", wins:"研发分层作业与错题追踪体系，后进生及格率提升24%\n牵头编写期末高频考点讲义3册，全年级推广使用\n坚持每日学情反馈，家校共育配合度大幅提高"},
+  gen: {who:"赵磊 · 综合管理部", kpis:"年度KPI达成|112%|超额完成\n跨部门项目|14个|100%落地\n效率提升|35%|流程提速", wins:"统筹推进年度重点专项落地，按期达成全部里程碑\n建立标准复盘与风险预警机制，减少返工成本\n带动团队成员技能成长，培养骨干2名"}
+};
+function applyPreset(){
+  const p = PRESETS[document.getElementById('role').value];
+  if(!p) return;
+  document.getElementById('who').value = p.who;
+  document.getElementById('kpis').value = p.kpis;
+  document.getElementById('wins').value = p.wins;
+  render();
+}
+function render(){
+  const who = document.getElementById('who').value.trim();
+  const kpis = document.getElementById('kpis').value.trim().split('\n').filter(Boolean).map(l=>l.split('|'));
+  const wins = document.getElementById('wins').value.trim().split('\n').filter(Boolean);
+  const gaps = document.getElementById('gaps').value.trim();
+  const plans = document.getElementById('plans').value.trim().split('\n').filter(Boolean);
+  const txt = `【2026 年度工作述职汇报】\n汇报人：${who}\n\n一、核心业绩总览\n` +
+    kpis.map((k,i)=>`${i+1}. ${k[0]||''}：${k[1]||''}（${k[2]||'稳步达成'}）`).join('\n') +
+    `\n\n二、重点项目与亮点成果\n` + wins.map((w,i)=>`${i+1}. ${w}`).join('\n') +
+    `\n\n三、问题复盘与反思\n${gaps}\n\n四、2027 年度工作规划\n` + plans.map((p,i)=>`${i+1}. ${p}`).join('\n');
+  document.getElementById('draft').textContent = txt;
+
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0,0,900,500);
+  g.addColorStop(0,'#0f172a'); g.addColorStop(1,'#1e3a8a');
+  ctx.fillStyle = g; ctx.fillRect(0,0,900,500);
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath(); ctx.arc(820,80,160,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 16px sans-serif';
+  ctx.fillText('2026 ANNUAL REVIEW · 年度述职成果总览', 44, 52);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(who || '年度工作汇报', 44, 98);
+  const boxW = (812 - 24) / Math.max(1, Math.min(3, kpis.length));
+  kpis.slice(0,3).forEach((k, idx) => {
+    const x = 44 + idx * (boxW + 12);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(x, 128, boxW, 118);
+    ctx.fillStyle = '#bfdbfe'; ctx.font = '15px sans-serif';
+    ctx.fillText(k[0]||'', x+18, 160);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
+    ctx.fillText(k[1]||'', x+18, 204);
+    ctx.fillStyle = '#34d399'; ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(k[2]||'', x+18, 232);
+  });
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('核心亮点成果', 44, 290);
+  ctx.font = '16px sans-serif'; ctx.fillStyle = '#f8fafc';
+  wins.slice(0,3).forEach((w, i) => {
+    ctx.fillText('• ' + w.slice(0, 44), 44, 326 + i * 38);
+  });
+  ctx.fillStyle = '#93c5fd'; ctx.font = '14px sans-serif';
+  ctx.fillText('2027 核心目标：' + (plans[0]||'').slice(0, 46), 44, 462);
+}
+function copyDraft(){
+  navigator.clipboard.writeText(document.getElementById('draft').textContent).then(()=>toast('述职演讲稿已复制到剪贴板'));
+}
+render();
+
+</script>
+
+<!-- Universal Mobile & iOS/Android Save-to-Photos Adapter -->
+<style id="xy-mobile-adapter-css">
+@media (max-width: 768px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100%; }
+  .app, .container, .main, .layout, .workspace, .grid, .top-grid, .checkin-layout, .editor-grid, .split, .two-col {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+  aside, .sidebar, .left-panel, .right-panel, .panel, .controls, .preview-wrap {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; position: static !important;
+  }
+  canvas, svg, img { max-width: 100% !important; height: auto !important; }
+  input, select, textarea, button { font-size: 15px !important; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+#xy-mobile-img-modal {
+  display:none; position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.88);
+  flex-direction:column; align-items:center; justify-content:center; padding:18px; box-sizing:border-box;
+}
+#xy-mobile-img-modal .xy-tip {
+  background:#10b981; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700;
+  margin-bottom:14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.3);
+}
+#xy-mobile-img-modal img {
+  max-width:92vw; max-height:72vh; border-radius:12px; background:#fff; box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  -webkit-touch-callout: default !important; user-select: auto !important;
+}
+#xy-mobile-img-modal .xy-close {
+  margin-top:16px; background:#fff; color:#0f172a; border:none; border-radius:999px;
+  padding:10px 28px; font-size:15px; font-weight:700; cursor:pointer;
+}
+</style>
+<div id="xy-mobile-img-modal">
+  <div class="xy-tip">生成成功！长按下方图片即可保存到手机相册</div>
+  <img id="xy-mobile-img-preview" src="" alt="导出图片">
+  <button type="button" class="xy-close" onclick="document.getElementById('xy-mobile-img-modal').style.display='none'">关闭预览</button>
+</div>
+<script id="xy-mobile-adapter-js">
+(function(){
+  var isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function showMobileImg(url) {
+    var modal = document.getElementById('xy-mobile-img-modal');
+    var img = document.getElementById('xy-mobile-img-preview');
+    if (modal && img) { img.src = url; modal.style.display = 'flex'; }
+  }
+  // Intercept programmatic <a download> for images on mobile so iOS/Android users can long-press save to Photos
+  var origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function() {
+    var href = this.getAttribute('href') || this.href || '';
+    var dl = this.getAttribute('download') || '';
+    var isImg = href.indexOf('data:image/') === 0 || /\.(png|jpe?g|webp)$/i.test(dl);
+    if (isMobile && isImg && href) {
+      if (href.indexOf('blob:') === 0) {
+        fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+          var rd = new FileReader();
+          rd.onload = function(){ showMobileImg(rd.result); };
+          rd.readAsDataURL(b);
+        }).catch(function(){ showMobileImg(href); });
+      } else {
+        showMobileImg(href);
+      }
+      return;
+    }
+    return origClick.apply(this, arguments);
+  };
+  // Touch-to-mouse bridge for <canvas> interactions on mobile
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('canvas').forEach(function(cv) {
+      var map = { touchstart: 'mousedown', touchmove: 'mousemove', touchend: 'mouseup' };
+      Object.keys(map).forEach(function(tEvt) {
+        cv.addEventListener(tEvt, function(e) {
+          if (e.touches && e.touches.length > 1) return;
+          var touch = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+          if (!touch) return;
+          var mEvt = new MouseEvent(map[tEvt], {
+            bubbles: true, cancelable: true, clientX: touch.clientX, clientY: touch.clientY
+          });
+          cv.dispatchEvent(mEvt);
+        }, { passive: true });
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
