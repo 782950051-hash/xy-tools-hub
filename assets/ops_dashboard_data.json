@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-20 18:13:14",
+  "updated_at": "2026-12-20 18:43:30",
   "summary": {
     "total_cum_revenue": 29.83,
     "today_total_revenue": 2.99,
     "total_cum_orders": 8,
     "today_total_orders": 1,
-    "total_on_sale": 51,
+    "total_on_sale": 33,
     "total_pending_ship": 0
   },
   "account1": {
@@ -124,7 +124,7 @@
     "refund_amount": 0.0,
     "cum_revenue": 0.0,
     "cum_orders": 0,
-    "on_sale": 18,
+    "on_sale": 0,
     "pending_ship": 0,
     "mode_a_count": 3,
     "mode_b_count": 6,
