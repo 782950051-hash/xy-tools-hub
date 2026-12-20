@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-20 22:45:32",
+  "updated_at": "2026-12-20 23:15:48",
   "summary": {
     "total_cum_revenue": 33.82,
     "today_total_revenue": 6.98,
     "total_cum_orders": 9,
     "today_total_orders": 2,
-    "total_on_sale": 27,
+    "total_on_sale": 40,
     "total_pending_ship": 0
   },
   "account1": {
@@ -22,7 +22,7 @@
     "refund_amount": 905.98,
     "cum_revenue": 33.82,
     "cum_orders": 9,
-    "on_sale": 9,
+    "on_sale": 22,
     "pending_ship": 0,
     "views": 527,
     "wants": 16,
@@ -131,10 +131,10 @@
     "unit_price_mode_a": 6.88,
     "unit_cost_wechat": 1.0,
     "wechat_platform": {
-      "online": true,
-      "approved": 5,
+      "online": false,
+      "approved": 3,
       "in_review": 3,
-      "total": 8
+      "total": 6
     },
     "catalog_highlights": [
       {
@@ -187,7 +187,7 @@
     "acct1_goofish": true,
     "acct2_chrome_9223": true,
     "acct2_goofish": true,
-    "wechat_cover_platform": true
+    "wechat_cover_platform": false
   },
   "history": [
     {
