@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-20 20:44:31",
+  "updated_at": "2026-12-20 21:14:45",
   "summary": {
-    "total_cum_revenue": 29.83,
-    "today_total_revenue": 2.99,
-    "total_cum_orders": 8,
-    "today_total_orders": 1,
+    "total_cum_revenue": 33.82,
+    "today_total_revenue": 6.98,
+    "total_cum_orders": 9,
+    "today_total_orders": 2,
     "total_on_sale": 51,
     "total_pending_ship": 0
   },
@@ -14,27 +14,35 @@
     "category": "离线效率工具 + 网页版双渠道矩阵",
     "online": true,
     "source": "live_goofish",
-    "today_revenue": 2.99,
-    "today_orders": 1,
-    "rev_7d": 5.98,
-    "orders_7d": 2,
+    "today_revenue": 6.98,
+    "today_orders": 2,
+    "rev_7d": 9.97,
+    "orders_7d": 3,
     "refund_orders": 3,
     "refund_amount": 905.98,
-    "cum_revenue": 29.83,
-    "cum_orders": 8,
+    "cum_revenue": 33.82,
+    "cum_orders": 9,
     "on_sale": 33,
     "pending_ship": 0,
-    "views": 339,
-    "wants": 9,
-    "cache_ts": "2026-12-13 21:13",
+    "views": 527,
+    "wants": 16,
+    "cache_ts": "2026-12-20 21:01",
     "top_products": [
+      {
+        "title": "减脂TDEE热量计算器 营养素配比与30天体重打卡舱 W-20",
+        "price": 2.99,
+        "sales": 3,
+        "revenue": 8.97,
+        "wants": 3,
+        "views": 24
+      },
       {
         "title": "祝福与纪念日卡片生成器高清PNG贺卡 W-30",
         "price": 2.99,
-        "sales": 1,
-        "revenue": 2.99,
-        "wants": 3,
-        "views": 37
+        "sales": 2,
+        "revenue": 5.98,
+        "wants": 6,
+        "views": 108
       },
       {
         "title": "宝宝辅食排敏100种食材打卡与每日喂养记录仪 W-22",
@@ -42,7 +50,7 @@
         "sales": 1,
         "revenue": 2.99,
         "wants": 2,
-        "views": 36
+        "views": 48
       },
       {
         "title": "备婚全流程自助工具箱 婚宴拖拽排座与预算礼金表 W-15",
@@ -50,15 +58,7 @@
         "sales": 1,
         "revenue": 3.99,
         "wants": 1,
-        "views": 15
-      },
-      {
-        "title": "减脂TDEE热量计算器 营养素配比与30天体重打卡舱 W-20",
-        "price": 2.99,
-        "sales": 1,
-        "revenue": 2.99,
-        "wants": 1,
-        "views": 14
+        "views": 27
       },
       {
         "title": "客户次卡消课管理系统Excel表储值卡课时统计模板 W-16",
@@ -66,7 +66,7 @@
         "sales": 1,
         "revenue": 3.99,
         "wants": 1,
-        "views": 12
+        "views": 23
       },
       {
         "title": "宠物自制鲜食钙磷比计算器猫饭狗饭配比工具 W-21",
@@ -74,7 +74,23 @@
         "sales": 1,
         "revenue": 2.99,
         "wants": 1,
-        "views": 11
+        "views": 15
+      },
+      {
+        "title": "个人资产负债表与FIRE财务自由模拟器Excel模板 W-19",
+        "price": 3.99,
+        "sales": 1,
+        "revenue": 3.99,
+        "wants": 1,
+        "views": 10
+      },
+      {
+        "title": "批量商品标签码条形码不干胶A4排版生成器 离线自定义打印 W2-09",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 1,
+        "views": 18
       },
       {
         "title": "跨境电商多币种利润定价器亚马逊TikTok选品测算 W-26",
@@ -82,7 +98,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 35
+        "views": 44
       },
       {
         "title": "房东二房东收租与水电自动结算表格 一键生成催租账单模板 W2-12",
@@ -90,23 +106,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 24
-      },
-      {
-        "title": "敏感证件防盗斜纹水印与打码脱敏工具 纯本地离线保护隐私 W2-10",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 20
-      },
-      {
-        "title": "字幕SRT VTT ASS批处理工具箱离线网页版 W-27",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 14
+        "views": 37
       }
     ]
   },
@@ -232,10 +232,10 @@
     },
     {
       "date": "2026-12-20",
-      "a1_rev": 2.99,
+      "a1_rev": 6.98,
       "a2_rev": 0.0,
-      "total_cum_rev": 29.83,
-      "a1_cum_rev": 29.83,
+      "total_cum_rev": 33.82,
+      "a1_cum_rev": 33.82,
       "a2_cum_rev": 0.0
     }
   ]
