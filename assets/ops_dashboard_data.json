@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-20 16:42:28",
+  "updated_at": "2026-12-20 17:12:44",
   "summary": {
-    "total_cum_revenue": 26.84,
-    "today_total_revenue": 0.0,
-    "total_cum_orders": 7,
-    "today_total_orders": 0,
+    "total_cum_revenue": 29.83,
+    "today_total_revenue": 2.99,
+    "total_cum_orders": 8,
+    "today_total_orders": 1,
     "total_on_sale": 51,
     "total_pending_ship": 0
   },
@@ -14,14 +14,14 @@
     "category": "离线效率工具 + 网页版双渠道矩阵",
     "online": true,
     "source": "live_goofish",
-    "today_revenue": 0.0,
-    "today_orders": 0,
-    "rev_7d": 2.99,
-    "orders_7d": 1,
+    "today_revenue": 2.99,
+    "today_orders": 1,
+    "rev_7d": 5.98,
+    "orders_7d": 2,
     "refund_orders": 3,
     "refund_amount": 905.98,
-    "cum_revenue": 26.84,
-    "cum_orders": 7,
+    "cum_revenue": 29.83,
+    "cum_orders": 8,
     "on_sale": 33,
     "pending_ship": 0,
     "views": 339,
@@ -182,7 +182,7 @@
     ]
   },
   "health": {
-    "acct1_bridge_18765": false,
+    "acct1_bridge_18765": true,
     "acct1_chrome_9222": true,
     "acct1_goofish": true,
     "acct2_chrome_9223": true,
@@ -232,10 +232,10 @@
     },
     {
       "date": "2026-12-20",
-      "a1_rev": 0.0,
+      "a1_rev": 2.99,
       "a2_rev": 0.0,
-      "total_cum_rev": 26.84,
-      "a1_cum_rev": 26.84,
+      "total_cum_rev": 29.83,
+      "a1_cum_rev": 29.83,
       "a2_cum_rev": 0.0
     }
   ]
