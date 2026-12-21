@@ -25,13 +25,14 @@
   --radius: 16px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow-x: hidden; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  padding: 24px 18px 64px;
+  padding: 24px 16px 64px;
 }
 .num { font-variant-numeric: tabular-nums; }
 .wrap { max-width: 1220px; margin: 0 auto; }
@@ -60,20 +61,53 @@ body {
 @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .kpi {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0;
 }
 .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .3px; }
-.kpi-val { font-size: 30px; font-weight: 800; margin-top: 8px; letter-spacing: -0.5px; }
+.kpi-val { font-size: 28px; font-weight: 800; margin-top: 8px; letter-spacing: -0.5px; }
 .kpi-val.gold { color: #fbbf24; }
 .kpi-val.emerald { color: #34d399; }
 .kpi-sub { font-size: 12px; color: var(--subtle); margin-top: 6px; }
+
+/* Three-Workstream Live Panel */
+.ws-section { margin-bottom: 22px; }
+.section-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.section-head h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+.section-head span { font-size: 12px; color: var(--muted); }
+.ws-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+}
+@media (max-width: 860px) { .ws-grid { grid-template-columns: 1fr; } }
+.ws-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+}
+.ws-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ws-title { font-size: 15px; font-weight: 800; }
+.ws-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.ws-prog {
+  font-size: 12px; color: #d1d5db; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 9px 11px; line-height: 1.45;
+}
+.ws-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 480px) { .ws-metrics { grid-template-columns: 1fr; } }
+.ws-m {
+  background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 10px; min-width: 0;
+}
+.ws-m .wl { font-size: 11px; color: var(--muted); }
+.ws-m .wv { font-size: 12px; font-weight: 700; color: var(--text); margin-top: 3px; word-break: break-word; }
+.ws-foot { font-size: 11px; color: var(--subtle); display: flex; justify-content: space-between; gap: 8px; }
 
 /* Dual Shop Section */
 .shops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 22px; }
 @media (max-width: 860px) { .shops { grid-template-columns: 1fr; } }
 .shop-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 22px; display: flex; flex-direction: column; gap: 16px;
+  padding: 22px; display: flex; flex-direction: column; gap: 16px; min-width: 0;
 }
 .shop-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .shop-title { font-size: 18px; font-weight: 800; }
@@ -83,17 +117,19 @@ body {
   display: inline-flex; align-items: center; gap: 5px;
 }
 .pill.ok { background: var(--emerald-soft); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+.pill.degraded { background: var(--gold-soft); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
 .pill.warn { background: var(--rose-soft); color: #fda4af; border: 1px solid rgba(244,63,94,0.3); }
 .pill.info { background: var(--blue-soft); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
 
 .metrics-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.metric-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+@media (max-width: 480px) { .metrics-row { grid-template-columns: 1fr; } }
+.metric-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; min-width: 0; }
 .metric-box .ml { font-size: 11px; color: var(--muted); }
 .metric-box .mv { font-size: 20px; font-weight: 800; margin-top: 4px; }
 .metric-box .ms { font-size: 11px; color: var(--subtle); margin-top: 2px; }
 
 .bar-wrap { margin-top: 4px; }
-.bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.bar-label { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
 .bar-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; display: flex; }
 .bar-seg-1 { background: linear-gradient(90deg, #3b82f6, #60a5fa); height: 100%; }
 .bar-seg-2 { background: linear-gradient(90deg, #f59e0b, #fbbf24); height: 100%; }
@@ -101,19 +137,38 @@ body {
 /* Tables */
 .panels { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; margin-bottom: 22px; }
 @media (max-width: 960px) { .panels { grid-template-columns: 1fr; } }
-.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
-.panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .panel-head h2 { font-size: 15px; font-weight: 800; }
 .panel-head span { font-size: 12px; color: var(--muted); }
 
+.seg-toggle {
+  display: inline-flex; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 3px; gap: 3px;
+}
+.seg-btn {
+  appearance: none; border: none; background: transparent; color: var(--muted);
+  font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  transition: all .15s ease;
+}
+.seg-btn.active { background: var(--gold-soft); color: #fde68a; border: 1px solid rgba(245,158,11,0.35); }
+
+.table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); }
+th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 td { padding: 10px 6px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
 tr:last-child td { border-bottom: none; }
-.prod-name { max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-.r { text-align: right; }
-.tag-a { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--gold-soft); color: #fde68a; font-weight: 700; }
-.tag-b { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
+.prod-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.prod-name { max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+@media (max-width: 640px) { .prod-name { max-width: 145px; } }
+.sku-badge {
+  font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; flex-shrink: 0;
+  background: var(--blue-soft); color: #93c5fd; border: 1px solid rgba(59,130,246,0.28);
+}
+.sku-badge.w5 { background: var(--emerald-soft); color: #34d399; border-color: rgba(16,185,129,0.3); }
+.r { text-align: right; white-space: nowrap; }
+.tag-a { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--gold-soft); color: #fde68a; font-weight: 700; white-space: nowrap; }
+.tag-b { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
 
 /* Health Footer */
 .health-bar {
@@ -156,15 +211,24 @@ tr:last-child td { border-bottom: none; }
       <div class="kpi-sub num" id="kTodayOrders">今日成交 0 单 · 待发货 0 单</div>
     </div>
     <div class="kpi">
-      <div class="kpi-lbl">双店在售商品总数</div>
+      <div class="kpi-lbl">双店在售虚拟商品总数</div>
       <div class="kpi-val num" id="kOnSale">0</div>
-      <div class="kpi-sub num" id="kOnSaleSplit">1号店 50 件 + 2号店 9 件</div>
+      <div class="kpi-sub num" id="kOnSaleSplit">1号店 0 件 + 2号店 0 件</div>
     </div>
     <div class="kpi">
       <div class="kpi-lbl">微信官方封面审核进度</div>
-      <div class="kpi-val num" id="kWechat">3 / 6</div>
-      <div class="kpi-sub num" id="kWechatSub">已过审 3 款 · 审核中 3 款（满槽）</div>
+      <div class="kpi-val num" id="kWechat">0 / 0</div>
+      <div class="kpi-sub num" id="kWechatSub">已过审 0 款 · 审核中 0 款</div>
     </div>
+  </div>
+
+  <!-- Three-Workstream Live Panel -->
+  <div class="ws-section">
+    <div class="section-head">
+      <h2>三条线实时任务可视化面板</h2>
+      <span id="wsSummaryNote">覆盖 1 号店虚拟品 · 2 号店红包封面 · 驾驶舱双端镜像同步</span>
+    </div>
+    <div class="ws-grid" id="wsGrid"></div>
   </div>
 
   <!-- Dual Shop Cards -->
@@ -189,8 +253,8 @@ tr:last-child td { border-bottom: none; }
           <div class="ms num" id="a1TodayOrd">今日 0 单</div>
         </div>
         <div class="metric-box">
-          <div class="ml">在售 / 想要 / 浏览</div>
-          <div class="mv num" id="a1OnSale">50</div>
+          <div class="ml">在售虚拟SKU / 想要 / 浏览</div>
+          <div class="mv num" id="a1OnSale">0</div>
           <div class="ms num" id="a1Traffic">想要 0 · 浏览 0</div>
         </div>
       </div>
@@ -221,8 +285,8 @@ tr:last-child td { border-bottom: none; }
         </div>
         <div class="metric-box">
           <div class="ml">在售 SKU（A+B）</div>
-          <div class="mv num" id="a2OnSale">9</div>
-          <div class="ms num">模式A 3款 + 模式B 6款</div>
+          <div class="mv num" id="a2OnSale">0</div>
+          <div class="ms num" id="a2SplitNote">模式A 0款 + 模式B 6款</div>
         </div>
       </div>
       <div class="bar-wrap">
@@ -236,23 +300,35 @@ tr:last-child td { border-bottom: none; }
   <div class="panels">
     <div class="panel">
       <div class="panel-head">
-        <h2>1号店 · 热门虚拟品表现 Top 8</h2>
-        <span id="a1CacheNote">已自动过滤个人闲置实物</span>
+        <div>
+          <h2 id="a1PanelTitle">1号店 · 虚拟品表现与全量SKU矩阵</h2>
+          <span id="a1CacheNote">已严格排除价格 &gt;¥10 及无 W-xx/W2-xx 编码商品</span>
+        </div>
+        <div class="seg-toggle">
+          <button type="button" class="seg-btn active" id="btnTop10" onclick="setA1Mode('top')">热门 Top 10</button>
+          <button type="button" class="seg-btn" id="btnAllVirtual" onclick="setA1Mode('all')">全部在售虚拟品 (0)</button>
+        </div>
       </div>
-      <table>
-        <thead><tr><th>商品标题</th><th class="r">单价</th><th class="r">销量</th><th class="r">想要</th><th class="r">浏览</th></tr></thead>
-        <tbody id="a1Table"></tbody>
-      </table>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>SKU / 商品标题</th><th class="r">单价</th><th class="r">销量</th><th class="r">想要</th><th class="r">浏览</th></tr></thead>
+          <tbody id="a1Table"></tbody>
+        </table>
+      </div>
     </div>
     <div class="panel">
       <div class="panel-head">
-        <h2>2号店 · 红包封面在售矩阵</h2>
-        <span>模式A正版序列码 + 模式B素材定制</span>
+        <div>
+          <h2>2号店 · 红包封面在售矩阵</h2>
+          <span id="a2MatrixSub">模式A正版序列码 + 模式B素材定制</span>
+        </div>
       </div>
-      <table>
-        <thead><tr><th>编码/名称</th><th>模式</th><th class="r">售价</th><th class="r">状态</th></tr></thead>
-        <tbody id="a2Table"></tbody>
-      </table>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>编码/名称</th><th>模式</th><th class="r">售价</th><th class="r">状态</th></tr></thead>
+          <tbody id="a2Table"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -268,8 +344,75 @@ const IS_LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'loc
 if (IS_LOCAL) document.getElementById('syncBtn').style.display = 'inline-flex';
 
 const fmt = v => '¥' + Number(v || 0).toFixed(2);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let lastData = null;
+let a1Mode = 'top';
+
+function setA1Mode(mode) {
+  a1Mode = mode;
+  document.getElementById('btnTop10').classList.toggle('active', mode === 'top');
+  document.getElementById('btnAllVirtual').classList.toggle('active', mode === 'all');
+  if (lastData) renderA1Table(lastData.account1 || {});
+}
+
+function renderA1Table(a1) {
+  const allList = Array.isArray(a1.virtual_products) && a1.virtual_products.length
+    ? a1.virtual_products
+    : (a1.top_products || []);
+  const rows = a1Mode === 'all' ? allList : allList.slice(0, 10);
+  const t1 = document.getElementById('a1Table');
+  t1.innerHTML = rows.map(p => {
+    const sku = p.sku || '';
+    const isW5 = /^W-5\d$/.test(sku);
+    return `
+      <tr>
+        <td>
+          <div class="prod-wrap" title="${esc(p.title)}">
+            ${sku ? `<span class="sku-badge num ${isW5 ? 'w5' : ''}">${esc(sku)}</span>` : ''}
+            <span class="prod-name">${esc(p.title)}</span>
+          </div>
+        </td>
+        <td class="r num">${fmt(p.price)}</td>
+        <td class="r num" style="color:${p.sales>0?'#34d399':'#6b7280'};font-weight:700">${p.sales ?? 0}</td>
+        <td class="r num">${p.wants ?? 0}</td>
+        <td class="r num">${p.views ?? 0}</td>
+      </tr>`;
+  }).join('');
+}
+
+function renderWorkstreams(list) {
+  const grid = document.getElementById('wsGrid');
+  const arr = Array.isArray(list) ? list : [];
+  if (!arr.length) {
+    grid.innerHTML = '<div class="ws-card"><div class="ws-sub">暂无三条线任务状态数据</div></div>';
+    return;
+  }
+  grid.innerHTML = arr.map(ws => {
+    const st = ws.status === 'online' ? 'ok' : (ws.status === 'degraded' ? 'degraded' : 'warn');
+    const metricsHtml = (ws.metrics || []).map(m => `
+      <div class="ws-m">
+        <div class="wl">${esc(m.label)}</div>
+        <div class="wv num">${esc(m.value)}</div>
+      </div>`).join('');
+    return `
+      <div class="ws-card">
+        <div class="ws-head">
+          <div>
+            <div class="ws-title">${esc(ws.name)}</div>
+            <div class="ws-sub">${esc(ws.shop)} · 端口 ${esc(ws.port)}</div>
+          </div>
+          <span class="pill ${st}">● ${esc(ws.status_label)}</span>
+        </div>
+        <div class="ws-prog">${esc(ws.progress_text)}</div>
+        <div class="ws-metrics">${metricsHtml}</div>
+        <div class="ws-foot num"><span>ID: ${esc(ws.id)}</span><span>更新于 ${esc(ws.updated_at)}</span></div>
+      </div>`;
+  }).join('');
+}
 
 function render(d) {
+  lastData = d;
   document.getElementById('syncTime').textContent = '最后同步：' + (d.updated_at || '-');
   const s = d.summary || {};
   const a1 = d.account1 || {};
@@ -282,8 +425,11 @@ function render(d) {
   document.getElementById('kTodayOrders').textContent = `今日成交 ${s.today_total_orders || 0} 单 · 待发货 ${s.total_pending_ship || 0} 单`;
   document.getElementById('kOnSale').textContent = s.total_on_sale || 0;
   document.getElementById('kOnSaleSplit').textContent = `1号店 ${a1.on_sale || 0} 件 + 2号店 ${a2.on_sale || 0} 件`;
-  document.getElementById('kWechat').textContent = `${wx.approved ?? 3} / ${wx.total ?? 6}`;
-  document.getElementById('kWechatSub').textContent = `已过审 ${wx.approved ?? 3} 款 · 审核中 ${wx.in_review ?? 3} 款`;
+  document.getElementById('kWechat').textContent = `${wx.approved ?? 0} / ${wx.total ?? 0}`;
+  const rejPart = wx.rejected ? ` · 未通过 ${wx.rejected} 款` : '';
+  document.getElementById('kWechatSub').textContent = `已过审 ${wx.approved ?? 0} 款 · 审核中 ${wx.in_review ?? 0}/3 款${rejPart}`;
+
+  renderWorkstreams(d.workstreams);
 
   const p1 = document.getElementById('a1Pill');
   p1.className = 'pill ' + (a1.online ? 'ok' : 'warn');
@@ -292,8 +438,12 @@ function render(d) {
   document.getElementById('a1CumOrd').textContent = `累计 ${a1.cum_orders || 0} 单`;
   document.getElementById('a1TodayRev').textContent = fmt(a1.today_revenue);
   document.getElementById('a1TodayOrd').textContent = `今日 ${a1.today_orders || 0} 单`;
-  document.getElementById('a1OnSale').textContent = a1.on_sale || 50;
+  const vCount = a1.virtual_sku_count ?? a1.on_sale ?? 0;
+  document.getElementById('a1OnSale').textContent = vCount;
   document.getElementById('a1Traffic').textContent = `想要 ${a1.wants || 0} · 浏览 ${a1.views || 0}`;
+  document.getElementById('btnAllVirtual').textContent = `全部在售虚拟品 (${vCount})`;
+  document.getElementById('a1CacheNote').textContent =
+    `含 Wave 5 (W-50..59) ${a1.wave5_count ?? 0} 款 · 0 实物泄露 · 采集于 ${a1.cache_ts || '-'}`;
 
   const p2 = document.getElementById('a2Pill');
   p2.className = 'pill ' + (a2.online ? 'ok' : 'warn');
@@ -302,7 +452,11 @@ function render(d) {
   document.getElementById('a2CumOrd').textContent = `累计 ${a2.cum_orders || 0} 单`;
   document.getElementById('a2TodayRev').textContent = fmt(a2.today_revenue);
   document.getElementById('a2TodayOrd').textContent = `今日 ${a2.today_orders || 0} 单`;
-  document.getElementById('a2OnSale').textContent = a2.on_sale || 9;
+  document.getElementById('a2OnSale').textContent = a2.on_sale ?? 0;
+  const ma = a2.mode_a_count ?? 0;
+  const mb = a2.mode_b_count ?? 6;
+  document.getElementById('a2SplitNote').textContent = `模式A ${ma}款 + 模式B ${mb}款`;
+  document.getElementById('a2MatrixSub').textContent = `模式A ${ma}款正版序列码 + 模式B ${mb}款素材定制`;
 
   const tot = (a1.cum_revenue || 0) + (a2.cum_revenue || 0);
   const pct1 = tot > 0 ? Math.round((a1.cum_revenue / tot) * 100) : 50;
@@ -311,23 +465,15 @@ function render(d) {
   document.getElementById('bar1').style.width = pct1 + '%';
   document.getElementById('bar2').style.width = pct2 + '%';
 
-  const t1 = document.getElementById('a1Table');
-  t1.innerHTML = (a1.top_products || []).slice(0, 8).map(p => `
-    <tr>
-      <td><div class="prod-name" title="${p.title}">${p.title}</div></td>
-      <td class="r num">${fmt(p.price)}</td>
-      <td class="r num" style="color:${p.sales>0?'#34d399':'#6b7280'};font-weight:700">${p.sales}</td>
-      <td class="r num">${p.wants}</td>
-      <td class="r num">${p.views}</td>
-    </tr>`).join('');
+  renderA1Table(a1);
 
   const t2 = document.getElementById('a2Table');
   t2.innerHTML = (a2.catalog_highlights || []).map(p => `
     <tr>
-      <td><div class="prod-name"><b>${p.code}</b> ${p.title}</div></td>
-      <td><span class="${p.mode.includes('A') ? 'tag-a' : 'tag-b'}">${p.mode}</span></td>
+      <td><div class="prod-name" title="${esc(p.code + ' ' + p.title)}"><b>${esc(p.code)}</b> ${esc(p.title)}</div></td>
+      <td><span class="${String(p.mode).includes('A') ? 'tag-a' : 'tag-b'}">${esc(p.mode)}</span></td>
       <td class="r num" style="font-weight:700">${fmt(p.price)}</td>
-      <td class="r" style="color:#34d399;font-size:12px">${p.status}</td>
+      <td class="r" style="color:#34d399;font-size:12px">${esc(p.status)}</td>
     </tr>`).join('');
 
   const h = d.health || {};
@@ -335,10 +481,12 @@ function render(d) {
     ['1号店自动发货桥接', h.acct1_bridge_18765],
     ['1号店闲管家登录', h.acct1_goofish],
     ['2号店闲管家登录', h.acct2_goofish],
+    ['2号店订单值守', h.acct2_watcher],
     ['微信红包封面平台', h.wechat_cover_platform],
+    ['18788 本地服务', h.dashboard_18788],
   ];
   document.getElementById('healthChips').innerHTML = chips.map(([lbl, ok]) =>
-    `<span class="h-chip"><span class="dot ${ok ? 'on' : 'off'}"></span>${lbl}：${ok ? '正常' : '需重登'}</span>`
+    `<span class="h-chip"><span class="dot ${ok ? 'on' : 'off'}"></span>${esc(lbl)}：${ok ? '正常' : '异常/需核查'}</span>`
   ).join('');
 }
 
