@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21 14:23:39",
+  "updated_at": "2026-12-21 14:53:57",
   "summary": {
     "total_cum_revenue": 33.82,
     "today_total_revenue": 0.0,
@@ -24,89 +24,89 @@
     "cum_orders": 9,
     "on_sale": 44,
     "pending_ship": 0,
-    "views": 527,
-    "wants": 16,
-    "cache_ts": "2026-12-20 21:01",
+    "views": 371,
+    "wants": 8,
+    "cache_ts": "2026-12-21 14:50",
     "top_products": [
       {
-        "title": "减脂TDEE热量计算器 营养素配比与30天体重打卡舱 W-20",
-        "price": 2.99,
-        "sales": 3,
-        "revenue": 8.97,
-        "wants": 3,
-        "views": 24
-      },
-      {
-        "title": "祝福与纪念日卡片生成器高清PNG贺卡 W-30",
+        "title": "祝福与纪念日卡片生成器高清PNG贺卡",
         "price": 2.99,
         "sales": 2,
         "revenue": 5.98,
         "wants": 6,
-        "views": 108
+        "views": 111
       },
       {
-        "title": "宝宝辅食排敏100种食材打卡与每日喂养记录仪 W-22",
+        "title": "宝宝辅食排敏100种食材打卡与每日喂养记录仪",
         "price": 2.99,
         "sales": 1,
         "revenue": 2.99,
         "wants": 2,
-        "views": 48
+        "views": 50
       },
       {
-        "title": "备婚全流程自助工具箱 婚宴拖拽排座与预算礼金表 W-15",
-        "price": 3.99,
-        "sales": 1,
-        "revenue": 3.99,
-        "wants": 1,
-        "views": 27
-      },
-      {
-        "title": "客户次卡消课管理系统Excel表储值卡课时统计模板 W-16",
-        "price": 3.99,
-        "sales": 1,
-        "revenue": 3.99,
-        "wants": 1,
-        "views": 23
-      },
-      {
-        "title": "宠物自制鲜食钙磷比计算器猫饭狗饭配比工具 W-21",
-        "price": 2.99,
-        "sales": 1,
-        "revenue": 2.99,
-        "wants": 1,
-        "views": 15
-      },
-      {
-        "title": "个人资产负债表与FIRE财务自由模拟器Excel模板 W-19",
-        "price": 3.99,
-        "sales": 1,
-        "revenue": 3.99,
-        "wants": 1,
-        "views": 10
-      },
-      {
-        "title": "批量商品标签码条形码不干胶A4排版生成器 离线自定义打印 W2-09",
+        "title": "年会聚会大屏互动破冰游戏合集 你画我猜真心话击鼓传花离线资料 W-56",
         "price": 2.99,
         "sales": 0,
         "revenue": 0.0,
-        "wants": 1,
-        "views": 18
+        "wants": 0,
+        "views": 8
       },
       {
-        "title": "跨境电商多币种利润定价器亚马逊TikTok选品测算 W-26",
+        "title": "全屋装修预算报价与施工验收记账本 50项避坑清单对账记录表 W2-14",
         "price": 3.99,
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 44
+        "views": 8
       },
       {
-        "title": "房东二房东收租与水电自动结算表格 一键生成催租账单模板 W2-12",
+        "title": "家庭月度收支记账本与年度预算看板 2027年终财务规划记录模板 W-37",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 8
+      },
+      {
+        "title": "2027每周时间块与四象限任务计划手账本 治拖延症自律打印模板 W-59",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 7
+      },
+      {
+        "title": "期末考前冲刺错题整理本与知识点自测卡 隐藏答案背诵打印模板 W-54",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 7
+      },
+      {
+        "title": "员工排班考勤与薪资核算记账本 动态日历工资明细对账记录表 W2-13",
         "price": 3.99,
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 37
+        "views": 7
+      },
+      {
+        "title": "个人内容选题排期与收支记账本 每月工作计划日历台账记录表 W-40",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 7
+      },
+      {
+        "title": "备考复习艾宾浩斯计划打卡本 每日学习时间规划手账记录本 W-23",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 7
       }
     ]
   },
