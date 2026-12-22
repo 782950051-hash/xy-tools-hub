@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 15:18:26",
+  "updated_at": "2026-12-22 15:58:14",
   "summary": {
     "total_cum_revenue": 26.92,
     "today_total_revenue": 0.0,
@@ -31,7 +31,7 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-22 15:18:26"
+      "updated_at": "2026-12-22 15:58:14"
     },
     {
       "id": "line2",
@@ -55,7 +55,7 @@
           "value": "0/3 槽位"
         }
       ],
-      "updated_at": "2026-12-22 15:18:26"
+      "updated_at": "2026-12-22 15:58:14"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-22 15:18:26"
+      "updated_at": "2026-12-22 15:58:14"
     }
   ],
   "account1": {
@@ -100,9 +100,9 @@
     "virtual_sku_count": 37,
     "wave5_count": 10,
     "pending_ship": 0,
-    "views": 1458,
-    "wants": 0,
-    "cache_ts": "2026-12-22 15:27",
+    "views": 2059,
+    "wants": 8,
+    "cache_ts": "2026-12-22 16:00",
     "top_products": [
       {
         "sku": "W-30",
@@ -110,8 +110,8 @@
         "price": 2.99,
         "sales": 2,
         "revenue": 5.98,
-        "wants": 0,
-        "views": 0,
+        "wants": 6,
+        "views": 153,
         "item_id": "1106888932281"
       },
       {
@@ -120,9 +120,19 @@
         "price": 2.99,
         "sales": 1,
         "revenue": 2.99,
-        "wants": 0,
-        "views": 0,
+        "wants": 2,
+        "views": 91,
         "item_id": "1104662106735"
+      },
+      {
+        "sku": "W-31",
+        "title": "小学1至6年级口算题卡A4打印模板 寒假每日加减乘除练习电子资料 W-31",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 56,
+        "item_id": "1110905512725"
       },
       {
         "sku": "W-56",
@@ -131,7 +141,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 55,
+        "views": 56,
         "item_id": "1108672334413"
       },
       {
@@ -141,28 +151,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 55,
+        "views": 56,
         "item_id": "1110912840673"
-      },
-      {
-        "sku": "W-31",
-        "title": "小学1至6年级口算题卡A4打印模板 寒假每日加减乘除练习电子资料 W-31",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 54,
-        "item_id": "1110905512725"
-      },
-      {
-        "sku": "W-54",
-        "title": "期末考前冲刺错题整理本与知识点自测卡 隐藏答案背诵打印模板 W-54",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 54,
-        "item_id": "1108672430163"
       },
       {
         "sku": "W-36",
@@ -171,8 +161,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 53,
+        "views": 55,
         "item_id": "1108655114065"
+      },
+      {
+        "sku": "W-54",
+        "title": "期末考前冲刺错题整理本与知识点自测卡 隐藏答案背诵打印模板 W-54",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 55,
+        "item_id": "1108672430163"
       },
       {
         "sku": "W-37",
@@ -181,7 +181,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 53,
+        "views": 54,
         "item_id": "1107697231697"
       },
       {
@@ -191,7 +191,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 53,
+        "views": 54,
         "item_id": "1109813421263"
       },
       {
@@ -201,7 +201,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 53,
+        "views": 54,
         "item_id": "1110923104326"
       }
     ],
@@ -212,8 +212,8 @@
         "price": 2.99,
         "sales": 2,
         "revenue": 5.98,
-        "wants": 0,
-        "views": 0,
+        "wants": 6,
+        "views": 153,
         "item_id": "1106888932281"
       },
       {
@@ -222,9 +222,19 @@
         "price": 2.99,
         "sales": 1,
         "revenue": 2.99,
-        "wants": 0,
-        "views": 0,
+        "wants": 2,
+        "views": 91,
         "item_id": "1104662106735"
+      },
+      {
+        "sku": "W-31",
+        "title": "小学1至6年级口算题卡A4打印模板 寒假每日加减乘除练习电子资料 W-31",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 56,
+        "item_id": "1110905512725"
       },
       {
         "sku": "W-56",
@@ -233,7 +243,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 55,
+        "views": 56,
         "item_id": "1108672334413"
       },
       {
@@ -243,28 +253,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 55,
+        "views": 56,
         "item_id": "1110912840673"
-      },
-      {
-        "sku": "W-31",
-        "title": "小学1至6年级口算题卡A4打印模板 寒假每日加减乘除练习电子资料 W-31",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 54,
-        "item_id": "1110905512725"
-      },
-      {
-        "sku": "W-54",
-        "title": "期末考前冲刺错题整理本与知识点自测卡 隐藏答案背诵打印模板 W-54",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 54,
-        "item_id": "1108672430163"
       },
       {
         "sku": "W-36",
@@ -273,8 +263,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 53,
+        "views": 55,
         "item_id": "1108655114065"
+      },
+      {
+        "sku": "W-54",
+        "title": "期末考前冲刺错题整理本与知识点自测卡 隐藏答案背诵打印模板 W-54",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 55,
+        "item_id": "1108672430163"
       },
       {
         "sku": "W-37",
@@ -283,7 +283,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 53,
+        "views": 54,
         "item_id": "1107697231697"
       },
       {
@@ -293,7 +293,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 53,
+        "views": 54,
         "item_id": "1109813421263"
       },
       {
@@ -303,7 +303,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 53,
+        "views": 54,
         "item_id": "1110923104326"
       },
       {
@@ -313,7 +313,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 53,
+        "views": 54,
         "item_id": "1110923984101"
       },
       {
@@ -323,7 +323,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1108661750195"
       },
       {
@@ -333,7 +333,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1110912740345"
       },
       {
@@ -343,7 +343,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1108661818311"
       },
       {
@@ -353,7 +353,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1108661414432"
       },
       {
@@ -363,7 +363,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1110912876339"
       },
       {
@@ -373,7 +373,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1107691371441"
       },
       {
@@ -383,7 +383,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1110912620024"
       },
       {
@@ -393,7 +393,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1107707747256"
       },
       {
@@ -403,7 +403,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1107707815105"
       },
       {
@@ -413,7 +413,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1108672606060"
       },
       {
@@ -423,7 +423,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1108672458700"
       },
       {
@@ -433,7 +433,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 52,
+        "views": 53,
         "item_id": "1108662530345"
       },
       {
@@ -443,7 +443,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 51,
+        "views": 52,
         "item_id": "1109793189780"
       },
       {
@@ -453,7 +453,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 51,
+        "views": 52,
         "item_id": "1109814001440"
       },
       {
@@ -463,7 +463,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 50,
+        "views": 51,
         "item_id": "1108652310715"
       },
       {
@@ -473,7 +473,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 50,
+        "views": 51,
         "item_id": "1109793669200"
       },
       {
@@ -483,7 +483,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 50,
+        "views": 51,
         "item_id": "1109796789080"
       },
       {
@@ -493,7 +493,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 50,
+        "views": 51,
         "item_id": "1107690599707"
       },
       {
@@ -503,7 +503,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 49,
+        "views": 50,
         "item_id": "1108652586227"
       },
       {
@@ -513,18 +513,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 48,
         "item_id": "1108652478190"
-      },
-      {
-        "sku": "W-20",
-        "title": "减脂TDEE热量计算与30天体重打卡电子表 营养素配比记录资料 W-20",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1107688119908"
       },
       {
         "sku": "W-21",
@@ -533,7 +523,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 48,
         "item_id": "1110902436848"
       },
       {
@@ -543,8 +533,28 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 47,
         "item_id": "1109793225481"
+      },
+      {
+        "sku": "W-49",
+        "title": "个人习惯打卡与2027年度目标复盘表 365天热力图平衡轮电子资料 W-49",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 47,
+        "item_id": "1108650530391"
+      },
+      {
+        "sku": "W-20",
+        "title": "减脂TDEE热量计算与30天体重打卡电子表 营养素配比记录资料 W-20",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 46,
+        "item_id": "1107688119908"
       },
       {
         "sku": "W-42",
@@ -553,7 +563,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 46,
         "item_id": "1110900692974"
       },
       {
@@ -563,18 +573,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 45,
         "item_id": "1109790177675"
-      },
-      {
-        "sku": "W-49",
-        "title": "个人习惯打卡与2027年度目标复盘表 365天热力图平衡轮电子资料 W-49",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1108650530391"
       }
     ]
   },
