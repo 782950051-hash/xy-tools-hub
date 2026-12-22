@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 18:05:03",
+  "updated_at": "2026-12-22 19:02:06",
   "summary": {
     "total_cum_revenue": 26.92,
     "today_total_revenue": 0.0,
@@ -31,7 +31,7 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-22 18:05:03"
+      "updated_at": "2026-12-22 19:02:06"
     },
     {
       "id": "line2",
@@ -55,7 +55,7 @@
           "value": "0/3 槽位"
         }
       ],
-      "updated_at": "2026-12-22 18:05:03"
+      "updated_at": "2026-12-22 19:02:06"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-22 18:05:03"
+      "updated_at": "2026-12-22 19:02:06"
     }
   ],
   "account1": {
@@ -102,7 +102,7 @@
     "pending_ship": 0,
     "views": 0,
     "wants": 0,
-    "cache_ts": "2026-12-22 18:31",
+    "cache_ts": "2026-12-22 19:29",
     "top_products": [
       {
         "sku": "W-30",
