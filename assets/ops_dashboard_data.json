@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 19:02:49",
+  "updated_at": "2026-12-23 19:34:02",
   "summary": {
     "total_cum_revenue": 26.92,
     "today_total_revenue": 0.0,
@@ -31,16 +31,16 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-23 19:02:49"
+      "updated_at": "2026-12-23 19:34:02"
     },
     {
       "id": "line2",
       "name": "2号店红包封面",
       "shop": "红包封面大王",
       "port": 9223,
-      "status": "online",
-      "status_label": "值守同步在线",
-      "progress_text": "模式A上架 15 款 · 官方已过审 17 款 · 审核队列 0/3 槽位",
+      "status": "degraded",
+      "status_label": "登录/值守需核查",
+      "progress_text": "模式A上架 15 款 · 官方已过审 0 款 · 审核队列 0/3 槽位",
       "metrics": [
         {
           "label": "模式A在售",
@@ -48,14 +48,14 @@
         },
         {
           "label": "官方已过审",
-          "value": "17 款 (总21款)"
+          "value": "0 款 (总0款)"
         },
         {
           "label": "审核队列",
           "value": "0/3 槽位"
         }
       ],
-      "updated_at": "2026-12-23 19:02:49"
+      "updated_at": "2026-12-23 19:34:02"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-23 19:02:49"
+      "updated_at": "2026-12-23 19:34:02"
     }
   ],
   "account1": {
@@ -100,9 +100,9 @@
     "virtual_sku_count": 37,
     "wave5_count": 10,
     "pending_ship": 0,
-    "views": 3404,
+    "views": 3442,
     "wants": 8,
-    "cache_ts": "2026-12-23 19:03",
+    "cache_ts": "2026-12-23 19:35",
     "top_products": [
       {
         "sku": "W-30",
@@ -111,7 +111,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 6,
-        "views": 189,
+        "views": 190,
         "item_id": "1106888932281"
       },
       {
@@ -121,7 +121,7 @@
         "sales": 1,
         "revenue": 2.99,
         "wants": 2,
-        "views": 127,
+        "views": 128,
         "item_id": "1104662106735"
       },
       {
@@ -131,7 +131,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1110912840673"
       },
       {
@@ -141,7 +141,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1110905512725"
       },
       {
@@ -151,7 +151,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1108672334413"
       },
       {
@@ -161,7 +161,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1108655114065"
       },
       {
@@ -171,7 +171,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1107697231697"
       },
       {
@@ -181,7 +181,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1107691371441"
       },
       {
@@ -191,7 +191,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1110912620024"
       },
       {
@@ -201,7 +201,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1108672430163"
       }
     ],
@@ -213,7 +213,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 6,
-        "views": 189,
+        "views": 190,
         "item_id": "1106888932281"
       },
       {
@@ -223,7 +223,7 @@
         "sales": 1,
         "revenue": 2.99,
         "wants": 2,
-        "views": 127,
+        "views": 128,
         "item_id": "1104662106735"
       },
       {
@@ -233,7 +233,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1110912840673"
       },
       {
@@ -243,7 +243,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1110905512725"
       },
       {
@@ -253,7 +253,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1108672334413"
       },
       {
@@ -263,7 +263,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1108655114065"
       },
       {
@@ -273,7 +273,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1107697231697"
       },
       {
@@ -283,7 +283,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1107691371441"
       },
       {
@@ -293,7 +293,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1110912620024"
       },
       {
@@ -303,7 +303,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1108672430163"
       },
       {
@@ -313,7 +313,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1110923984101"
       },
       {
@@ -323,7 +323,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1108662530345"
       },
       {
@@ -333,7 +333,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 90,
+        "views": 91,
         "item_id": "1110912740345"
       },
       {
@@ -343,7 +343,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 90,
+        "views": 91,
         "item_id": "1108661818311"
       },
       {
@@ -353,7 +353,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 90,
+        "views": 91,
         "item_id": "1110912876339"
       },
       {
@@ -363,7 +363,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 90,
+        "views": 91,
         "item_id": "1109813421263"
       },
       {
@@ -373,7 +373,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 90,
+        "views": 91,
         "item_id": "1110923104326"
       },
       {
@@ -383,7 +383,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 89,
+        "views": 90,
         "item_id": "1108661750195"
       },
       {
@@ -393,7 +393,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 89,
+        "views": 90,
         "item_id": "1109793189780"
       },
       {
@@ -403,7 +403,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 89,
+        "views": 90,
         "item_id": "1108661414432"
       },
       {
@@ -413,7 +413,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 89,
+        "views": 90,
         "item_id": "1107707747256"
       },
       {
@@ -423,7 +423,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 89,
+        "views": 90,
         "item_id": "1107707815105"
       },
       {
@@ -433,7 +433,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 89,
+        "views": 90,
         "item_id": "1108672606060"
       },
       {
@@ -443,18 +443,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 89,
+        "views": 90,
         "item_id": "1108672458700"
-      },
-      {
-        "sku": "W-34",
-        "title": "学生成绩统计与学科分析雷达图记录表 班主任期末分析模板 W-34",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 88,
-        "item_id": "1109796789080"
       },
       {
         "sku": "W-58",
@@ -463,8 +453,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 88,
+        "views": 90,
         "item_id": "1109814001440"
+      },
+      {
+        "sku": "W-34",
+        "title": "学生成绩统计与学科分析雷达图记录表 班主任期末分析模板 W-34",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 89,
+        "item_id": "1109796789080"
       },
       {
         "sku": "W-16",
@@ -473,7 +473,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 87,
+        "views": 88,
         "item_id": "1108652310715"
       },
       {
@@ -483,7 +483,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 87,
+        "views": 88,
         "item_id": "1109793669200"
       },
       {
@@ -493,7 +493,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 87,
+        "views": 88,
         "item_id": "1108652586227"
       },
       {
@@ -503,7 +503,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 87,
+        "views": 88,
         "item_id": "1107690599707"
       },
       {
@@ -513,7 +513,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 84,
+        "views": 85,
         "item_id": "1108652478190"
       },
       {
@@ -523,7 +523,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 84,
+        "views": 85,
         "item_id": "1110900692974"
       },
       {
@@ -533,7 +533,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 83,
+        "views": 84,
         "item_id": "1110902436848"
       },
       {
@@ -543,7 +543,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 82,
+        "views": 83,
         "item_id": "1109793225481"
       },
       {
@@ -553,7 +553,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 82,
+        "views": 83,
         "item_id": "1108650530391"
       },
       {
@@ -563,7 +563,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 81,
+        "views": 82,
         "item_id": "1107688119908"
       },
       {
@@ -573,7 +573,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 80,
+        "views": 81,
         "item_id": "1109790177675"
       }
     ]
@@ -599,11 +599,11 @@
     "unit_price_mode_a": 6.88,
     "unit_cost_wechat": 1.0,
     "wechat_platform": {
-      "online": true,
-      "approved": 17,
+      "online": false,
+      "approved": 0,
       "in_review": 0,
-      "rejected": 4,
-      "total": 21
+      "rejected": 0,
+      "total": 0
     },
     "catalog_highlights": [
       {
@@ -762,7 +762,7 @@
     "acct2_chrome_9223": true,
     "acct2_goofish": true,
     "acct2_watcher": true,
-    "wechat_cover_platform": true,
+    "wechat_cover_platform": false,
     "dashboard_18788": true
   },
   "history": [
