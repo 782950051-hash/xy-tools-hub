@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-24 20:02:34",
+  "updated_at": "2026-12-24 20:33:08",
   "summary": {
     "total_cum_revenue": 8.97,
     "today_total_revenue": 0.0,
     "total_cum_orders": 3,
     "today_total_orders": 0,
-    "total_on_sale": 66,
+    "total_on_sale": 67,
     "total_pending_ship": 0
   },
   "workstreams": [
@@ -31,16 +31,16 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-24 20:02:34"
+      "updated_at": "2026-12-24 20:33:08"
     },
     {
       "id": "line2",
       "name": "2号店红包封面",
       "shop": "红包封面大王",
       "port": 9223,
-      "status": "online",
-      "status_label": "值守同步在线",
-      "progress_text": "模式A上架 24 款 · 官方已过审 26 款 · 审核队列 1/3 槽位",
+      "status": "degraded",
+      "status_label": "登录/值守需核查",
+      "progress_text": "模式A上架 24 款 · 官方已过审 0 款 · 审核队列 0/3 槽位",
       "metrics": [
         {
           "label": "模式A在售",
@@ -48,14 +48,14 @@
         },
         {
           "label": "官方已过审",
-          "value": "26 款 (总31款)"
+          "value": "0 款 (总0款)"
         },
         {
           "label": "审核队列",
-          "value": "1/3 槽位"
+          "value": "0/3 槽位"
         }
       ],
-      "updated_at": "2026-12-24 20:02:34"
+      "updated_at": "2026-12-24 20:33:08"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-24 20:02:34"
+      "updated_at": "2026-12-24 20:33:08"
     }
   ],
   "account1": {
@@ -582,8 +582,8 @@
     "name": "2号店 · 红包封面大王",
     "xianyu_id": "xy517093684878",
     "category": "VX红包封面（模式A正版序列码 + 模式B素材定制）",
-    "online": true,
-    "source": "live_goofish",
+    "online": false,
+    "source": "offline",
     "today_revenue": 0.0,
     "today_orders": 0,
     "rev_7d": 0.0,
@@ -592,18 +592,18 @@
     "refund_amount": 0.0,
     "cum_revenue": 0.0,
     "cum_orders": 0,
-    "on_sale": 29,
+    "on_sale": 30,
     "pending_ship": 0,
     "mode_a_count": 24,
     "mode_b_count": 6,
     "unit_price_mode_a": 6.88,
     "unit_cost_wechat": 1.0,
     "wechat_platform": {
-      "online": true,
-      "approved": 26,
-      "in_review": 1,
-      "rejected": 4,
-      "total": 31
+      "online": false,
+      "approved": 0,
+      "in_review": 0,
+      "rejected": 0,
+      "total": 0
     },
     "catalog_highlights": [
       {
@@ -822,10 +822,10 @@
     "acct1_bridge_18765": true,
     "acct1_chrome_9222": false,
     "acct1_goofish": false,
-    "acct2_chrome_9223": true,
-    "acct2_goofish": true,
+    "acct2_chrome_9223": false,
+    "acct2_goofish": false,
     "acct2_watcher": true,
-    "wechat_cover_platform": true,
+    "wechat_cover_platform": false,
     "dashboard_18788": true
   },
   "history": [
