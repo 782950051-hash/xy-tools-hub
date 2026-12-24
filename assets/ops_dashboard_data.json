@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-24 11:23:33",
+  "updated_at": "2026-12-24 11:54:05",
   "summary": {
     "total_cum_revenue": 8.97,
     "today_total_revenue": 0.0,
     "total_cum_orders": 3,
     "today_total_orders": 0,
-    "total_on_sale": 64,
+    "total_on_sale": 66,
     "total_pending_ship": 0
   },
   "workstreams": [
@@ -31,7 +31,7 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-24 11:23:33"
+      "updated_at": "2026-12-24 11:54:05"
     },
     {
       "id": "line2",
@@ -40,22 +40,22 @@
       "port": 9223,
       "status": "online",
       "status_label": "值守同步在线",
-      "progress_text": "模式A上架 21 款 · 官方已过审 21 款 · 审核队列 3/3 槽位",
+      "progress_text": "模式A上架 23 款 · 官方已过审 23 款 · 审核队列 3/3 槽位",
       "metrics": [
         {
           "label": "模式A在售",
-          "value": "21 款"
+          "value": "23 款"
         },
         {
           "label": "官方已过审",
-          "value": "21 款 (总28款)"
+          "value": "23 款 (总30款)"
         },
         {
           "label": "审核队列",
           "value": "3/3 槽位"
         }
       ],
-      "updated_at": "2026-12-24 11:23:33"
+      "updated_at": "2026-12-24 11:54:05"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-24 11:23:33"
+      "updated_at": "2026-12-24 11:54:05"
     }
   ],
   "account1": {
@@ -592,18 +592,18 @@
     "refund_amount": 0.0,
     "cum_revenue": 0.0,
     "cum_orders": 0,
-    "on_sale": 27,
+    "on_sale": 29,
     "pending_ship": 0,
-    "mode_a_count": 21,
+    "mode_a_count": 23,
     "mode_b_count": 6,
     "unit_price_mode_a": 6.88,
     "unit_cost_wechat": 1.0,
     "wechat_platform": {
       "online": true,
-      "approved": 21,
+      "approved": 23,
       "in_review": 3,
       "rejected": 4,
-      "total": 28
+      "total": 30
     },
     "catalog_highlights": [
       {
@@ -749,6 +749,20 @@
       {
         "code": "RP-A21",
         "title": "粉嫩娃娃机软萌垂耳兔（静态高定）",
+        "price": 5.88,
+        "mode": "模式A·现货",
+        "status": "已过审在售"
+      },
+      {
+        "code": "RP-A22",
+        "title": "墨镜暴富柯基（静态高定）",
+        "price": 5.88,
+        "mode": "模式A·现货",
+        "status": "已过审在售"
+      },
+      {
+        "code": "RP-A23",
+        "title": "情侣平安小熊（静态高定）",
         "price": 5.88,
         "mode": "模式A·现货",
         "status": "已过审在售"
