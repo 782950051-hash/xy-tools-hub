@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-24 09:51:57",
+  "updated_at": "2026-12-24 10:53:02",
   "summary": {
     "total_cum_revenue": 8.97,
     "today_total_revenue": 0.0,
     "total_cum_orders": 3,
     "today_total_orders": 0,
-    "total_on_sale": 60,
+    "total_on_sale": 62,
     "total_pending_ship": 0
   },
   "workstreams": [
@@ -31,7 +31,7 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-24 09:51:57"
+      "updated_at": "2026-12-24 10:53:02"
     },
     {
       "id": "line2",
@@ -40,22 +40,22 @@
       "port": 9223,
       "status": "online",
       "status_label": "值守同步在线",
-      "progress_text": "模式A上架 17 款 · 官方已过审 19 款 · 审核队列 1/3 槽位",
+      "progress_text": "模式A上架 19 款 · 官方已过审 20 款 · 审核队列 2/3 槽位",
       "metrics": [
         {
           "label": "模式A在售",
-          "value": "17 款"
+          "value": "19 款"
         },
         {
           "label": "官方已过审",
-          "value": "19 款 (总24款)"
+          "value": "20 款 (总26款)"
         },
         {
           "label": "审核队列",
-          "value": "1/3 槽位"
+          "value": "2/3 槽位"
         }
       ],
-      "updated_at": "2026-12-24 09:51:57"
+      "updated_at": "2026-12-24 10:53:02"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-24 09:51:57"
+      "updated_at": "2026-12-24 10:53:02"
     }
   ],
   "account1": {
@@ -592,18 +592,18 @@
     "refund_amount": 0.0,
     "cum_revenue": 0.0,
     "cum_orders": 0,
-    "on_sale": 23,
+    "on_sale": 25,
     "pending_ship": 0,
-    "mode_a_count": 17,
+    "mode_a_count": 19,
     "mode_b_count": 6,
     "unit_price_mode_a": 6.88,
     "unit_cost_wechat": 1.0,
     "wechat_platform": {
       "online": true,
-      "approved": 19,
-      "in_review": 1,
+      "approved": 20,
+      "in_review": 2,
       "rejected": 4,
-      "total": 24
+      "total": 26
     },
     "catalog_highlights": [
       {
@@ -721,6 +721,20 @@
       {
         "code": "RP-A17",
         "title": "极光雪夜玻璃小屋（动态）",
+        "price": 6.88,
+        "mode": "模式A·现货",
+        "status": "已过审在售"
+      },
+      {
+        "code": "RP-A18",
+        "title": "祖母绿丝绒火漆印章（动态）",
+        "price": 6.88,
+        "mode": "模式A·现货",
+        "status": "已过审在售"
+      },
+      {
+        "code": "RP-A19",
+        "title": "充气琉璃福字（动态）",
         "price": 6.88,
         "mode": "模式A·现货",
         "status": "已过审在售"
