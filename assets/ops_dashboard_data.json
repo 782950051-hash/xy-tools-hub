@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-25 00:36:54",
+  "updated_at": "2026-12-25 01:06:58",
   "summary": {
-    "total_cum_revenue": 8.97,
+    "total_cum_revenue": 26.92,
     "today_total_revenue": 0.0,
-    "total_cum_orders": 3,
+    "total_cum_orders": 8,
     "today_total_orders": 0,
-    "total_on_sale": 67,
+    "total_on_sale": 66,
     "total_pending_ship": 0
   },
   "workstreams": [
@@ -14,8 +14,8 @@
       "name": "1号店虚拟品",
       "shop": "王百万的万",
       "port": 9222,
-      "status": "degraded",
-      "status_label": "部分受限/需核查",
+      "status": "online",
+      "status_label": "自动值守在线",
       "progress_text": "在售 37 个编码虚拟SKU（含 W-50..W-59 共 10 款）· 严格排除个人实物与未编码早期品",
       "metrics": [
         {
@@ -24,14 +24,14 @@
         },
         {
           "label": "累计成交",
-          "value": "3 单 / ¥8.97"
+          "value": "8 单 / ¥26.92"
         },
         {
           "label": "实物过滤",
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-25 00:36:54"
+      "updated_at": "2026-12-25 01:06:58"
     },
     {
       "id": "line2",
@@ -55,7 +55,7 @@
           "value": "0/3 槽位"
         }
       ],
-      "updated_at": "2026-12-25 00:36:54"
+      "updated_at": "2026-12-25 01:06:58"
     },
     {
       "id": "line3",
@@ -79,30 +79,30 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-25 00:36:54"
+      "updated_at": "2026-12-25 01:06:58"
     }
   ],
   "account1": {
     "name": "1号店 · 王百万的万",
     "xianyu_id": "xy923193312954",
     "category": "离线效率工具 + 网页版双渠道矩阵",
-    "online": false,
-    "source": "offline",
+    "online": true,
+    "source": "live_goofish",
     "today_revenue": 0.0,
     "today_orders": 0,
-    "rev_7d": 0.0,
-    "orders_7d": 0,
-    "refund_orders": 0,
-    "refund_amount": 0.0,
-    "cum_revenue": 8.97,
-    "cum_orders": 3,
+    "rev_7d": 6.98,
+    "orders_7d": 2,
+    "refund_orders": 2,
+    "refund_amount": 5.98,
+    "cum_revenue": 26.92,
+    "cum_orders": 8,
     "on_sale": 37,
     "virtual_sku_count": 37,
     "wave5_count": 10,
     "pending_ship": 0,
-    "views": 3516,
+    "views": 3559,
     "wants": 8,
-    "cache_ts": "2026-12-23 20:39",
+    "cache_ts": "2026-12-25 01:07",
     "top_products": [
       {
         "sku": "W-30",
@@ -111,7 +111,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 6,
-        "views": 192,
+        "views": 196,
         "item_id": "1106888932281"
       },
       {
@@ -121,7 +121,7 @@
         "sales": 1,
         "revenue": 2.99,
         "wants": 2,
-        "views": 130,
+        "views": 131,
         "item_id": "1104662106735"
       },
       {
@@ -131,18 +131,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 97,
+        "views": 98,
         "item_id": "1110912840673"
-      },
-      {
-        "sku": "W-31",
-        "title": "小学1至6年级口算题卡A4打印模板 寒假每日加减乘除练习电子资料 W-31",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 95,
-        "item_id": "1110905512725"
       },
       {
         "sku": "W-56",
@@ -151,8 +141,28 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 95,
+        "views": 97,
         "item_id": "1108672334413"
+      },
+      {
+        "sku": "W-31",
+        "title": "小学1至6年级口算题卡A4打印模板 寒假每日加减乘除练习电子资料 W-31",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 96,
+        "item_id": "1110905512725"
+      },
+      {
+        "sku": "W-59",
+        "title": "2027每周时间块与四象限任务计划手账本 治拖延症自律打印模板 W-59",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 96,
+        "item_id": "1110923984101"
       },
       {
         "sku": "W-36",
@@ -161,7 +171,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1108655114065"
       },
       {
@@ -171,7 +181,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1107697231697"
       },
       {
@@ -181,7 +191,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1107691371441"
       },
       {
@@ -191,18 +201,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1110912620024"
-      },
-      {
-        "sku": "W-54",
-        "title": "期末考前冲刺错题整理本与知识点自测卡 隐藏答案背诵打印模板 W-54",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 94,
-        "item_id": "1108672430163"
       }
     ],
     "virtual_products": [
@@ -213,7 +213,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 6,
-        "views": 192,
+        "views": 196,
         "item_id": "1106888932281"
       },
       {
@@ -223,7 +223,7 @@
         "sales": 1,
         "revenue": 2.99,
         "wants": 2,
-        "views": 130,
+        "views": 131,
         "item_id": "1104662106735"
       },
       {
@@ -233,18 +233,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 97,
+        "views": 98,
         "item_id": "1110912840673"
-      },
-      {
-        "sku": "W-31",
-        "title": "小学1至6年级口算题卡A4打印模板 寒假每日加减乘除练习电子资料 W-31",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 95,
-        "item_id": "1110905512725"
       },
       {
         "sku": "W-56",
@@ -253,8 +243,28 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 95,
+        "views": 97,
         "item_id": "1108672334413"
+      },
+      {
+        "sku": "W-31",
+        "title": "小学1至6年级口算题卡A4打印模板 寒假每日加减乘除练习电子资料 W-31",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 96,
+        "item_id": "1110905512725"
+      },
+      {
+        "sku": "W-59",
+        "title": "2027每周时间块与四象限任务计划手账本 治拖延症自律打印模板 W-59",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 96,
+        "item_id": "1110923984101"
       },
       {
         "sku": "W-36",
@@ -263,7 +273,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1108655114065"
       },
       {
@@ -273,7 +283,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1107697231697"
       },
       {
@@ -283,7 +293,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1107691371441"
       },
       {
@@ -293,7 +303,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1110912620024"
       },
       {
@@ -303,18 +313,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1108672430163"
-      },
-      {
-        "sku": "W-59",
-        "title": "2027每周时间块与四象限任务计划手账本 治拖延症自律打印模板 W-59",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 94,
-        "item_id": "1110923984101"
       },
       {
         "sku": "W2-13",
@@ -323,7 +323,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 94,
+        "views": 95,
         "item_id": "1108662530345"
       },
       {
@@ -333,7 +333,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 93,
+        "views": 94,
         "item_id": "1110912740345"
       },
       {
@@ -343,7 +343,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 93,
+        "views": 94,
         "item_id": "1108661818311"
       },
       {
@@ -353,7 +353,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 93,
+        "views": 94,
         "item_id": "1110912876339"
       },
       {
@@ -363,7 +363,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 93,
+        "views": 94,
         "item_id": "1109813421263"
       },
       {
@@ -373,7 +373,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 93,
+        "views": 94,
         "item_id": "1110923104326"
       },
       {
@@ -383,7 +383,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1108661750195"
       },
       {
@@ -393,7 +393,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1109793189780"
       },
       {
@@ -403,7 +403,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1108661414432"
       },
       {
@@ -413,7 +413,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1107707747256"
       },
       {
@@ -423,7 +423,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1107707815105"
       },
       {
@@ -433,7 +433,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1108672606060"
       },
       {
@@ -443,7 +443,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1108672458700"
       },
       {
@@ -453,7 +453,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 92,
+        "views": 93,
         "item_id": "1109814001440"
       },
       {
@@ -463,7 +463,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 91,
+        "views": 92,
         "item_id": "1109796789080"
       },
       {
@@ -473,7 +473,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 90,
+        "views": 91,
         "item_id": "1108652310715"
       },
       {
@@ -483,7 +483,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 90,
+        "views": 91,
         "item_id": "1109793669200"
       },
       {
@@ -493,7 +493,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 90,
+        "views": 91,
         "item_id": "1108652586227"
       },
       {
@@ -503,7 +503,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 90,
+        "views": 91,
         "item_id": "1107690599707"
       },
       {
@@ -513,7 +513,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 87,
+        "views": 88,
         "item_id": "1108652478190"
       },
       {
@@ -523,7 +523,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 87,
+        "views": 88,
         "item_id": "1110900692974"
       },
       {
@@ -533,7 +533,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 86,
+        "views": 87,
         "item_id": "1110902436848"
       },
       {
@@ -543,7 +543,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 85,
+        "views": 86,
         "item_id": "1109793225481"
       },
       {
@@ -553,7 +553,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 85,
+        "views": 86,
         "item_id": "1108650530391"
       },
       {
@@ -563,7 +563,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 84,
+        "views": 85,
         "item_id": "1107688119908"
       },
       {
@@ -573,7 +573,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 83,
+        "views": 85,
         "item_id": "1109790177675"
       }
     ]
@@ -582,8 +582,8 @@
     "name": "2号店 · 红包封面大王",
     "xianyu_id": "xy517093684878",
     "category": "VX红包封面（模式A正版序列码 + 模式B素材定制）",
-    "online": false,
-    "source": "offline",
+    "online": true,
+    "source": "live_goofish",
     "today_revenue": 0.0,
     "today_orders": 0,
     "rev_7d": 0.0,
@@ -592,7 +592,7 @@
     "refund_amount": 0.0,
     "cum_revenue": 0.0,
     "cum_orders": 0,
-    "on_sale": 30,
+    "on_sale": 29,
     "pending_ship": 0,
     "mode_a_count": 24,
     "mode_b_count": 6,
@@ -820,10 +820,10 @@
   },
   "health": {
     "acct1_bridge_18765": true,
-    "acct1_chrome_9222": false,
-    "acct1_goofish": false,
-    "acct2_chrome_9223": false,
-    "acct2_goofish": false,
+    "acct1_chrome_9222": true,
+    "acct1_goofish": true,
+    "acct2_chrome_9223": true,
+    "acct2_goofish": true,
     "acct2_watcher": true,
     "wechat_cover_platform": false,
     "dashboard_18788": true
@@ -913,8 +913,8 @@
       "date": "2026-12-25",
       "a1_rev": 0.0,
       "a2_rev": 0.0,
-      "total_cum_rev": 8.97,
-      "a1_cum_rev": 8.97,
+      "total_cum_rev": 26.92,
+      "a1_cum_rev": 26.92,
       "a2_cum_rev": 0.0
     }
   ]
