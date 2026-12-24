@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 11:54:05",
+  "updated_at": "2026-12-24 12:24:36",
   "summary": {
     "total_cum_revenue": 8.97,
     "today_total_revenue": 0.0,
@@ -31,7 +31,7 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-24 11:54:05"
+      "updated_at": "2026-12-24 12:24:36"
     },
     {
       "id": "line2",
@@ -40,7 +40,7 @@
       "port": 9223,
       "status": "online",
       "status_label": "值守同步在线",
-      "progress_text": "模式A上架 23 款 · 官方已过审 23 款 · 审核队列 3/3 槽位",
+      "progress_text": "模式A上架 23 款 · 官方已过审 24 款 · 审核队列 2/3 槽位",
       "metrics": [
         {
           "label": "模式A在售",
@@ -48,14 +48,14 @@
         },
         {
           "label": "官方已过审",
-          "value": "23 款 (总30款)"
+          "value": "24 款 (总30款)"
         },
         {
           "label": "审核队列",
-          "value": "3/3 槽位"
+          "value": "2/3 槽位"
         }
       ],
-      "updated_at": "2026-12-24 11:54:05"
+      "updated_at": "2026-12-24 12:24:36"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-24 11:54:05"
+      "updated_at": "2026-12-24 12:24:36"
     }
   ],
   "account1": {
@@ -600,8 +600,8 @@
     "unit_cost_wechat": 1.0,
     "wechat_platform": {
       "online": true,
-      "approved": 23,
-      "in_review": 3,
+      "approved": 24,
+      "in_review": 2,
       "rejected": 4,
       "total": 30
     },
