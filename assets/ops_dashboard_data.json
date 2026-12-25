@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25 17:58:14",
+  "updated_at": "2026-12-25 18:30:31",
   "summary": {
     "total_cum_revenue": 26.92,
     "today_total_revenue": 0.0,
@@ -31,7 +31,7 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-25 17:58:14"
+      "updated_at": "2026-12-25 18:30:31"
     },
     {
       "id": "line2",
@@ -55,7 +55,7 @@
           "value": "0/3 槽位"
         }
       ],
-      "updated_at": "2026-12-25 17:58:14"
+      "updated_at": "2026-12-25 18:30:31"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-25 17:58:14"
+      "updated_at": "2026-12-25 18:30:31"
     }
   ],
   "account1": {
@@ -100,9 +100,9 @@
     "virtual_sku_count": 37,
     "wave5_count": 10,
     "pending_ship": 0,
-    "views": 4748,
-    "wants": 8,
-    "cache_ts": "2026-12-25 18:00",
+    "views": 3304,
+    "wants": 0,
+    "cache_ts": "2026-12-25 18:41",
     "top_products": [
       {
         "sku": "W-30",
@@ -110,8 +110,8 @@
         "price": 2.99,
         "sales": 2,
         "revenue": 5.98,
-        "wants": 6,
-        "views": 227,
+        "wants": 0,
+        "views": 0,
         "item_id": "1106888932281"
       },
       {
@@ -120,8 +120,8 @@
         "price": 2.99,
         "sales": 1,
         "revenue": 2.99,
-        "wants": 2,
-        "views": 164,
+        "wants": 0,
+        "views": 0,
         "item_id": "1104662106735"
       },
       {
@@ -131,7 +131,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 130,
+        "views": 131,
         "item_id": "1108672334413"
       },
       {
@@ -141,7 +141,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 130,
+        "views": 131,
         "item_id": "1110912840673"
       },
       {
@@ -151,7 +151,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 128,
+        "views": 129,
         "item_id": "1110905512725"
       },
       {
@@ -161,7 +161,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 128,
+        "views": 129,
         "item_id": "1107697231697"
       },
       {
@@ -171,7 +171,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 128,
+        "views": 129,
         "item_id": "1110923984101"
       },
       {
@@ -181,7 +181,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 127,
+        "views": 128,
         "item_id": "1108655114065"
       },
       {
@@ -191,7 +191,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 127,
+        "views": 128,
         "item_id": "1107691371441"
       },
       {
@@ -201,7 +201,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 127,
+        "views": 128,
         "item_id": "1110912620024"
       }
     ],
@@ -212,8 +212,8 @@
         "price": 2.99,
         "sales": 2,
         "revenue": 5.98,
-        "wants": 6,
-        "views": 227,
+        "wants": 0,
+        "views": 0,
         "item_id": "1106888932281"
       },
       {
@@ -222,8 +222,8 @@
         "price": 2.99,
         "sales": 1,
         "revenue": 2.99,
-        "wants": 2,
-        "views": 164,
+        "wants": 0,
+        "views": 0,
         "item_id": "1104662106735"
       },
       {
@@ -233,7 +233,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 130,
+        "views": 131,
         "item_id": "1108672334413"
       },
       {
@@ -243,7 +243,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 130,
+        "views": 131,
         "item_id": "1110912840673"
       },
       {
@@ -253,7 +253,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 128,
+        "views": 129,
         "item_id": "1110905512725"
       },
       {
@@ -263,7 +263,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 128,
+        "views": 129,
         "item_id": "1107697231697"
       },
       {
@@ -273,7 +273,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 128,
+        "views": 129,
         "item_id": "1110923984101"
       },
       {
@@ -283,7 +283,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 127,
+        "views": 128,
         "item_id": "1108655114065"
       },
       {
@@ -293,7 +293,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 127,
+        "views": 128,
         "item_id": "1107691371441"
       },
       {
@@ -303,7 +303,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 127,
+        "views": 128,
         "item_id": "1110912620024"
       },
       {
@@ -313,7 +313,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 127,
+        "views": 128,
         "item_id": "1108672430163"
       },
       {
@@ -323,7 +323,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 127,
+        "views": 128,
         "item_id": "1108662530345"
       },
       {
@@ -333,7 +333,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 126,
+        "views": 127,
         "item_id": "1110912740345"
       },
       {
@@ -343,18 +343,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 126,
+        "views": 127,
         "item_id": "1108661818311"
-      },
-      {
-        "sku": "W-26",
-        "title": "跨境电商多币种利润定价测算表 亚马逊TikTok选品核算电子资料 W-26",
-        "price": 3.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 126,
-        "item_id": "1109793189780"
       },
       {
         "sku": "W-40",
@@ -363,7 +353,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 126,
+        "views": 127,
         "item_id": "1110912876339"
       },
       {
@@ -373,7 +363,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 126,
+        "views": 127,
         "item_id": "1109813421263"
       },
       {
@@ -383,7 +373,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 126,
+        "views": 127,
         "item_id": "1110923104326"
       },
       {
@@ -393,7 +383,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 126,
+        "views": 127,
         "item_id": "1107707815105"
       },
       {
@@ -403,7 +393,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 125,
+        "views": 126,
         "item_id": "1108661750195"
       },
       {
@@ -413,7 +403,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 125,
+        "views": 126,
         "item_id": "1108661414432"
       },
       {
@@ -423,7 +413,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 125,
+        "views": 126,
         "item_id": "1107707747256"
       },
       {
@@ -433,7 +423,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 125,
+        "views": 126,
         "item_id": "1108672606060"
       },
       {
@@ -443,7 +433,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 125,
+        "views": 126,
         "item_id": "1108672458700"
       },
       {
@@ -453,7 +443,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 125,
+        "views": 126,
         "item_id": "1109814001440"
       },
       {
@@ -463,7 +453,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 124,
+        "views": 125,
         "item_id": "1109796789080"
       },
       {
@@ -473,7 +463,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 123,
+        "views": 124,
         "item_id": "1108652310715"
       },
       {
@@ -483,18 +473,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 123,
+        "views": 124,
         "item_id": "1109793669200"
-      },
-      {
-        "sku": "W-19",
-        "title": "个人资产负债表与FIRE财务自由模拟Excel模板 年度理财规划电子表格 W-19",
-        "price": 3.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 123,
-        "item_id": "1108652586227"
       },
       {
         "sku": "W-44",
@@ -503,18 +483,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 123,
+        "views": 124,
         "item_id": "1107690599707"
-      },
-      {
-        "sku": "W-42",
-        "title": "工牌桌签姓名牌A4批量排版模板 会议席位卡胸牌一键制作打印电子资料 W-42",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 122,
-        "item_id": "1110900692974"
       },
       {
         "sku": "W-15",
@@ -523,38 +493,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 120,
+        "views": 0,
         "item_id": "1108652478190"
       },
       {
-        "sku": "W-21",
-        "title": "宠物自制鲜食钙磷比配比计算表 猫饭狗饭营养搭配电子资料 W-21",
-        "price": 2.99,
+        "sku": "W-19",
+        "title": "个人资产负债表与FIRE财务自由模拟Excel模板 年度理财规划电子表格 W-19",
+        "price": 3.99,
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 119,
-        "item_id": "1110902436848"
-      },
-      {
-        "sku": "W-30",
-        "title": "祝福与纪念日高清PNG贺卡电子模板 生日节日表白卡片制作资料 W-30",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 118,
-        "item_id": "1109793225481"
-      },
-      {
-        "sku": "W-49",
-        "title": "个人习惯打卡与2027年度目标复盘表 365天热力图平衡轮电子资料 W-49",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 118,
-        "item_id": "1108650530391"
+        "views": 0,
+        "item_id": "1108652586227"
       },
       {
         "sku": "W-20",
@@ -563,8 +513,48 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 117,
+        "views": 0,
         "item_id": "1107688119908"
+      },
+      {
+        "sku": "W-21",
+        "title": "宠物自制鲜食钙磷比配比计算表 猫饭狗饭营养搭配电子资料 W-21",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 0,
+        "item_id": "1110902436848"
+      },
+      {
+        "sku": "W-26",
+        "title": "跨境电商多币种利润定价测算表 亚马逊TikTok选品核算电子资料 W-26",
+        "price": 3.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 0,
+        "item_id": "1109793189780"
+      },
+      {
+        "sku": "W-30",
+        "title": "祝福与纪念日高清PNG贺卡电子模板 生日节日表白卡片制作资料 W-30",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 0,
+        "item_id": "1109793225481"
+      },
+      {
+        "sku": "W-42",
+        "title": "工牌桌签姓名牌A4批量排版模板 会议席位卡胸牌一键制作打印电子资料 W-42",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 0,
+        "item_id": "1110900692974"
       },
       {
         "sku": "W-43",
@@ -573,8 +563,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 116,
+        "views": 0,
         "item_id": "1109790177675"
+      },
+      {
+        "sku": "W-49",
+        "title": "个人习惯打卡与2027年度目标复盘表 365天热力图平衡轮电子资料 W-49",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 0,
+        "item_id": "1108650530391"
       }
     ]
   },
