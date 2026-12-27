@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-27 23:23:47",
+  "updated_at": "2026-12-27 23:55:15",
   "summary": {
     "total_cum_revenue": 26.92,
     "today_total_revenue": 0.0,
     "total_cum_orders": 8,
     "today_total_orders": 0,
-    "total_on_sale": 79,
+    "total_on_sale": 72,
     "total_pending_ship": 0
   },
   "workstreams": [
@@ -16,11 +16,11 @@
       "port": 9222,
       "status": "online",
       "status_label": "自动值守在线",
-      "progress_text": "在售 37 个编码虚拟SKU（含 W-50..W-59 共 10 款）· 严格排除个人实物与未编码早期品",
+      "progress_text": "在售 39 个编码虚拟SKU（含 W-50..W-59 共 10 款）· 严格排除个人实物与未编码早期品",
       "metrics": [
         {
           "label": "在售虚拟SKU",
-          "value": "37 款 (含 W-50..59 10款)"
+          "value": "39 款 (含 W-50..59 10款)"
         },
         {
           "label": "累计成交",
@@ -31,16 +31,16 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-27 23:23:47"
+      "updated_at": "2026-12-27 23:55:15"
     },
     {
       "id": "line2",
       "name": "2号店红包封面",
       "shop": "红包封面大王",
       "port": 9223,
-      "status": "degraded",
-      "status_label": "登录/值守需核查",
-      "progress_text": "模式A上架 36 款 · 官方已过审 0 款 · 审核队列 0/3 槽位",
+      "status": "online",
+      "status_label": "值守同步在线",
+      "progress_text": "模式A上架 36 款 · 官方已过审 39 款 · 审核队列 0/3 槽位",
       "metrics": [
         {
           "label": "模式A在售",
@@ -48,14 +48,14 @@
         },
         {
           "label": "官方已过审",
-          "value": "0 款 (总0款)"
+          "value": "39 款 (总43款)"
         },
         {
           "label": "审核队列",
           "value": "0/3 槽位"
         }
       ],
-      "updated_at": "2026-12-27 23:23:47"
+      "updated_at": "2026-12-27 23:55:15"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-27 23:23:47"
+      "updated_at": "2026-12-27 23:55:15"
     }
   ],
   "account1": {
@@ -90,19 +90,19 @@
     "source": "live_goofish",
     "today_revenue": 0.0,
     "today_orders": 0,
-    "rev_7d": 6.98,
-    "orders_7d": 2,
+    "rev_7d": 0.0,
+    "orders_7d": 0,
     "refund_orders": 2,
     "refund_amount": 5.98,
     "cum_revenue": 26.92,
     "cum_orders": 8,
-    "on_sale": 37,
-    "virtual_sku_count": 37,
+    "on_sale": 39,
+    "virtual_sku_count": 39,
     "wave5_count": 10,
     "pending_ship": 0,
-    "views": 8348,
+    "views": 8394,
     "wants": 9,
-    "cache_ts": "2026-12-27 23:24",
+    "cache_ts": "2026-12-28 00:00",
     "top_products": [
       {
         "sku": "W-30",
@@ -111,7 +111,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 6,
-        "views": 320,
+        "views": 321,
         "item_id": "1106888932281"
       },
       {
@@ -121,7 +121,7 @@
         "sales": 1,
         "revenue": 2.99,
         "wants": 3,
-        "views": 256,
+        "views": 257,
         "item_id": "1104662106735"
       },
       {
@@ -131,7 +131,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 231,
+        "views": 232,
         "item_id": "1110923984101"
       },
       {
@@ -141,7 +141,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 228,
+        "views": 229,
         "item_id": "1108672334413"
       },
       {
@@ -151,7 +151,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 228,
+        "views": 229,
         "item_id": "1110912840673"
       },
       {
@@ -161,7 +161,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 227,
+        "views": 228,
         "item_id": "1108655114065"
       },
       {
@@ -171,7 +171,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 227,
+        "views": 228,
         "item_id": "1110912620024"
       },
       {
@@ -181,7 +181,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 227,
+        "views": 228,
         "item_id": "1108672430163"
       },
       {
@@ -191,7 +191,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 226,
+        "views": 227,
         "item_id": "1110905512725"
       },
       {
@@ -201,7 +201,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 226,
+        "views": 227,
         "item_id": "1107697231697"
       }
     ],
@@ -213,7 +213,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 6,
-        "views": 320,
+        "views": 321,
         "item_id": "1106888932281"
       },
       {
@@ -223,7 +223,7 @@
         "sales": 1,
         "revenue": 2.99,
         "wants": 3,
-        "views": 256,
+        "views": 257,
         "item_id": "1104662106735"
       },
       {
@@ -233,7 +233,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 231,
+        "views": 232,
         "item_id": "1110923984101"
       },
       {
@@ -243,7 +243,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 228,
+        "views": 229,
         "item_id": "1108672334413"
       },
       {
@@ -253,7 +253,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 228,
+        "views": 229,
         "item_id": "1110912840673"
       },
       {
@@ -263,7 +263,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 227,
+        "views": 228,
         "item_id": "1108655114065"
       },
       {
@@ -273,7 +273,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 227,
+        "views": 228,
         "item_id": "1110912620024"
       },
       {
@@ -283,7 +283,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 227,
+        "views": 228,
         "item_id": "1108672430163"
       },
       {
@@ -293,7 +293,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 226,
+        "views": 227,
         "item_id": "1110905512725"
       },
       {
@@ -303,7 +303,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 226,
+        "views": 227,
         "item_id": "1107697231697"
       },
       {
@@ -313,7 +313,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 226,
+        "views": 227,
         "item_id": "1110923104326"
       },
       {
@@ -323,7 +323,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 225,
+        "views": 226,
         "item_id": "1107691371441"
       },
       {
@@ -333,8 +333,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 225,
+        "views": 226,
         "item_id": "1108672606060"
+      },
+      {
+        "sku": "W-57",
+        "title": "2027攒钱挑战365天存钱罐与52周打卡表 存钱记账本A4打印模板 W-57",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 226,
+        "item_id": "1108672458700"
       },
       {
         "sku": "W2-13",
@@ -343,7 +353,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 225,
+        "views": 226,
         "item_id": "1108662530345"
       },
       {
@@ -353,7 +363,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 224,
+        "views": 225,
         "item_id": "1110912740345"
       },
       {
@@ -363,7 +373,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 224,
+        "views": 225,
         "item_id": "1108661818311"
       },
       {
@@ -373,7 +383,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 224,
+        "views": 225,
         "item_id": "1110912876339"
       },
       {
@@ -383,7 +393,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 224,
+        "views": 225,
         "item_id": "1109813421263"
       },
       {
@@ -393,18 +403,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 224,
+        "views": 225,
         "item_id": "1107707815105"
-      },
-      {
-        "sku": "W-57",
-        "title": "2027攒钱挑战365天存钱罐与52周打卡表 存钱记账本A4打印模板 W-57",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 224,
-        "item_id": "1108672458700"
       },
       {
         "sku": "W-18",
@@ -413,7 +413,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 223,
+        "views": 224,
         "item_id": "1108661750195"
       },
       {
@@ -423,8 +423,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 223,
+        "views": 224,
         "item_id": "1108661414432"
+      },
+      {
+        "sku": "W-34",
+        "title": "学生成绩统计与学科分析雷达图记录表 班主任期末分析模板 W-34",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 224,
+        "item_id": "1109796789080"
       },
       {
         "sku": "W-52",
@@ -433,7 +443,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 223,
+        "views": 224,
         "item_id": "1107707747256"
       },
       {
@@ -443,18 +453,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 223,
+        "views": 224,
         "item_id": "1109814001440"
-      },
-      {
-        "sku": "W-34",
-        "title": "学生成绩统计与学科分析雷达图记录表 班主任期末分析模板 W-34",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 222,
-        "item_id": "1109796789080"
       },
       {
         "sku": "W-26",
@@ -463,7 +463,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 221,
+        "views": 223,
         "item_id": "1109793189780"
       },
       {
@@ -473,7 +473,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 220,
+        "views": 221,
         "item_id": "1108652310715"
       },
       {
@@ -483,7 +483,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 220,
+        "views": 221,
         "item_id": "1109793669200"
       },
       {
@@ -493,7 +493,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 220,
+        "views": 221,
         "item_id": "1107690599707"
       },
       {
@@ -503,7 +503,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 218,
+        "views": 219,
         "item_id": "1108652586227"
       },
       {
@@ -513,7 +513,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 217,
+        "views": 218,
         "item_id": "1110900692974"
       },
       {
@@ -523,7 +523,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 216,
+        "views": 217,
         "item_id": "1108652478190"
       },
       {
@@ -533,7 +533,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 215,
+        "views": 216,
         "item_id": "1110902436848"
       },
       {
@@ -543,7 +543,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 213,
+        "views": 214,
         "item_id": "1109793225481"
       },
       {
@@ -553,7 +553,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 212,
+        "views": 213,
         "item_id": "1107688119908"
       },
       {
@@ -563,7 +563,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 212,
+        "views": 213,
         "item_id": "1108650530391"
       },
       {
@@ -573,8 +573,28 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 209,
+        "views": 210,
         "item_id": "1109790177675"
+      },
+      {
+        "sku": "W-04",
+        "title": "2027年底盘点进销存台账记账本 货品出入库流水自动核算记录",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 3,
+        "item_id": "1111792645145"
+      },
+      {
+        "sku": "W2-12",
+        "title": "2027年底收租水电费结算记账本 每月明细对账记录表打印模板",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 3,
+        "item_id": "1109679535520"
       }
     ]
   },
@@ -582,8 +602,8 @@
     "name": "2号店 · 红包封面大王",
     "xianyu_id": "xy517093684878",
     "category": "VX红包封面（模式A正版序列码 + 模式B素材定制）",
-    "online": false,
-    "source": "offline",
+    "online": true,
+    "source": "live_goofish",
     "today_revenue": 0.0,
     "today_orders": 0,
     "rev_7d": 0.0,
@@ -592,18 +612,18 @@
     "refund_amount": 0.0,
     "cum_revenue": 0.0,
     "cum_orders": 0,
-    "on_sale": 42,
+    "on_sale": 33,
     "pending_ship": 0,
     "mode_a_count": 36,
     "mode_b_count": 6,
     "unit_price_mode_a": 6.88,
     "unit_cost_wechat": 1.0,
     "wechat_platform": {
-      "online": false,
-      "approved": 0,
+      "online": true,
+      "approved": 39,
       "in_review": 0,
-      "rejected": 0,
-      "total": 0
+      "rejected": 4,
+      "total": 43
     },
     "catalog_highlights": [
       {
@@ -906,10 +926,10 @@
     "acct1_bridge_18765": true,
     "acct1_chrome_9222": true,
     "acct1_goofish": true,
-    "acct2_chrome_9223": false,
-    "acct2_goofish": false,
+    "acct2_chrome_9223": true,
+    "acct2_goofish": true,
     "acct2_watcher": true,
-    "wechat_cover_platform": false,
+    "wechat_cover_platform": true,
     "dashboard_18788": true
   },
   "history": [
