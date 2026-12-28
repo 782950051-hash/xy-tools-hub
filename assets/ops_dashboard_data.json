@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-29 04:11:46",
+  "updated_at": "2026-12-29 04:43:15",
   "summary": {
-    "total_cum_revenue": 29.91,
+    "total_cum_revenue": 11.96,
     "today_total_revenue": 0.0,
-    "total_cum_orders": 9,
+    "total_cum_orders": 4,
     "today_total_orders": 0,
     "total_on_sale": 87,
     "total_pending_ship": 0
@@ -14,8 +14,8 @@
       "name": "1号店虚拟品",
       "shop": "王百万的万",
       "port": 9222,
-      "status": "online",
-      "status_label": "自动值守在线",
+      "status": "degraded",
+      "status_label": "部分受限/需核查",
       "progress_text": "在售 40 个编码虚拟SKU（含 W-50..W-59 共 10 款）· 严格排除个人实物与未编码早期品",
       "metrics": [
         {
@@ -24,14 +24,14 @@
         },
         {
           "label": "累计成交",
-          "value": "9 单 / ¥29.91"
+          "value": "4 单 / ¥11.96"
         },
         {
           "label": "实物过滤",
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-29 04:11:46"
+      "updated_at": "2026-12-29 04:43:15"
     },
     {
       "id": "line2",
@@ -55,7 +55,7 @@
           "value": "0/3 槽位"
         }
       ],
-      "updated_at": "2026-12-29 04:11:46"
+      "updated_at": "2026-12-29 04:43:15"
     },
     {
       "id": "line3",
@@ -79,30 +79,30 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-29 04:11:46"
+      "updated_at": "2026-12-29 04:43:15"
     }
   ],
   "account1": {
     "name": "1号店 · 王百万的万",
     "xianyu_id": "xy923193312954",
     "category": "离线效率工具 + 网页版双渠道矩阵",
-    "online": true,
-    "source": "live_goofish",
+    "online": false,
+    "source": "login_required",
     "today_revenue": 0.0,
     "today_orders": 0,
-    "rev_7d": 2.99,
-    "orders_7d": 1,
-    "refund_orders": 2,
-    "refund_amount": 5.98,
-    "cum_revenue": 29.91,
-    "cum_orders": 9,
+    "rev_7d": 0.0,
+    "orders_7d": 0,
+    "refund_orders": 0,
+    "refund_amount": 0.0,
+    "cum_revenue": 11.96,
+    "cum_orders": 4,
     "on_sale": 40,
     "virtual_sku_count": 40,
     "wave5_count": 10,
     "pending_ship": 0,
-    "views": 10056,
+    "views": 10096,
     "wants": 9,
-    "cache_ts": "2026-12-29 04:13",
+    "cache_ts": "2026-12-29 04:47",
     "top_products": [
       {
         "sku": "W-30",
@@ -111,7 +111,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 6,
-        "views": 352,
+        "views": 353,
         "item_id": "1106888932281"
       },
       {
@@ -121,7 +121,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 3,
-        "views": 286,
+        "views": 287,
         "item_id": "1104662106735"
       },
       {
@@ -131,7 +131,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 276,
+        "views": 277,
         "item_id": "1110923984101"
       },
       {
@@ -141,7 +141,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 275,
+        "views": 276,
         "item_id": "1110912840673"
       },
       {
@@ -151,7 +151,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 274,
+        "views": 275,
         "item_id": "1108655114065"
       },
       {
@@ -161,7 +161,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 272,
+        "views": 273,
         "item_id": "1110912620024"
       },
       {
@@ -171,7 +171,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 272,
+        "views": 273,
         "item_id": "1108672334413"
       },
       {
@@ -181,7 +181,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 271,
+        "views": 272,
         "item_id": "1110905512725"
       },
       {
@@ -191,7 +191,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 271,
+        "views": 272,
         "item_id": "1108672430163"
       },
       {
@@ -201,7 +201,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 271,
+        "views": 272,
         "item_id": "1108672606060"
       }
     ],
@@ -213,7 +213,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 6,
-        "views": 352,
+        "views": 353,
         "item_id": "1106888932281"
       },
       {
@@ -223,7 +223,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 3,
-        "views": 286,
+        "views": 287,
         "item_id": "1104662106735"
       },
       {
@@ -233,7 +233,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 276,
+        "views": 277,
         "item_id": "1110923984101"
       },
       {
@@ -243,7 +243,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 275,
+        "views": 276,
         "item_id": "1110912840673"
       },
       {
@@ -253,7 +253,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 274,
+        "views": 275,
         "item_id": "1108655114065"
       },
       {
@@ -263,7 +263,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 272,
+        "views": 273,
         "item_id": "1110912620024"
       },
       {
@@ -273,7 +273,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 272,
+        "views": 273,
         "item_id": "1108672334413"
       },
       {
@@ -283,7 +283,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 271,
+        "views": 272,
         "item_id": "1110905512725"
       },
       {
@@ -293,7 +293,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 271,
+        "views": 272,
         "item_id": "1108672430163"
       },
       {
@@ -303,7 +303,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 271,
+        "views": 272,
         "item_id": "1108672606060"
       },
       {
@@ -313,7 +313,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 270,
+        "views": 271,
         "item_id": "1107697231697"
       },
       {
@@ -323,7 +323,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 270,
+        "views": 271,
         "item_id": "1110923104326"
       },
       {
@@ -333,7 +333,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 269,
+        "views": 270,
         "item_id": "1110912876339"
       },
       {
@@ -343,7 +343,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 269,
+        "views": 270,
         "item_id": "1107691371441"
       },
       {
@@ -353,7 +353,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 269,
+        "views": 270,
         "item_id": "1108672458700"
       },
       {
@@ -363,7 +363,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 269,
+        "views": 270,
         "item_id": "1108662530345"
       },
       {
@@ -373,7 +373,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 268,
+        "views": 269,
         "item_id": "1110912740345"
       },
       {
@@ -383,7 +383,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 268,
+        "views": 269,
         "item_id": "1108661818311"
       },
       {
@@ -393,7 +393,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 268,
+        "views": 269,
         "item_id": "1109813421263"
       },
       {
@@ -403,7 +403,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 268,
+        "views": 269,
         "item_id": "1107707815105"
       },
       {
@@ -413,7 +413,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 268,
+        "views": 269,
         "item_id": "1109814001440"
       },
       {
@@ -423,7 +423,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 267,
+        "views": 268,
         "item_id": "1108661750195"
       },
       {
@@ -433,7 +433,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 267,
+        "views": 268,
         "item_id": "1108661414432"
       },
       {
@@ -443,7 +443,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 267,
+        "views": 268,
         "item_id": "1109796789080"
       },
       {
@@ -453,7 +453,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 267,
+        "views": 268,
         "item_id": "1107707747256"
       },
       {
@@ -463,7 +463,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 263,
+        "views": 264,
         "item_id": "1108652310715"
       },
       {
@@ -473,7 +473,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 263,
+        "views": 264,
         "item_id": "1107690599707"
       },
       {
@@ -483,7 +483,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 262,
+        "views": 263,
         "item_id": "1109793189780"
       },
       {
@@ -493,7 +493,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 260,
+        "views": 261,
         "item_id": "1109793669200"
       },
       {
@@ -503,7 +503,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 258,
+        "views": 259,
         "item_id": "1108652586227"
       },
       {
@@ -513,7 +513,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 256,
+        "views": 257,
         "item_id": "1108652478190"
       },
       {
@@ -523,7 +523,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 256,
+        "views": 257,
         "item_id": "1110902436848"
       },
       {
@@ -533,7 +533,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 256,
+        "views": 257,
         "item_id": "1110900692974"
       },
       {
@@ -543,7 +543,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 251,
+        "views": 252,
         "item_id": "1109793225481"
       },
       {
@@ -553,7 +553,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 250,
+        "views": 251,
         "item_id": "1107688119908"
       },
       {
@@ -563,7 +563,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 249,
+        "views": 250,
         "item_id": "1108650530391"
       },
       {
@@ -573,7 +573,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 245,
+        "views": 246,
         "item_id": "1109790177675"
       },
       {
@@ -583,7 +583,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 48,
+        "views": 49,
         "item_id": "1109679983414"
       },
       {
@@ -593,7 +593,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 48,
+        "views": 49,
         "item_id": "1111792645145"
       },
       {
@@ -603,7 +603,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 47,
+        "views": 48,
         "item_id": "1109679535520"
       }
     ]
@@ -970,7 +970,7 @@
   "health": {
     "acct1_bridge_18765": true,
     "acct1_chrome_9222": true,
-    "acct1_goofish": true,
+    "acct1_goofish": false,
     "acct2_chrome_9223": true,
     "acct2_goofish": false,
     "acct2_watcher": true,
@@ -1094,8 +1094,8 @@
       "date": "2026-12-29",
       "a1_rev": 0.0,
       "a2_rev": 0.0,
-      "total_cum_rev": 29.91,
-      "a1_cum_rev": 29.91,
+      "total_cum_rev": 11.96,
+      "a1_cum_rev": 11.96,
       "a2_cum_rev": 0.0
     }
   ]
