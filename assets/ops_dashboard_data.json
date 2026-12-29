@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 17:51:32",
+  "updated_at": "2026-12-29 18:36:12",
   "summary": {
     "total_cum_revenue": 29.91,
     "today_total_revenue": 0.0,
@@ -31,7 +31,7 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-29 17:51:32"
+      "updated_at": "2026-12-29 18:36:12"
     },
     {
       "id": "line2",
@@ -55,7 +55,7 @@
           "value": "0/3 槽位"
         }
       ],
-      "updated_at": "2026-12-29 17:51:32"
+      "updated_at": "2026-12-29 18:36:12"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-29 17:51:32"
+      "updated_at": "2026-12-29 18:36:12"
     }
   ],
   "account1": {
@@ -100,29 +100,29 @@
     "virtual_sku_count": 40,
     "wave5_count": 10,
     "pending_ship": 0,
-    "views": 6092,
-    "wants": 0,
-    "cache_ts": "2026-12-29 18:05",
+    "views": 11006,
+    "wants": 9,
+    "cache_ts": "2026-12-29 18:37",
     "top_products": [
-      {
-        "sku": "W-22",
-        "title": "宝宝辅食排敏100种食材打卡与每日喂养记录仪",
-        "price": 2.99,
-        "sales": 2,
-        "revenue": 5.98,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1104662106735"
-      },
       {
         "sku": "W-30",
         "title": "祝福与纪念日卡片生成器高清PNG贺卡",
         "price": 2.99,
         "sales": 2,
         "revenue": 5.98,
-        "wants": 0,
-        "views": 0,
+        "wants": 6,
+        "views": 369,
         "item_id": "1106888932281"
+      },
+      {
+        "sku": "W-22",
+        "title": "宝宝辅食排敏100种食材打卡与每日喂养记录仪",
+        "price": 2.99,
+        "sales": 2,
+        "revenue": 5.98,
+        "wants": 3,
+        "views": 304,
+        "item_id": "1104662106735"
       },
       {
         "sku": "W-59",
@@ -131,7 +131,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 301,
+        "views": 302,
         "item_id": "1110923984101"
       },
       {
@@ -141,7 +141,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 299,
+        "views": 300,
         "item_id": "1110912840673"
       },
       {
@@ -151,8 +151,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 298,
+        "views": 299,
         "item_id": "1110912620024"
+      },
+      {
+        "sku": "W-36",
+        "title": "考公考研倒计时与每日计划表 番茄钟学习热力图电子资料 W-36",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 298,
+        "item_id": "1108655114065"
       },
       {
         "sku": "W-54",
@@ -161,7 +171,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 296,
+        "views": 297,
         "item_id": "1108672430163"
       },
       {
@@ -171,7 +181,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 296,
+        "views": 297,
         "item_id": "1108672334413"
       },
       {
@@ -181,50 +191,40 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 295,
+        "views": 296,
         "item_id": "1108672606060"
       },
       {
-        "sku": "W-37",
-        "title": "家庭月度收支记账本与年度预算看板 2027年终财务规划记录模板 W-37",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 294,
-        "item_id": "1107697231697"
-      },
-      {
-        "sku": "W-51",
-        "title": "2027元旦跨年倒计时与新年愿望签海报卡片模板 高清朋友圈壁纸资料 W-51",
+        "sku": "W-31",
+        "title": "小学1至6年级口算题卡A4打印模板 寒假每日加减乘除练习电子资料 W-31",
         "price": 1.99,
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 294,
-        "item_id": "1110923104326"
+        "views": 295,
+        "item_id": "1110905512725"
       }
     ],
     "virtual_products": [
       {
-        "sku": "W-22",
-        "title": "宝宝辅食排敏100种食材打卡与每日喂养记录仪",
-        "price": 2.99,
-        "sales": 2,
-        "revenue": 5.98,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1104662106735"
-      },
-      {
         "sku": "W-30",
         "title": "祝福与纪念日卡片生成器高清PNG贺卡",
         "price": 2.99,
         "sales": 2,
         "revenue": 5.98,
-        "wants": 0,
-        "views": 0,
+        "wants": 6,
+        "views": 369,
         "item_id": "1106888932281"
+      },
+      {
+        "sku": "W-22",
+        "title": "宝宝辅食排敏100种食材打卡与每日喂养记录仪",
+        "price": 2.99,
+        "sales": 2,
+        "revenue": 5.98,
+        "wants": 3,
+        "views": 304,
+        "item_id": "1104662106735"
       },
       {
         "sku": "W-59",
@@ -233,7 +233,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 301,
+        "views": 302,
         "item_id": "1110923984101"
       },
       {
@@ -243,7 +243,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 299,
+        "views": 300,
         "item_id": "1110912840673"
       },
       {
@@ -253,8 +253,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 298,
+        "views": 299,
         "item_id": "1110912620024"
+      },
+      {
+        "sku": "W-36",
+        "title": "考公考研倒计时与每日计划表 番茄钟学习热力图电子资料 W-36",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 298,
+        "item_id": "1108655114065"
       },
       {
         "sku": "W-54",
@@ -263,7 +273,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 296,
+        "views": 297,
         "item_id": "1108672430163"
       },
       {
@@ -273,7 +283,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 296,
+        "views": 297,
         "item_id": "1108672334413"
       },
       {
@@ -283,8 +293,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 295,
+        "views": 296,
         "item_id": "1108672606060"
+      },
+      {
+        "sku": "W-31",
+        "title": "小学1至6年级口算题卡A4打印模板 寒假每日加减乘除练习电子资料 W-31",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 295,
+        "item_id": "1110905512725"
       },
       {
         "sku": "W-37",
@@ -293,7 +313,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 294,
+        "views": 295,
         "item_id": "1107697231697"
       },
       {
@@ -303,7 +323,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 294,
+        "views": 295,
         "item_id": "1110923104326"
       },
       {
@@ -313,7 +333,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 293,
+        "views": 294,
         "item_id": "1110912740345"
       },
       {
@@ -323,7 +343,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 293,
+        "views": 294,
         "item_id": "1110912876339"
       },
       {
@@ -333,7 +353,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 293,
+        "views": 294,
         "item_id": "1108672458700"
       },
       {
@@ -343,7 +363,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 293,
+        "views": 294,
         "item_id": "1108662530345"
       },
       {
@@ -353,8 +373,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 292,
+        "views": 293,
         "item_id": "1108661818311"
+      },
+      {
+        "sku": "W-41",
+        "title": "差旅费用报销审批单自动金额大写打印模板 部门出差汇总单 W-41",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 293,
+        "item_id": "1107691371441"
       },
       {
         "sku": "W-50",
@@ -363,7 +393,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 292,
+        "views": 293,
         "item_id": "1109813421263"
       },
       {
@@ -373,7 +403,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 292,
+        "views": 293,
         "item_id": "1107707815105"
       },
       {
@@ -383,7 +413,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 292,
+        "views": 293,
         "item_id": "1109814001440"
       },
       {
@@ -393,7 +423,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 291,
+        "views": 292,
         "item_id": "1108661750195"
       },
       {
@@ -403,7 +433,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 291,
+        "views": 292,
         "item_id": "1108661414432"
       },
       {
@@ -413,7 +443,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 291,
+        "views": 292,
         "item_id": "1109796789080"
       },
       {
@@ -423,48 +453,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 291,
+        "views": 292,
         "item_id": "1107707747256"
-      },
-      {
-        "sku": "W-01",
-        "title": "2027年底报销票据二合一四合一A4排版打印模板 财务整理记",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 72,
-        "item_id": "1109679983414"
-      },
-      {
-        "sku": "W-04",
-        "title": "2027年底盘点进销存台账记账本 货品出入库流水自动核算记录",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 72,
-        "item_id": "1111792645145"
-      },
-      {
-        "sku": "W2-12",
-        "title": "2027年底收租水电费结算记账本 每月明细对账记录表打印模板",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 71,
-        "item_id": "1109679535520"
-      },
-      {
-        "sku": "W-15",
-        "title": "备婚全流程自助电子表 婚宴排座预算与礼金登记模板资料 W-15",
-        "price": 3.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1108652478190"
       },
       {
         "sku": "W-16",
@@ -473,8 +463,28 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 287,
         "item_id": "1108652310715"
+      },
+      {
+        "sku": "W-44",
+        "title": "Markdown转高清长图与PDF排版卡片模板 6套高颜值主题电子资料 W-44",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 287,
+        "item_id": "1107690599707"
+      },
+      {
+        "sku": "W-26",
+        "title": "跨境电商多币种利润定价测算表 亚马逊TikTok选品核算电子资料 W-26",
+        "price": 3.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 285,
+        "item_id": "1109793189780"
       },
       {
         "sku": "W-17",
@@ -483,7 +493,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 283,
         "item_id": "1109793669200"
       },
       {
@@ -493,18 +503,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 280,
         "item_id": "1108652586227"
       },
       {
-        "sku": "W-20",
-        "title": "减脂TDEE热量计算与30天体重打卡电子表 营养素配比记录资料 W-20",
-        "price": 2.99,
+        "sku": "W-15",
+        "title": "备婚全流程自助电子表 婚宴排座预算与礼金登记模板资料 W-15",
+        "price": 3.99,
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
-        "item_id": "1107688119908"
+        "views": 278,
+        "item_id": "1108652478190"
       },
       {
         "sku": "W-21",
@@ -513,58 +523,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 278,
         "item_id": "1110902436848"
-      },
-      {
-        "sku": "W-26",
-        "title": "跨境电商多币种利润定价测算表 亚马逊TikTok选品核算电子资料 W-26",
-        "price": 3.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1109793189780"
-      },
-      {
-        "sku": "W-30",
-        "title": "祝福与纪念日高清PNG贺卡电子模板 生日节日表白卡片制作资料 W-30",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1109793225481"
-      },
-      {
-        "sku": "W-31",
-        "title": "小学1至6年级口算题卡A4打印模板 寒假每日加减乘除练习电子资料 W-31",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1110905512725"
-      },
-      {
-        "sku": "W-36",
-        "title": "考公考研倒计时与每日计划表 番茄钟学习热力图电子资料 W-36",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1108655114065"
-      },
-      {
-        "sku": "W-41",
-        "title": "差旅费用报销审批单自动金额大写打印模板 部门出差汇总单 W-41",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1107691371441"
       },
       {
         "sku": "W-42",
@@ -573,28 +533,28 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 277,
         "item_id": "1110900692974"
       },
       {
-        "sku": "W-43",
-        "title": "年会班级离线大转盘点名抽奖器 大屏滚动抽奖导出中奖名单神器 W-43",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1109790177675"
-      },
-      {
-        "sku": "W-44",
-        "title": "Markdown转高清长图与PDF排版卡片模板 6套高颜值主题电子资料 W-44",
+        "sku": "W-30",
+        "title": "祝福与纪念日高清PNG贺卡电子模板 生日节日表白卡片制作资料 W-30",
         "price": 2.99,
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
-        "item_id": "1107690599707"
+        "views": 273,
+        "item_id": "1109793225481"
+      },
+      {
+        "sku": "W-20",
+        "title": "减脂TDEE热量计算与30天体重打卡电子表 营养素配比记录资料 W-20",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 271,
+        "item_id": "1107688119908"
       },
       {
         "sku": "W-49",
@@ -603,8 +563,48 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 269,
         "item_id": "1108650530391"
+      },
+      {
+        "sku": "W-43",
+        "title": "年会班级离线大转盘点名抽奖器 大屏滚动抽奖导出中奖名单神器 W-43",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 264,
+        "item_id": "1109790177675"
+      },
+      {
+        "sku": "W-01",
+        "title": "2027年底报销票据二合一四合一A4排版打印模板 财务整理记",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 73,
+        "item_id": "1109679983414"
+      },
+      {
+        "sku": "W-04",
+        "title": "2027年底盘点进销存台账记账本 货品出入库流水自动核算记录",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 73,
+        "item_id": "1111792645145"
+      },
+      {
+        "sku": "W2-12",
+        "title": "2027年底收租水电费结算记账本 每月明细对账记录表打印模板",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 72,
+        "item_id": "1109679535520"
       }
     ]
   },
