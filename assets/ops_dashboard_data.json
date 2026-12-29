@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 16:03:27",
+  "updated_at": "2026-12-29 16:44:57",
   "summary": {
     "total_cum_revenue": 29.91,
     "today_total_revenue": 0.0,
@@ -31,7 +31,7 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-29 16:03:27"
+      "updated_at": "2026-12-29 16:44:57"
     },
     {
       "id": "line2",
@@ -55,7 +55,7 @@
           "value": "0/3 槽位"
         }
       ],
-      "updated_at": "2026-12-29 16:03:27"
+      "updated_at": "2026-12-29 16:44:57"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-29 16:03:27"
+      "updated_at": "2026-12-29 16:44:57"
     }
   ],
   "account1": {
@@ -100,29 +100,29 @@
     "virtual_sku_count": 40,
     "wave5_count": 10,
     "pending_ship": 0,
-    "views": 7468,
-    "wants": 0,
-    "cache_ts": "2026-12-29 16:14",
+    "views": 10901,
+    "wants": 9,
+    "cache_ts": "2026-12-29 16:45",
     "top_products": [
-      {
-        "sku": "W-22",
-        "title": "宝宝辅食排敏100种食材打卡与每日喂养记录仪",
-        "price": 2.99,
-        "sales": 2,
-        "revenue": 5.98,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1104662106735"
-      },
       {
         "sku": "W-30",
         "title": "祝福与纪念日卡片生成器高清PNG贺卡",
         "price": 2.99,
         "sales": 2,
         "revenue": 5.98,
-        "wants": 0,
-        "views": 0,
+        "wants": 6,
+        "views": 368,
         "item_id": "1106888932281"
+      },
+      {
+        "sku": "W-22",
+        "title": "宝宝辅食排敏100种食材打卡与每日喂养记录仪",
+        "price": 2.99,
+        "sales": 2,
+        "revenue": 5.98,
+        "wants": 3,
+        "views": 299,
+        "item_id": "1104662106735"
       },
       {
         "sku": "W-59",
@@ -131,7 +131,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 298,
+        "views": 299,
         "item_id": "1110923984101"
       },
       {
@@ -141,7 +141,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 296,
+        "views": 297,
         "item_id": "1110912840673"
       },
       {
@@ -151,7 +151,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 295,
+        "views": 296,
         "item_id": "1108655114065"
       },
       {
@@ -161,7 +161,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 295,
+        "views": 296,
         "item_id": "1110912620024"
       },
       {
@@ -171,7 +171,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 293,
+        "views": 294,
         "item_id": "1108672430163"
       },
       {
@@ -181,7 +181,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 293,
+        "views": 294,
         "item_id": "1108672334413"
       },
       {
@@ -191,7 +191,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 292,
+        "views": 293,
         "item_id": "1110905512725"
       },
       {
@@ -201,30 +201,30 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 292,
+        "views": 293,
         "item_id": "1108672606060"
       }
     ],
     "virtual_products": [
       {
-        "sku": "W-22",
-        "title": "宝宝辅食排敏100种食材打卡与每日喂养记录仪",
-        "price": 2.99,
-        "sales": 2,
-        "revenue": 5.98,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1104662106735"
-      },
-      {
         "sku": "W-30",
         "title": "祝福与纪念日卡片生成器高清PNG贺卡",
         "price": 2.99,
         "sales": 2,
         "revenue": 5.98,
-        "wants": 0,
-        "views": 0,
+        "wants": 6,
+        "views": 368,
         "item_id": "1106888932281"
+      },
+      {
+        "sku": "W-22",
+        "title": "宝宝辅食排敏100种食材打卡与每日喂养记录仪",
+        "price": 2.99,
+        "sales": 2,
+        "revenue": 5.98,
+        "wants": 3,
+        "views": 299,
+        "item_id": "1104662106735"
       },
       {
         "sku": "W-59",
@@ -233,7 +233,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 298,
+        "views": 299,
         "item_id": "1110923984101"
       },
       {
@@ -243,7 +243,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 296,
+        "views": 297,
         "item_id": "1110912840673"
       },
       {
@@ -253,7 +253,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 295,
+        "views": 296,
         "item_id": "1108655114065"
       },
       {
@@ -263,7 +263,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 295,
+        "views": 296,
         "item_id": "1110912620024"
       },
       {
@@ -273,7 +273,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 293,
+        "views": 294,
         "item_id": "1108672430163"
       },
       {
@@ -283,7 +283,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 293,
+        "views": 294,
         "item_id": "1108672334413"
       },
       {
@@ -293,7 +293,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 292,
+        "views": 293,
         "item_id": "1110905512725"
       },
       {
@@ -303,7 +303,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 292,
+        "views": 293,
         "item_id": "1108672606060"
       },
       {
@@ -313,7 +313,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 291,
+        "views": 292,
         "item_id": "1107697231697"
       },
       {
@@ -323,7 +323,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 291,
+        "views": 292,
         "item_id": "1110923104326"
       },
       {
@@ -333,7 +333,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 290,
+        "views": 291,
         "item_id": "1110912740345"
       },
       {
@@ -343,7 +343,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 290,
+        "views": 291,
         "item_id": "1110912876339"
       },
       {
@@ -353,7 +353,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 290,
+        "views": 291,
         "item_id": "1107691371441"
       },
       {
@@ -363,7 +363,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 290,
+        "views": 291,
         "item_id": "1108672458700"
       },
       {
@@ -373,7 +373,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 290,
+        "views": 291,
         "item_id": "1108662530345"
       },
       {
@@ -383,7 +383,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 289,
+        "views": 290,
         "item_id": "1108661818311"
       },
       {
@@ -393,7 +393,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 289,
+        "views": 290,
         "item_id": "1109813421263"
       },
       {
@@ -403,7 +403,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 289,
+        "views": 290,
         "item_id": "1107707815105"
       },
       {
@@ -413,7 +413,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 289,
+        "views": 290,
         "item_id": "1109814001440"
       },
       {
@@ -423,7 +423,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 288,
+        "views": 289,
         "item_id": "1108661750195"
       },
       {
@@ -433,7 +433,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 288,
+        "views": 289,
         "item_id": "1108661414432"
       },
       {
@@ -443,7 +443,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 288,
+        "views": 289,
         "item_id": "1109796789080"
       },
       {
@@ -453,7 +453,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 288,
+        "views": 289,
         "item_id": "1107707747256"
       },
       {
@@ -463,7 +463,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 284,
+        "views": 285,
         "item_id": "1108652310715"
       },
       {
@@ -473,48 +473,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 284,
+        "views": 285,
         "item_id": "1107690599707"
       },
       {
-        "sku": "W-01",
-        "title": "2027年底报销票据二合一四合一A4排版打印模板 财务整理记",
-        "price": 1.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 69,
-        "item_id": "1109679983414"
-      },
-      {
-        "sku": "W-04",
-        "title": "2027年底盘点进销存台账记账本 货品出入库流水自动核算记录",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 69,
-        "item_id": "1111792645145"
-      },
-      {
-        "sku": "W2-12",
-        "title": "2027年底收租水电费结算记账本 每月明细对账记录表打印模板",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 68,
-        "item_id": "1109679535520"
-      },
-      {
-        "sku": "W-15",
-        "title": "备婚全流程自助电子表 婚宴排座预算与礼金登记模板资料 W-15",
+        "sku": "W-26",
+        "title": "跨境电商多币种利润定价测算表 亚马逊TikTok选品核算电子资料 W-26",
         "price": 3.99,
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
-        "item_id": "1108652478190"
+        "views": 283,
+        "item_id": "1109793189780"
       },
       {
         "sku": "W-17",
@@ -523,7 +493,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 281,
         "item_id": "1109793669200"
       },
       {
@@ -533,18 +503,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 278,
         "item_id": "1108652586227"
       },
       {
-        "sku": "W-20",
-        "title": "减脂TDEE热量计算与30天体重打卡电子表 营养素配比记录资料 W-20",
-        "price": 2.99,
+        "sku": "W-15",
+        "title": "备婚全流程自助电子表 婚宴排座预算与礼金登记模板资料 W-15",
+        "price": 3.99,
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
-        "item_id": "1107688119908"
+        "views": 276,
+        "item_id": "1108652478190"
       },
       {
         "sku": "W-21",
@@ -553,28 +523,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 276,
         "item_id": "1110902436848"
-      },
-      {
-        "sku": "W-26",
-        "title": "跨境电商多币种利润定价测算表 亚马逊TikTok选品核算电子资料 W-26",
-        "price": 3.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1109793189780"
-      },
-      {
-        "sku": "W-30",
-        "title": "祝福与纪念日高清PNG贺卡电子模板 生日节日表白卡片制作资料 W-30",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 0,
-        "item_id": "1109793225481"
       },
       {
         "sku": "W-42",
@@ -583,18 +533,28 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 275,
         "item_id": "1110900692974"
       },
       {
-        "sku": "W-43",
-        "title": "年会班级离线大转盘点名抽奖器 大屏滚动抽奖导出中奖名单神器 W-43",
-        "price": 1.99,
+        "sku": "W-30",
+        "title": "祝福与纪念日高清PNG贺卡电子模板 生日节日表白卡片制作资料 W-30",
+        "price": 2.99,
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
-        "item_id": "1109790177675"
+        "views": 271,
+        "item_id": "1109793225481"
+      },
+      {
+        "sku": "W-20",
+        "title": "减脂TDEE热量计算与30天体重打卡电子表 营养素配比记录资料 W-20",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 269,
+        "item_id": "1107688119908"
       },
       {
         "sku": "W-49",
@@ -603,8 +563,48 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 0,
+        "views": 267,
         "item_id": "1108650530391"
+      },
+      {
+        "sku": "W-43",
+        "title": "年会班级离线大转盘点名抽奖器 大屏滚动抽奖导出中奖名单神器 W-43",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 262,
+        "item_id": "1109790177675"
+      },
+      {
+        "sku": "W-01",
+        "title": "2027年底报销票据二合一四合一A4排版打印模板 财务整理记",
+        "price": 1.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 70,
+        "item_id": "1109679983414"
+      },
+      {
+        "sku": "W-04",
+        "title": "2027年底盘点进销存台账记账本 货品出入库流水自动核算记录",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 70,
+        "item_id": "1111792645145"
+      },
+      {
+        "sku": "W2-12",
+        "title": "2027年底收租水电费结算记账本 每月明细对账记录表打印模板",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 69,
+        "item_id": "1109679535520"
       }
     ]
   },
