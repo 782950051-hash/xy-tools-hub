@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 12:48:59",
+  "updated_at": "2026-12-29 13:20:41",
   "summary": {
     "total_cum_revenue": 29.91,
     "today_total_revenue": 0.0,
@@ -31,7 +31,7 @@
           "value": "0 漏入 (<=¥10 & W-xx)"
         }
       ],
-      "updated_at": "2026-12-29 12:48:59"
+      "updated_at": "2026-12-29 13:20:41"
     },
     {
       "id": "line2",
@@ -55,7 +55,7 @@
           "value": "0/3 槽位"
         }
       ],
-      "updated_at": "2026-12-29 12:48:59"
+      "updated_at": "2026-12-29 13:20:41"
     },
     {
       "id": "line3",
@@ -79,7 +79,7 @@
           "value": "0 条泄露"
         }
       ],
-      "updated_at": "2026-12-29 12:48:59"
+      "updated_at": "2026-12-29 13:20:41"
     }
   ],
   "account1": {
@@ -100,9 +100,9 @@
     "virtual_sku_count": 40,
     "wave5_count": 10,
     "pending_ship": 0,
-    "views": 10631,
+    "views": 10673,
     "wants": 9,
-    "cache_ts": "2026-12-29 12:50",
+    "cache_ts": "2026-12-29 13:21",
     "top_products": [
       {
         "sku": "W-30",
@@ -111,7 +111,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 6,
-        "views": 362,
+        "views": 363,
         "item_id": "1106888932281"
       },
       {
@@ -121,7 +121,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 3,
-        "views": 294,
+        "views": 295,
         "item_id": "1104662106735"
       },
       {
@@ -131,7 +131,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 292,
+        "views": 293,
         "item_id": "1110923984101"
       },
       {
@@ -141,7 +141,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 290,
+        "views": 291,
         "item_id": "1110912840673"
       },
       {
@@ -151,7 +151,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 289,
+        "views": 290,
         "item_id": "1108655114065"
       },
       {
@@ -161,7 +161,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 288,
+        "views": 290,
         "item_id": "1110912620024"
       },
       {
@@ -171,7 +171,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 287,
+        "views": 288,
         "item_id": "1108672430163"
       },
       {
@@ -181,7 +181,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 287,
+        "views": 288,
         "item_id": "1108672334413"
       },
       {
@@ -191,7 +191,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 286,
+        "views": 287,
         "item_id": "1110905512725"
       },
       {
@@ -201,7 +201,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 286,
+        "views": 287,
         "item_id": "1108672606060"
       }
     ],
@@ -213,7 +213,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 6,
-        "views": 362,
+        "views": 363,
         "item_id": "1106888932281"
       },
       {
@@ -223,7 +223,7 @@
         "sales": 2,
         "revenue": 5.98,
         "wants": 3,
-        "views": 294,
+        "views": 295,
         "item_id": "1104662106735"
       },
       {
@@ -233,7 +233,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 292,
+        "views": 293,
         "item_id": "1110923984101"
       },
       {
@@ -243,7 +243,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 290,
+        "views": 291,
         "item_id": "1110912840673"
       },
       {
@@ -253,7 +253,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 289,
+        "views": 290,
         "item_id": "1108655114065"
       },
       {
@@ -263,7 +263,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 288,
+        "views": 290,
         "item_id": "1110912620024"
       },
       {
@@ -273,7 +273,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 287,
+        "views": 288,
         "item_id": "1108672430163"
       },
       {
@@ -283,7 +283,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 287,
+        "views": 288,
         "item_id": "1108672334413"
       },
       {
@@ -293,7 +293,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 286,
+        "views": 287,
         "item_id": "1110905512725"
       },
       {
@@ -303,7 +303,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 286,
+        "views": 287,
         "item_id": "1108672606060"
       },
       {
@@ -313,7 +313,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 285,
+        "views": 286,
         "item_id": "1107697231697"
       },
       {
@@ -323,8 +323,18 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 285,
+        "views": 286,
         "item_id": "1110923104326"
+      },
+      {
+        "sku": "W-23",
+        "title": "备考复习艾宾浩斯计划打卡本 每日学习时间规划手账记录本 W-23",
+        "price": 2.99,
+        "sales": 0,
+        "revenue": 0.0,
+        "wants": 0,
+        "views": 285,
+        "item_id": "1110912740345"
       },
       {
         "sku": "W-40",
@@ -333,7 +343,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 284,
+        "views": 285,
         "item_id": "1110912876339"
       },
       {
@@ -343,7 +353,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 284,
+        "views": 285,
         "item_id": "1107691371441"
       },
       {
@@ -353,7 +363,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 284,
+        "views": 285,
         "item_id": "1108672458700"
       },
       {
@@ -363,18 +373,8 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 284,
+        "views": 285,
         "item_id": "1108662530345"
-      },
-      {
-        "sku": "W-23",
-        "title": "备考复习艾宾浩斯计划打卡本 每日学习时间规划手账记录本 W-23",
-        "price": 2.99,
-        "sales": 0,
-        "revenue": 0.0,
-        "wants": 0,
-        "views": 283,
-        "item_id": "1110912740345"
       },
       {
         "sku": "W-24",
@@ -383,7 +383,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 283,
+        "views": 284,
         "item_id": "1108661818311"
       },
       {
@@ -393,7 +393,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 283,
+        "views": 284,
         "item_id": "1109813421263"
       },
       {
@@ -403,7 +403,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 283,
+        "views": 284,
         "item_id": "1107707815105"
       },
       {
@@ -413,7 +413,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 283,
+        "views": 284,
         "item_id": "1109814001440"
       },
       {
@@ -423,7 +423,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 282,
+        "views": 283,
         "item_id": "1108661750195"
       },
       {
@@ -433,7 +433,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 282,
+        "views": 283,
         "item_id": "1108661414432"
       },
       {
@@ -443,7 +443,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 282,
+        "views": 283,
         "item_id": "1109796789080"
       },
       {
@@ -453,7 +453,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 282,
+        "views": 283,
         "item_id": "1107707747256"
       },
       {
@@ -463,7 +463,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 278,
+        "views": 279,
         "item_id": "1108652310715"
       },
       {
@@ -473,7 +473,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 278,
+        "views": 279,
         "item_id": "1107690599707"
       },
       {
@@ -483,7 +483,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 276,
+        "views": 277,
         "item_id": "1109793189780"
       },
       {
@@ -493,7 +493,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 275,
+        "views": 276,
         "item_id": "1109793669200"
       },
       {
@@ -503,7 +503,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 272,
+        "views": 273,
         "item_id": "1108652586227"
       },
       {
@@ -513,7 +513,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 270,
+        "views": 271,
         "item_id": "1108652478190"
       },
       {
@@ -523,7 +523,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 270,
+        "views": 271,
         "item_id": "1110902436848"
       },
       {
@@ -533,7 +533,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 269,
+        "views": 270,
         "item_id": "1110900692974"
       },
       {
@@ -543,7 +543,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 265,
+        "views": 266,
         "item_id": "1109793225481"
       },
       {
@@ -553,7 +553,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 263,
+        "views": 264,
         "item_id": "1107688119908"
       },
       {
@@ -563,7 +563,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 261,
+        "views": 262,
         "item_id": "1108650530391"
       },
       {
@@ -573,7 +573,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 256,
+        "views": 257,
         "item_id": "1109790177675"
       },
       {
@@ -583,7 +583,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 63,
+        "views": 64,
         "item_id": "1109679983414"
       },
       {
@@ -593,7 +593,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 63,
+        "views": 64,
         "item_id": "1111792645145"
       },
       {
@@ -603,7 +603,7 @@
         "sales": 0,
         "revenue": 0.0,
         "wants": 0,
-        "views": 62,
+        "views": 63,
         "item_id": "1109679535520"
       }
     ]
